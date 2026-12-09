@@ -7,3 +7,5 @@ The lazy tool screen renders manifest controls and passes a typed job to `runToo
 Browser settings contain a theme preference, favorites and recent tool identifiers. Form input and output stay in memory. Object URLs for downloads are revoked after the browser has had time to access them.
 
 Tests cover registry integration, processors, browser behavior and downloaded output. The CI workflow builds and tests a clean checkout.
+
+The image pack shares a raster signature validator and worker canvas adapter. It processes separate batch items sequentially. The tool screen previews browser-safe raster formats via revocable object URLs, shows byte totals and passes multi-file results to a separate, lazy ZIP writer. Selecting a file snapshots the browser's live FileList before clearing the input.

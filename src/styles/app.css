@@ -257,3 +257,9 @@ progress { accent-color: var(--accent); max-width: 50%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+.sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.file-preview { margin: 8px 0 0; min-width: 0; padding: 8px; text-align: center; border: 1px solid var(--border); border-radius: 7px; background: var(--canvas); }
+.file-preview img { display: block; margin: auto; width: auto; height: auto; max-height: 250px; object-fit: contain; }
+.file-preview figcaption, .size-summary { margin-top: 4px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.size-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }

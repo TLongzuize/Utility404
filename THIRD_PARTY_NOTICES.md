@@ -10,3 +10,11 @@ Original Utility404 source and artwork use the MIT license. The hero illustratio
 | Space Grotesk | SIL Open Font License 1.1 |
 
 See the license files shipped by each package for copyright notices and terms. Build and test dependencies are also recorded in the lockfile.
+
+| Image and archive component | License |
+| --- | --- |
+| ExifReader | MPL-2.0 |
+| @zip.js/zip.js | BSD-3-Clause |
+| @xmldom/xmldom (ExifReader dependency) | MIT |
+
+ExifReader is distributed unmodified as a separately loaded module. Its corresponding source is included in the upstream npm release. The ExifReader license and source are at [ExifReader](https://github.com/mattiasw/ExifReader).

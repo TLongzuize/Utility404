@@ -2,6 +2,8 @@ import type { Pack, Processor } from './types'
 
 const packs: Partial<Record<Pack, () => Promise<{ process: Processor }>>> = {
   foundation: () => import('../tools/foundation'),
+  image: () => import('../tools/image'),
+  files: () => import('../tools/archives'),
 }
 
 export async function loadProcessor(pack: Pack): Promise<Processor> {

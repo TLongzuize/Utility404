@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { FilePreview } from '../components/FilePreview'
+import { bundleFiles } from '../engine/export'
 import { download } from '../components/download'
 import { runTool } from '../engine/runner'
 import type { Field, JobResult, Tool } from '../engine/types'
-import { fileSize, initialOptions, message } from '../engine/validation'
+import { fileSize, initialOptions, message, safeName, stem } from '../engine/validation'
 import { categories } from '../tools/manifests'
 import type { FavoriteProps } from './Catalog'
 import { Icon } from './icons'
@@ -30,14 +32,17 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast }: { t
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState<[number, number]>()
   const [dragging, setDragging] = useState(false)
-  const [outputName, setOutputName] = useState('output')
+  const [outputName, setOutputName] = useState('')
+  const [exporting, setExporting] = useState(false)
   const controller = useRef<AbortController | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   useEffect(() => () => controller.current?.abort(), [])
   const starred = favorites.includes(tool.id)
   const add = (selection: FileList | null) => {
-    if (!selection?.length) return
-    setFiles(existing => tool.files?.max === 1 ? [selection[0]] : [...existing, ...Array.from(selection)])
+    if (!selection?.length || controller.current) return
+    // Snapshot the live FileList before resetting the native input.
+    const chosen = Array.from(selection)
+    setFiles(existing => tool.files?.max === 1 ? [chosen[0]] : [...existing, ...chosen])
     setError('')
     setResult(undefined)
   }
@@ -74,7 +79,7 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast }: { t
     setFiles([])
     setResult(undefined)
     setError('')
-    setOutputName('output')
+    setOutputName('')
   }
   const copy = async () => {
     try {
@@ -85,6 +90,30 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast }: { t
     }
   }
 
+  const renamedFiles = () => (result?.files ?? []).map((file, index, all) => {
+    if (!outputName.trim()) return file
+    const extension = file.name.slice(stem(file.name).length)
+    const suffix = all.length > 1 ? `-${index + 1}` : ''
+    return new File([file], safeName(`${outputName.trim()}${suffix}${extension}`), { type: file.type })
+  })
+  const exportAll = async () => {
+    if (controller.current) return
+    const guard = new AbortController()
+    controller.current = guard
+    setExporting(true)
+    try {
+      const zip = await bundleFiles(renamedFiles(), guard.signal)
+      download(zip, `${outputName.trim() || 'utility404-results'}.zip`)
+    } catch (failure) {
+      if (!guard.signal.aborted) setError(message(failure))
+    } finally {
+      controller.current = null
+      setExporting(false)
+    }
+  }
+  const resultBytes = result?.files?.reduce((sum, file) => sum + file.size, 0)
+  const inputBytes = files.reduce((sum, file) => sum + file.size, 0)
+
   return <>
     <div className="tool-heading">
       <span className={`tool-icon tool-icon-large tone-${tool.category}`}><Icon name={tool.icon} size={29} /></span>
@@ -93,10 +122,10 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast }: { t
     </div>
     <div className="tool-layout">
       <form className="panel tool-panel" onSubmit={start}>
-        <div className="panel-heading"><h2>Input</h2>{tool.sample && <button className="quiet-button" type="button" disabled={running} onClick={() => { setOptions({ ...initialOptions(tool.fields), ...tool.sample }); setResult(undefined); setError('') }}>Try an example</button>}</div>
-        <fieldset disabled={running} className="form-fields">
+        <div className="panel-heading"><h2>Input</h2>{tool.sample && <button className="quiet-button" type="button" disabled={running || exporting} onClick={() => { setOptions({ ...initialOptions(tool.fields), ...tool.sample }); setResult(undefined); setError('') }}>Try an example</button>}</div>
+        <fieldset disabled={running || exporting} className="form-fields">
           {tool.files && <>
-            <input ref={inputRef} type="file" aria-label="Choose files" className="file-input" multiple={tool.files.max !== 1} accept={tool.files.accept} onChange={event => { add(event.target.files); event.target.value = '' }} />
+            <input ref={inputRef} type="file" aria-label="Choose files" className="file-input" tabIndex={-1} multiple={tool.files.max !== 1} accept={tool.files.accept} onChange={event => { add(event.target.files); event.target.value = '' }} />
             <div className={`drop-zone ${dragging ? 'dragging' : ''}`} onDragOver={event => { event.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={event => { event.preventDefault(); setDragging(false); add(event.dataTransfer.files) }}>
               <span className="tool-icon"><Icon name="upload" /></span><div><strong>Drop {tool.files.max === 1 ? 'a file' : 'files'} here</strong><p>{tool.inputFormats.join(', ')}</p></div>
               <button className="button secondary" type="button" onClick={() => inputRef.current?.click()}>Choose files</button>
@@ -106,22 +135,30 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast }: { t
               {files.length > 1 && <><button type="button" className="icon-button" aria-label={`Move ${file.name} up`} disabled={index === 0} onClick={() => move(index, -1)}><Icon name="up" size={16} /></button><button type="button" className="icon-button" aria-label={`Move ${file.name} down`} disabled={index === files.length - 1} onClick={() => move(index, 1)}><Icon name="down" size={16} /></button></>}
               <button type="button" className="icon-button" aria-label={`Remove ${file.name}`} onClick={() => { setFiles(existing => existing.filter((_, other) => index !== other)); setResult(undefined) }}><Icon name="close" size={17} /></button>
             </li>)}</ul>}
+            <FilePreview file={files[0]} />
           </>}
           <div className="control-grid">{tool.fields.map(field => <Control key={field.id} field={field} value={options[field.id] ?? ''} update={value => { setOptions(current => ({ ...current, [field.id]: value })); setResult(undefined); setError('') }} />)}</div>
         </fieldset>
         {error && <p className="error" role="alert"><Icon name="info" size={18} />{error}</p>}
         {running && <div className="progress" role="status">{progress ? <><progress value={progress[0]} max={progress[1]} /> <span>{progress[0]} / {progress[1]} processed</span></> : <span>Processing…</span>}</div>}
         <div className="panel-actions">
-          {running ? <button className="button secondary" type="button" onClick={() => controller.current?.abort()}>Cancel processing</button> : <><button className="button primary" type="submit">{error ? 'Retry tool' : 'Run tool'} <Icon name="arrow" size={17} /></button><button className="button secondary" type="button" onClick={reset}>Clear</button></>}
+          {running || exporting ? <button className="button secondary" type="button" onClick={() => controller.current?.abort()}>{exporting ? 'Cancel ZIP export' : 'Cancel processing'}</button> : <><button className="button primary" type="submit">{error ? 'Retry tool' : 'Run tool'} <Icon name="arrow" size={17} /></button><button className="button secondary" type="button" onClick={reset}>Clear</button></>}
         </div>
       </form>
       <section className="panel tool-panel" aria-label="Tool output">
         <div className="panel-heading"><h2>Output</h2>{result?.text !== undefined && <button className="quiet-button" type="button" onClick={copy}><Icon name="copy" size={16} /> Copy result</button>}</div>
-        {result ? <div className="output-content" role="status">
+        {result ? <div className="output-content">
+          <p className="sr-only" role="status">Processing complete.</p>
           {result.facts && <dl className="facts">{result.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
           {result.text !== undefined && <textarea className="result-text" aria-label="Result text" readOnly value={result.text} spellCheck={false} />}
-          {result.files && <ul className="file-list result-files">{result.files.map((file, index) => <li key={`${file.name}-${index}`}><Icon name="file" size={19} /><span className="file-description"><strong>{file.name}</strong><small>{fileSize(file.size)}</small></span><button className="icon-button" aria-label={`Download ${file.name}`} onClick={() => download(file, file.name)}><Icon name="download" size={18} /></button></li>)}</ul>}
-          {result.text !== undefined && <div className="text-download"><label className="control"><span>Output filename</span><input value={outputName} onChange={event => setOutputName(event.target.value)} /></label><button className="button secondary" onClick={() => download(new Blob([result.text!], { type: 'text/plain;charset=utf-8' }), `${outputName}.${tool.outputExtension ?? 'txt'}`)}><Icon name="download" size={17} />Download</button></div>}
+          {result.files && <>
+            <FilePreview file={result.files[0]} />
+            {inputBytes > 0 && <p className="size-summary">Input {fileSize(inputBytes)} <Icon name="arrow" size={14} /> Output {fileSize(resultBytes ?? 0)}</p>}
+            <label className="control"><span>Output filename</span><input placeholder="Keep generated names" value={outputName} onChange={event => setOutputName(event.target.value)} /></label>
+            <ul className="file-list result-files">{renamedFiles().map((file, index) => <li key={`${file.name}-${index}`}><Icon name="file" size={19} /><span className="file-description"><strong>{file.name}</strong><small>{fileSize(file.size)}</small></span><button className="icon-button" aria-label={`Download ${file.name}`} onClick={() => download(file, file.name)}><Icon name="download" size={18} /></button></li>)}</ul>
+            {result.files.length > 1 && <button className="button secondary" disabled={exporting} onClick={exportAll}><Icon name="archive" size={17} />{exporting ? 'Creating ZIP…' : 'Download all as ZIP'}</button>}
+          </>}
+          {result.text !== undefined && <div className="text-download"><label className="control"><span>Output filename</span><input placeholder="output" value={outputName} onChange={event => setOutputName(event.target.value)} /></label><button className="button secondary" onClick={() => download(new Blob([result.text!], { type: 'text/plain;charset=utf-8' }), `${outputName.trim() || 'output'}.${tool.outputExtension ?? 'txt'}`)}><Icon name="download" size={17} />Download</button></div>}
         </div> : <div className="output-empty"><span className="tool-icon"><Icon name="file" /></span><p>{running ? 'Waiting for processing to finish.' : 'Your result will appear here.'}</p></div>}
       </section>
     </div>
