@@ -285,3 +285,21 @@ progress { accent-color: var(--accent); max-width: 50%; }
 .swatch-grid figure { flex: 1 1 65px; margin: 0; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
 .swatch-grid span { display: block; min-height: 52px; }
 .swatch-grid figcaption { text-align: center; padding: 3px; font: 11px var(--mono); }
+
+.workspace-tabs { margin-bottom: 14px; }
+.workspace-panel { max-width: 1000px; }
+.workspace-panel .section-heading { align-items: center; }
+.workspace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.workspace-list { margin: 13px 0; }
+.workspace-list li { min-height: 48px; }
+.workspace-list .button { min-height: 34px; }
+.workspace-pick { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; padding: 3px; cursor: pointer; }
+.workspace-pick input { width: 17px; height: 17px; accent-color: var(--accent); flex-shrink: 0; }
+.workspace-pick-list { max-height: 320px; overflow: auto; }
+.workspace-empty { display: grid; padding: 23px; justify-items: center; gap: 7px; background: var(--canvas); border: 1px dashed var(--control-border); border-radius: 8px; color: var(--muted); text-align: center; }
+.workspace-bottom { margin-block: 12px 2px; }
+.workspace-storage { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 11px; max-width: 1000px; }
+.workspace-storage h2 { font-size: 20px; }
+.workspace-storage p, .modal-description { color: var(--muted); margin-block: 4px 9px; }
+.workspace-source { margin-block: 6px; }
+.preset-actions { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border); gap: 15px; }

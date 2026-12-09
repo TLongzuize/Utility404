@@ -9,12 +9,14 @@ import { Preferences, Privacy } from './Preferences'
 import { useRoute, useSettings } from './state'
 import appPackage from '../../package.json'
 
+const WorkspacePage = lazy(() => import('./WorkspacePage'))
 const ToolPage = lazy(() => import('./ToolPage'))
 const nav = [
   { route: 'home', label: 'Overview', icon: 'dashboard' },
   { route: 'tools', label: 'All tools', icon: 'grid' },
   { route: 'favorites', label: 'Favorites', icon: 'star' },
   { route: 'recent', label: 'Recently used', icon: 'clock' },
+  { route: 'workspace', label: 'Local files', icon: 'workspace' },
 ]
 const secondary = [
   { route: 'privacy', label: 'Privacy Center', icon: 'shield' },
@@ -37,8 +39,16 @@ function Sidebar({ route, onNavigate }: { route: string; onNavigate?: () => void
 function GlobalSearch({ close }: { close: () => void }) {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(0)
-  const results = findTools(query).slice(0, 9)
-  const go = (id: string) => { window.location.hash = `/tool/${id}`; close() }
+  const actions = [
+    { id: 'workspace', route: 'workspace', name: 'Local Workspace', badge: 'Files and transfers', icon: 'workspace', tone: 'files' },
+    { id: 'queue', route: 'queue', name: 'Processing Queue', badge: 'Background jobs', icon: 'workflow', tone: 'developer' },
+    { id: 'history', route: 'history', name: 'Processing History', badge: 'Session history', icon: 'clock', tone: 'text' },
+    { id: 'privacy', route: 'privacy', name: 'Privacy Center', badge: 'Local data controls', icon: 'shield', tone: 'security' },
+  ]
+  const matches = findTools(query).map(tool => ({ id: tool.id, route: `tool/${tool.id}`, name: tool.name, badge: categories[tool.category].name, icon: tool.icon, tone: tool.category }))
+  const matchedActions = actions.filter(action => `${action.name} ${action.badge}`.toLowerCase().includes(query.trim().toLowerCase()))
+  const results = [...matchedActions, ...matches].slice(0, 9)
+  const go = (route: string) => { window.location.hash = `/${route}`; close() }
   return <Modal title="Search tools" close={close} className="search-modal">
     <label className="search-field"><Icon name="search" size={20} /><input autoFocus type="search" aria-label="Search by tool name or keyword" placeholder="Search by name or keyword…" value={query}
       onChange={event => { setQuery(event.target.value); setSelected(0) }} onKeyDown={event => {
@@ -49,10 +59,10 @@ function GlobalSearch({ close }: { close: () => void }) {
           setSelected(next)
           document.getElementById(`search-${next}`)?.scrollIntoView({ block: 'nearest' })
         }
-        if (event.key === 'Enter') go(results[selected].id)
+        if (event.key === 'Enter') go(results[selected].route)
       }} /></label>
-    <div className="search-results">{results.length ? results.map((tool, index) => <a key={tool.id} id={`search-${index}`} href={`#/tool/${tool.id}`} onClick={close} className={`search-result ${index === selected ? 'selected' : ''}`}>
-      <span className={`tool-icon tone-${tool.category}`}><Icon name={tool.icon} size={17} /></span><span><strong>{tool.name}</strong><small>{categories[tool.category].name}</small></span><Icon name="arrow" size={16} />
+    <div className="search-results">{results.length ? results.map((tool, index) => <a key={tool.id} id={`search-${index}`} href={`#/${tool.route}`} onClick={close} className={`search-result ${index === selected ? 'selected' : ''}`}>
+      <span className={`tool-icon tone-${tool.tone}`}><Icon name={tool.icon} size={17} /></span><span><strong>{tool.name}</strong><small>{tool.badge}</small></span><Icon name="arrow" size={16} />
     </a>) : <p className="search-empty" role="status">No tools match your search.</p>}</div>
     <div className="search-helper"><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>
   </Modal>
@@ -70,7 +80,7 @@ export function App() {
   const [section, key] = route.split('/')
   const tool = section === 'tool' ? toolsById.get(key) : undefined
   const category = section === 'category' && activeCategories.includes(key as Category) ? key as Category : undefined
-  const crumb = tool?.name ?? (category ? categories[category].name : [...nav, ...secondary].find(item => item.route === route)?.label ?? 'Page not found')
+  const crumb = tool?.name ?? (route === 'queue' ? 'Processing Queue' : route === 'history' ? 'Processing History' : category ? categories[category].name : [...nav, ...secondary].find(item => item.route === route)?.label ?? 'Page not found')
 
   useEffect(() => {
     if (route !== firstRoute.current) {
@@ -131,7 +141,9 @@ export function App() {
           route === 'tools' || category || route === 'favorites' || route === 'recent' ? <Catalog key={route} category={category} view={route === 'recent' || route === 'favorites' ? route : 'tools'} settings={settings} {...favorite} /> :
           route === 'settings' ? <Preferences {...preferences} /> :
           route === 'privacy' ? <Privacy {...preferences} /> :
-          tool ? <Suspense fallback={<p className="loading" role="status">Loading tool…</p>}><ToolPage key={tool.id} tool={tool} {...favorite} toast={toast} /></Suspense> :
+          route === 'workspace' || route === 'queue' || route === 'history' ?
+            <Suspense fallback={<p className="loading" role="status">Loading workspace…</p>}><WorkspacePage key={route} view={route} toast={toast} /></Suspense> :
+          tool ? <Suspense fallback={<p className="loading" role="status">Loading tool…</p>}><ToolPage key={tool.id} tool={tool} {...favorite} toast={toast} preset={settings.presets[tool.id]} savePreset={options => setSettings(state => ({ ...state, presets: { ...state.presets, [tool.id]: options } }))} /></Suspense> :
           <Empty title="Page not found" text="Browse the catalog to find a tool." icon="compass" action={<a href="#/tools" className="button primary">Explore tools</a>} />}
       </main>
       <footer className="footer"><span>Utility404 <span className="footer-line">/</span> FORGE404 STUDIOS™</span><span><a href="#/privacy">Privacy</a><span className="footer-line">·</span> MIT licensed</span></footer>

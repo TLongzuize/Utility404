@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 
 export type Theme = 'light' | 'dark' | 'system'
-export type Settings = { theme: Theme; favorites: string[]; recent: string[]; rememberRecent: boolean }
+export type Settings = { theme: Theme; favorites: string[]; recent: string[]; rememberRecent: boolean; presets: Record<string, Record<string, string>> }
 export const storageKey = 'utility404.settings'
-export const defaults: Settings = { theme: 'system', favorites: [], recent: [], rememberRecent: true }
+export const defaults: Settings = { theme: 'system', favorites: [], recent: [], rememberRecent: true, presets: {} }
 
 export function getSettings(): Settings {
   try {
@@ -14,6 +14,9 @@ export function getSettings(): Settings {
       favorites: strings(raw.favorites),
       recent: strings(raw.recent),
       rememberRecent: raw.rememberRecent !== false,
+      presets: Object.fromEntries(Object.entries(raw.presets ?? {}).filter(([id, fields]) =>
+        /^[a-z0-9-]+$/.test(id) && fields && typeof fields === 'object' && !Array.isArray(fields),
+      ).map(([id, fields]) => [id, Object.fromEntries(Object.entries(fields as object).filter(([, value]) => typeof value === 'string'))])),
     }
   } catch {
     return defaults
