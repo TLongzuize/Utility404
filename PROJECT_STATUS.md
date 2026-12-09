@@ -1,13 +1,13 @@
 # Project status
 
-## v0.8.0 — Automation
+## v0.9.0 — Offline Revolution
 
-121 working tools. Added the visual workflow builder, versioned JSON import and export, six presets, saved workflows, compatibility checks, batch execution and cancellation.
+121 working tools. Added an installable PWA, scoped offline shell, optional PDF and full-engine packs, cache and update controls, and English and Vietnamese catalog navigation.
 
-Lint, strict TypeScript, 100 unit/integration tests, 80 browser tests and the production build passed. Verified actual PDF and CSV output, import roundtrips, rejected fields and formats, step reordering, and abort behavior. The shell JavaScript was 98.15 kB gzip in Vite’s build report.
+Lint, strict TypeScript, 100 unit/integration tests, 96 browser tests and the production build passed. Browser tests verified cold offline reload, worker-based PDF rendering offline, selective cache deletion, a subdirectory deployment, worker updates and selected WCAG axe checks. The shell JavaScript was 104.10 kB gzip in Vite’s build report.
 
-Workflow steps are limited to an explicit compatible tool set. The current run stops when its tab closes or a step fails. Definitions are data validated against a registered tool allowlist. npm reported zero production dependency vulnerabilities.
+Browser installation controls vary by platform. Vietnamese uses English fallback for some advanced fields, descriptions and engine messages. The service worker caches only build assets and the shell. npm reported zero production dependency vulnerabilities.
 
-Git checkpoint `v0.8.0` on `main`. Next milestone is Offline Revolution with PWA installation, offline packs, Vietnamese localization and accessibility checks.
+Git checkpoint `v0.9.0` on `main`. Next milestone is Freedom, covering release verification, benchmarks and distribution.
 
 See [the changelog](CHANGELOG.md) for earlier release gates, the [roadmap](ROADMAP.md) for planned milestones, and [HANDOFF.md](HANDOFF.md) for verification commands.

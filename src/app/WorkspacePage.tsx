@@ -1,3 +1,4 @@
+import { useLanguage } from './LanguageProvider'
 import { useEffect, useRef, useState } from 'react'
 import { download } from '../components/download'
 import { SendFiles } from '../components/WorkspaceTransfer'
@@ -11,6 +12,7 @@ import { useWorkspace } from './WorkspaceProvider'
 type View = 'workspace' | 'queue' | 'history'
 
 export default function WorkspacePage({ view, toast }: { view: View; toast: (message: string) => void }) {
+  const { t } = useLanguage()
   const { workspace, state } = useWorkspace()
   const [checked, setChecked] = useState<string[]>([])
   const [pageSize, setPageSize] = useState(60)
@@ -39,21 +41,21 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
   }
 
   return <>
-    <div className="page-heading"><h1>Local Workspace</h1><p>Keep files together and reuse results across tools.</p></div>
+    <div className="page-heading"><h1>{t('Local Workspace')}</h1><p>Keep files together and reuse results across tools.</p></div>
     <nav className="chips workspace-tabs" aria-label="Workspace views">
       <a href="#/workspace" aria-current={view === 'workspace' ? 'page' : undefined}>Files · {state.files.length}</a>
-      <a href="#/queue" aria-current={view === 'queue' ? 'page' : undefined}>Queue{queued > 0 ? ` · ${queued}` : ''}</a>
-      <a href="#/history" aria-current={view === 'history' ? 'page' : undefined}>History</a>
+      <a href="#/queue" aria-current={view === 'queue' ? 'page' : undefined}>{t('Queue')}{queued > 0 ? ` · ${queued}` : ''}</a>
+      <a href="#/history" aria-current={view === 'history' ? 'page' : undefined}>{t('History')}</a>
     </nav>
     {view === 'workspace' && <>
       <input ref={picker} className="file-input" type="file" tabIndex={-1} multiple aria-label="Add files from device" onChange={event => {
         workspace.add(Array.from(event.target.files ?? [])); event.target.value = ''
       }} />
       <div className="panel workspace-panel">
-        <div className="section-heading"><div><h2>Workspace files</h2><p>{state.files.length} files · {fileSize(total)}</p></div><button className="button primary" onClick={() => picker.current?.click()}><Icon name="plus" size={17} /> Add files</button></div>
+        <div className="section-heading"><div><h2>{t('Workspace files')}</h2><p>{state.files.length} files · {fileSize(total)}</p></div><button className="button primary" onClick={() => picker.current?.click()}><Icon name="plus" size={17} /> {t('Add files')}</button></div>
         {state.files.length ? <>
           <div className="workspace-actions">
-            <button className="button secondary" disabled={!selected.length} onClick={() => setSending(true)}><Icon name="arrow" size={17} /> Send to tool</button>
+            <button className="button secondary" disabled={!selected.length} onClick={() => setSending(true)}><Icon name="arrow" size={17} /> {t('Send to tool')}</button>
             <button className="button secondary" disabled={!selected.length || exporting} onClick={zip}>{exporting ? 'Creating ZIP…' : 'Download selection as ZIP'}</button>
             {exporting && <button className="button secondary" onClick={() => zipController.current?.abort()}>Cancel ZIP export</button>}
             {state.saving && <button className="button secondary" disabled={!selected.length || state.busy} onClick={() => void update(() => workspace.save(checked), 'Selection saved on this device.')}>Save selected locally</button>}
@@ -66,14 +68,14 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
             <button type="button" className="icon-button" aria-label={`Download ${item.file.name}`} onClick={() => download(item.file, item.file.name)}><Icon name="download" size={17} /></button>
           </li>)}</ul>
           {pageSize < state.files.length && <button className="button secondary" onClick={() => setPageSize(size => size + 60)}>Show more files</button>}
-          <div className="workspace-actions workspace-bottom"><button className="quiet-button" disabled={state.busy} onClick={() => void update(() => workspace.remove(state.files.map(item => item.id), false), 'Workspace files cleared.')}>Clear all files</button>{state.canUndo && <button className="quiet-button" disabled={state.busy} onClick={() => workspace.undoRemove()}>Undo remove</button>}</div>
+          <div className="workspace-actions workspace-bottom"><button className="quiet-button" disabled={state.busy} onClick={() => void update(() => workspace.remove(state.files.map(item => item.id), false), 'Workspace files cleared.')}>{t('Clear all files')}</button>{state.canUndo && <button className="quiet-button" disabled={state.busy} onClick={() => workspace.undoRemove()}>Undo remove</button>}</div>
         </> : <div className="workspace-empty"><Icon name="workspace" size={28} /><p>Add files here or save output from any file tool.</p>{state.canUndo && <button className="button secondary" onClick={() => workspace.undoRemove()}>Undo remove</button>}</div>}
       </div>
-      <div className="workspace-storage panel"><div><h2>Optional file saving</h2><p>{state.saving ? 'Select files above to keep them in this browser. New files start as temporary.' : 'Temporary files disappear when you reload or close this tab.'}</p></div>
+      <div className="workspace-storage panel"><div><h2>{t('Optional file saving')}</h2><p>{state.saving ? 'Select files above to keep them in this browser. New files start as temporary.' : 'Temporary files disappear when you reload or close this tab.'}</p></div>
         <button className="button secondary" disabled={state.busy} onClick={() => void update(
           () => state.saving ? workspace.deleteSaved(true) : workspace.enableSaving(),
           state.saving ? 'Saving disabled and stored copies deleted.' : 'File saving enabled. Select which files to keep.',
-        )}>{state.saving ? 'Disable saving and delete stored copies' : 'Enable file saving'}</button></div>
+        )}>{state.saving ? 'Disable saving and delete stored copies' : t('Enable file saving')}</button></div>
       {state.storageError && <p role="alert" className="error">{state.storageError}</p>}
       {sending && <SendFiles files={selected.map(item => item.file)} close={() => setSending(false)} />}
     </>}
@@ -85,7 +87,7 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
       </li>)}</ul>
       <a className="text-link" href="#/workspace">View workspace files <Icon name="arrow" size={16} /></a>
     </section> : <Empty title="Queue is empty" text="Use Add to queue from a tool to process inputs in the background." icon="workflow" action={<a href="#/tools" className="button secondary">Explore tools</a>} />)}
-    {view === 'history' && (state.history.length ? <section className="panel workspace-panel"><div className="section-heading"><div><h2>Processing history</h2><p>Tool names, time and outcomes in this tab.</p></div><button className="button secondary" onClick={() => workspace.clearHistory()}>Clear processing history</button></div>
+    {view === 'history' && (state.history.length ? <section className="panel workspace-panel"><div className="section-heading"><div><h2>Processing history</h2><p>Tool names, time and outcomes in this tab.</p></div><button className="button secondary" onClick={() => workspace.clearHistory()}>{t('Clear processing history')}</button></div>
       <ul className="file-list workspace-list">{state.history.map(item => <li key={item.id}><Icon name="clock" size={18} /><span className="file-description"><strong>{toolsById.get(item.tool)?.name ?? item.tool}</strong><small>{item.status} · {new Date(item.at).toLocaleString()}</small></span></li>)}</ul>
     </section> : <Empty title="No processing history" text="Completed, failed and canceled jobs appear here during this session." icon="clock" />)}
   </>

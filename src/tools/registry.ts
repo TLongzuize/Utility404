@@ -12,9 +12,10 @@ export const activeCategories = (Object.keys(categories) as Category[]).filter(c
 
 export const popularIds = ['merge-pdf', 'image-compress', 'json-formatter', 'word-counter', 'case-converter', 'base64', 'pdf-to-image', 'qr-generator']
 
-export function findTools(query: string, category?: Category) {
-  const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
+export function findTools(query: string, category?: Category, localized: Readonly<Record<string, string>> = {}) {
+  const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd')
+  const words = normalize(query).trim().split(/\s+/).filter(Boolean)
   return tools.filter(tool => (!category || tool.category === category) && words.every(word =>
-    [tool.name, tool.id, tool.description, categories[tool.category].name, ...tool.keywords].join(' ').toLowerCase().includes(word),
+    normalize([tool.name, localized[tool.id] ?? '', tool.id, tool.description, categories[tool.category].name, ...tool.keywords].join(' ')).includes(word),
   ))
 }

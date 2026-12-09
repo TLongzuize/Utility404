@@ -4,7 +4,9 @@ import '@fontsource-variable/inter'
 import '@fontsource-variable/space-grotesk'
 import './styles/tokens.css'
 import './styles/app.css'
+import { LanguageProvider } from './app/LanguageProvider'
+import { OfflineProvider } from './app/OfflineProvider'
 import { WorkspaceProvider } from './app/WorkspaceProvider'
 import { App } from './app/App'
 
-createRoot(document.getElementById('root')!).render(<StrictMode><WorkspaceProvider><App /></WorkspaceProvider></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode><LanguageProvider><OfflineProvider><WorkspaceProvider><App /></WorkspaceProvider></OfflineProvider></LanguageProvider></StrictMode>)

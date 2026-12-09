@@ -1,3 +1,4 @@
+import { useLanguage } from './LanguageProvider'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Modal } from '../components/Modal'
 import { activeCategories, findTools, toolsById } from '../tools/registry'
@@ -6,6 +7,7 @@ import type { Category } from '../engine/types'
 import { Catalog, Empty, Home } from './Catalog'
 import { Icon } from './icons'
 import { Preferences, Privacy } from './Preferences'
+import { useOffline } from './OfflineProvider'
 import { useRoute, useSettings } from './state'
 import appPackage from '../../package.json'
 
@@ -26,19 +28,21 @@ const secondary = [
 ]
 
 function Sidebar({ route, onNavigate }: { route: string; onNavigate?: () => void }) {
-  const link = (item: { route: string; label: string; icon: string }) => <a key={item.route} onClick={onNavigate} href={`#/${item.route}`} aria-current={route === item.route ? 'page' : undefined} className="nav-link"><Icon name={item.icon} size={18} /><span>{item.label}</span></a>
+  const { t } = useLanguage()
+  const link = (item: { route: string; label: string; icon: string }) => <a key={item.route} onClick={onNavigate} href={`#/${item.route}`} aria-current={route === item.route ? 'page' : undefined} className="nav-link"><Icon name={item.icon} size={18} /><span>{t(item.label)}</span></a>
   return <div className="sidebar-inner">
     <a href="#/home" className="brand" onClick={onNavigate}><img src={`${import.meta.env.BASE_URL}assets/mark.svg`} width="37" height="37" alt="" /><span>Utility<span className="brand-number">404</span><small>FORGE404 STUDIOS</small></span></a>
-    <nav className="nav-block" aria-label="Workspace navigation"><div className="nav-label">WORKSPACE</div>{nav.map(link)}</nav>
-    <nav className="nav-block category-nav" aria-label="Tool categories"><div className="nav-label">CATEGORIES</div>{activeCategories.map(key => link({ route: `category/${key}`, label: categories[key].name, icon: categories[key].icon }))}</nav>
+    <nav className="nav-block" aria-label={t('Workspace navigation')}><div className="nav-label">{t('WORKSPACE')}</div>{nav.map(link)}</nav>
+    <nav className="nav-block category-nav" aria-label={t('Tool categories')}><div className="nav-label">{t('CATEGORIES')}</div>{activeCategories.map(key => link({ route: `category/${key}`, label: categories[key].name, icon: categories[key].icon }))}</nav>
     <div className="sidebar-bottom">
-      <nav aria-label="Preferences">{secondary.map(link)}</nav>
-      <div className="rail-foot"><span className="online-dot" /> <span>Local workspace</span><span className="version">v{appPackage.version}</span></div>
+      <nav aria-label={t('Preferences')}>{secondary.map(link)}</nav>
+      <div className="rail-foot"><span className="online-dot" /> <span>{t('Local workspace')}</span><span className="version">v{appPackage.version}</span></div>
     </div>
   </div>
 }
 
 function GlobalSearch({ close }: { close: () => void }) {
+  const { t, name, names } = useLanguage()
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(0)
   const actions = [
@@ -48,12 +52,12 @@ function GlobalSearch({ close }: { close: () => void }) {
     { id: 'history', route: 'history', name: 'Processing History', badge: 'Session history', icon: 'clock', tone: 'text' },
     { id: 'privacy', route: 'privacy', name: 'Privacy Center', badge: 'Local data controls', icon: 'shield', tone: 'security' },
   ]
-  const matches = findTools(query).map(tool => ({ id: tool.id, route: `tool/${tool.id}`, name: tool.name, badge: categories[tool.category].name, icon: tool.icon, tone: tool.category }))
-  const matchedActions = actions.filter(action => `${action.name} ${action.badge}`.toLowerCase().includes(query.trim().toLowerCase()))
+  const matches = findTools(query, undefined, names).map(tool => ({ id: tool.id, route: `tool/${tool.id}`, name: name(tool), badge: t(categories[tool.category].name), icon: tool.icon, tone: tool.category }))
+  const matchedActions = actions.filter(action => `${action.name} ${t(action.name)} ${action.badge}`.toLowerCase().includes(query.trim().toLowerCase()))
   const results = [...matchedActions, ...matches].slice(0, 9)
   const go = (route: string) => { window.location.hash = `/${route}`; close() }
-  return <Modal title="Search tools" close={close} className="search-modal">
-    <label className="search-field"><Icon name="search" size={20} /><input autoFocus type="search" aria-label="Search by tool name or keyword" placeholder="Search by name or keyword…" value={query}
+  return <Modal title={t('Search tools')} close={close} className="search-modal">
+    <label className="search-field"><Icon name="search" size={20} /><input autoFocus type="search" aria-label={t('Search by tool name or keyword')} placeholder={t('Search by name or keyword…')} value={query}
       onChange={event => { setQuery(event.target.value); setSelected(0) }} onKeyDown={event => {
         if (!results.length) return
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -66,13 +70,15 @@ function GlobalSearch({ close }: { close: () => void }) {
       }} /></label>
     <div className="search-results">{results.length ? results.map((tool, index) => <a key={tool.id} id={`search-${index}`} href={`#/${tool.route}`} onClick={close} className={`search-result ${index === selected ? 'selected' : ''}`}>
       <span className={`tool-icon tone-${tool.tone}`}><Icon name={tool.icon} size={17} /></span><span><strong>{tool.name}</strong><small>{tool.badge}</small></span><Icon name="arrow" size={16} />
-    </a>) : <p className="search-empty" role="status">No tools match your search.</p>}</div>
+    </a>) : <p className="search-empty" role="status">{t('No tools match your search.')}</p>}</div>
     <div className="search-helper"><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>
   </Modal>
 }
 
 export function App() {
   const route = useRoute()
+  const offline = useOffline()
+  const { t, name } = useLanguage()
   const [settings, setSettings] = useSettings()
   const [dialog, setDialog] = useState<'search' | 'navigation' | null>(null)
   const [online, setOnline] = useState(navigator.onLine)
@@ -83,7 +89,7 @@ export function App() {
   const [section, key] = route.split('/')
   const tool = section === 'tool' ? toolsById.get(key) : undefined
   const category = section === 'category' && activeCategories.includes(key as Category) ? key as Category : undefined
-  const crumb = tool?.name ?? (route === 'queue' ? 'Processing Queue' : route === 'history' ? 'Processing History' : category ? categories[category].name : [...nav, ...secondary].find(item => item.route === route)?.label ?? 'Page not found')
+  const crumb = tool ? name(tool) : t(route === 'queue' ? 'Processing Queue' : route === 'history' ? 'Processing History' : category ? categories[category].name : [...nav, ...secondary].find(item => item.route === route)?.label ?? 'Page not found')
 
   useEffect(() => {
     if (route !== firstRoute.current) {
@@ -127,18 +133,19 @@ export function App() {
   const themeToggle = () => setSettings(state => ({ ...state, theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' }))
 
   return <div className="shell">
-    <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus() }}>Skip to content</a>
+    <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus() }}>{t('Skip to content')}</a>
     <aside className="sidebar"><Sidebar route={route} /></aside>
     <div className="shell-main">
       <header className="topbar">
-        <button className="icon-button nav-trigger" aria-label="Open navigation" onClick={() => setDialog('navigation')}><Icon name="menu" /></button>
-        <nav className="breadcrumbs" aria-label="Breadcrumb"><a href="#/home">Workspace</a><Icon name="chevron" size={14} />{tool && <><a className="crumb-category" href={`#/category/${tool.category}`}>{categories[tool.category].name}</a><span className="crumb-category"><Icon name="chevron" size={14} /></span></>}<span aria-current="page">{crumb}</span></nav>
+        <button className="icon-button nav-trigger" aria-label={t('Open navigation')} onClick={() => setDialog('navigation')}><Icon name="menu" /></button>
+        <nav className="breadcrumbs" aria-label={t('Breadcrumb')}><a href="#/home">{t('Workspace')}</a><Icon name="chevron" size={14} />{tool && <><a className="crumb-category" href={`#/category/${tool.category}`}>{t(categories[tool.category].name)}</a><span className="crumb-category"><Icon name="chevron" size={14} /></span></>}<span aria-current="page">{crumb}</span></nav>
         <div className="top-actions">
-          <button className="top-search" onClick={() => setDialog('search')} aria-label="Search all tools"><Icon name="search" size={18} /><span>Search tools…</span><kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd></button>
-          <span className="top-divider" /><button className="icon-button theme-trigger" aria-label="Toggle color theme" title="Toggle color theme" onClick={themeToggle}><Icon name="moon" size={19} /><Icon name="sun" size={19} /></button>
+          <button className="top-search" onClick={() => setDialog('search')} aria-label={t('Search all tools')}><Icon name="search" size={18} /><span>{t('Search tools…')}</span><kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd></button>
+          <span className="top-divider" /><button className="icon-button theme-trigger" aria-label={t('Toggle color theme')} title="Toggle color theme" onClick={themeToggle}><Icon name="moon" size={19} /><Icon name="sun" size={19} /></button>
         </div>
       </header>
-      {!online && <div className="offline-banner" role="status"><Icon name="offline" size={17} /> You’re offline. Previously loaded tools may still be available.</div>}
+      {!online && <div className="offline-banner" role="status"><Icon name="offline" size={17} /> {t('You’re offline. Cached tools are available.')}</div>}
+      {online && offline.update && <div className="offline-banner update-banner"><Icon name="info" size={17} /><span>{t('A new version is ready.')}</span><a href="#/privacy" className="text-link">{t('Review update')} <Icon name="arrow" size={16} /></a></div>}
       <main ref={main} id="main-content" className="content" tabIndex={-1}>
         {route === 'home' ? <Home {...favorite} /> :
           route === 'tools' || category || route === 'favorites' || route === 'recent' ? <Catalog key={route} category={category} view={route === 'recent' || route === 'favorites' ? route : 'tools'} settings={settings} {...favorite} /> :
@@ -147,13 +154,13 @@ export function App() {
           route === 'workflows' ? <Suspense fallback={<p className="loading" role="status">Loading workflows…</p>}><WorkflowPage toast={toast} /></Suspense> :
           route === 'workspace' || route === 'queue' || route === 'history' ?
             <Suspense fallback={<p className="loading" role="status">Loading workspace…</p>}><WorkspacePage key={route} view={route} toast={toast} /></Suspense> :
-          tool ? <Suspense fallback={<p className="loading" role="status">Loading tool…</p>}><ToolPage key={tool.id} tool={tool} {...favorite} toast={toast} preset={settings.presets[tool.id]} savePreset={options => setSettings(state => ({ ...state, presets: { ...state.presets, [tool.id]: options } }))} /></Suspense> :
-          <Empty title="Page not found" text="Browse the catalog to find a tool." icon="compass" action={<a href="#/tools" className="button primary">Explore tools</a>} />}
+          tool ? <Suspense fallback={<p className="loading" role="status">{t('Loading tool…')}</p>}><ToolPage key={tool.id} tool={tool} {...favorite} toast={toast} preset={settings.presets[tool.id]} savePreset={options => setSettings(state => ({ ...state, presets: { ...state.presets, [tool.id]: options } }))} /></Suspense> :
+          <Empty title={t('Page not found')} text="Browse the catalog to find a tool." icon="compass" action={<a href="#/tools" className="button primary">{t('Explore tools')}</a>} />}
       </main>
-      <footer className="footer"><span>Utility404 <span className="footer-line">/</span> FORGE404 STUDIOS™</span><span><a href="#/privacy">Privacy</a><span className="footer-line">·</span> MIT licensed</span></footer>
+      <footer className="footer"><span>Utility404 <span className="footer-line">/</span> FORGE404 STUDIOS™</span><span><a href="#/privacy">{t('Privacy')}</a><span className="footer-line">·</span> MIT licensed</span></footer>
     </div>
     {dialog === 'search' && <GlobalSearch close={close} />}
-    {dialog === 'navigation' && <Modal title="Navigation" close={close} className="mobile-nav"><Sidebar route={route} onNavigate={close} /></Modal>}
+    {dialog === 'navigation' && <Modal title={t('Navigation')} close={close} className="mobile-nav"><Sidebar route={route} onNavigate={close} /></Modal>}
     <div className="toast-area" role="status" aria-live="polite">{notice && <div className="toast"><Icon name="check" size={18} />{notice}<button className="icon-button" aria-label="Dismiss notification" onClick={() => setNotice('')}><Icon name="close" size={16} /></button></div>}</div>
   </div>
 }

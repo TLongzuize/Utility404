@@ -330,3 +330,10 @@ progress { accent-color: var(--accent); max-width: 50%; }
   .workflow-layout { grid-template-columns: minmax(0, 1fr); }
   .workflow-input { position: static; }
 }
+
+.offline-settings { margin-top: 14px; }
+.update-banner .text-link { margin-left: auto; }
+
+@media (max-width: 650px) {
+  .preference-row .button, .workspace-storage .button { white-space: normal; max-width: 100%; text-align: left; }
+}

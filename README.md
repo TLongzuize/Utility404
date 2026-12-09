@@ -29,3 +29,9 @@ npm audit --omit=dev
 ```
 
 The [tool registry](src/tools/registry.ts) determines which tools are available. See [project status](PROJECT_STATUS.md), the [roadmap](ROADMAP.md), [architecture](ARCHITECTURE.md), [privacy](PRIVACY.md), and [security reporting](SECURITY.md). Original code is available under the [MIT License](LICENSE). Third-party assets retain their [respective licenses](THIRD_PARTY_NOTICES.md).
+
+## Offline use and installation
+
+Open the production build over HTTPS or localhost. The app caches its shell and foundation tools. The Privacy Center installs optional PDF or all-tool resources and clears cached engines. Use the browser’s app-install menu or the installation control where available. On iOS, use **Share → Add to Home Screen**. Apply updates with the Privacy Center’s reload control.
+
+The settings page offers English and Vietnamese for navigation, the catalog and common controls. Some detailed tool descriptions, processor messages and format options remain in English.
