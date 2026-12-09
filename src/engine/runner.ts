@@ -16,7 +16,9 @@ export async function runTool(tool: Tool, job: Job, signal: AbortSignal, report:
   if (typeof Worker === 'undefined') throw new Error('This browser does not support the required web worker. Try a modern version of Safari, Chrome, Edge, or Firefox.')
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./processor.worker.ts', import.meta.url), { type: 'module' })
+    let timeout: ReturnType<typeof setTimeout> | undefined
     const clean = () => {
+      clearTimeout(timeout)
       worker.terminate()
       signal.removeEventListener('abort', abort)
     }
@@ -42,6 +44,10 @@ export async function runTool(tool: Tool, job: Job, signal: AbortSignal, report:
       clean()
       reject(new Error('The browser could not read the processing result.'))
     }
+    if (tool.id === 'regex-test') timeout = setTimeout(() => {
+      clean()
+      reject(new Error('This regular expression took too long. Try a simpler pattern or a smaller input.'))
+    }, 20_000)
     try {
       const transfer = job.audio?.flatMap(input => input?.tracks.map(track => track.buffer) ?? []) ?? []
       worker.postMessage({ id: tool.id, pack: tool.engine, job } satisfies WorkerRequest, transfer)

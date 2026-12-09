@@ -15,3 +15,5 @@ The PDF pack uses pdf-lib for page assembly and editing. PDF.js parsing runs in 
 The media pack decodes PCM WAVE and applies audio operations in a worker. Other supported recordings use the browser's native audio decoder and transfer decoded channel buffers to the worker. Video operations use the browser element decoder, await real frame seeks, and explicitly release the element and object URL. Audio and video controls accept playback metadata as reported by the browser.
 
 The file pack splits binary operations, archive I/O and Web Crypto into separate lazy modules. File comparison uses bounded slices. Encryption uses a versioned authenticated envelope. ZIP extraction validates filenames and estimates expansion before decoding one entry at a time.
+
+Developer processors load specific formatters and converters as needed. The JSON tree retains scalar tokens and duplicate keys, and renders branches only when expanded. The Markdown screen renders an allowlisted DOMPurify result and blocks external assets. Code formatters operate on plain text without evaluating user code.

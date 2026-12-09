@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { FilePreview } from '../components/FilePreview'
 import { bundleFiles } from '../engine/export'
 import { download } from '../components/download'
@@ -8,6 +8,8 @@ import { fileSize, initialOptions, message, safeName, stem } from '../engine/val
 import { categories } from '../tools/manifests'
 import type { FavoriteProps } from './Catalog'
 import { Icon } from './icons'
+
+const StructuredOutput = lazy(() => import('../components/StructuredOutput'))
 
 function Control({ field, value, update }: { field: Field; value: string; update: (value: string) => void }) {
   const label = field.label
@@ -150,7 +152,9 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast }: { t
         {result ? <div className="output-content">
           <p className="sr-only" role="status">Processing complete.</p>
           {result.facts && <dl className="facts">{result.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
-          {result.text !== undefined && <textarea className="result-text" aria-label="Result text" readOnly value={result.text} spellCheck={false} />}
+          {(result.tree || result.markdown !== undefined) && <Suspense fallback={<p>Loading preview…</p>}><StructuredOutput key={result.text} tree={result.tree} markup={result.markdown} /></Suspense>}
+          {result.colors && <div className="swatch-grid">{result.colors.map((code, index) => <figure key={index}><span style={{ backgroundColor: code }} /><figcaption>{code}</figcaption></figure>)}</div>}
+          {result.text !== undefined && result.markdown === undefined && !result.tree && <textarea className="result-text" aria-label="Result text" readOnly value={result.text} spellCheck={false} />}
           {result.files && <>
             <FilePreview file={result.files[0]} />
             {inputBytes > 0 && <p className="size-summary">Input {fileSize(inputBytes)} <Icon name="arrow" size={14} /> Output {fileSize(resultBytes ?? 0)}</p>}
@@ -158,7 +162,7 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast }: { t
             <ul className="file-list result-files">{renamedFiles().map((file, index) => <li key={`${file.name}-${index}`}><Icon name="file" size={19} /><span className="file-description"><strong>{file.name}</strong><small>{fileSize(file.size)}</small></span><button className="icon-button" aria-label={`Download ${file.name}`} onClick={() => download(file, file.name)}><Icon name="download" size={18} /></button></li>)}</ul>
             {result.files.length > 1 && <button className="button secondary" disabled={exporting} onClick={exportAll}><Icon name="archive" size={17} />{exporting ? 'Creating ZIP…' : 'Download all as ZIP'}</button>}
           </>}
-          {result.text !== undefined && <div className="text-download"><label className="control"><span>Output filename</span><input placeholder="output" value={outputName} onChange={event => setOutputName(event.target.value)} /></label><button className="button secondary" onClick={() => download(new Blob([result.text!], { type: 'text/plain;charset=utf-8' }), `${outputName.trim() || 'output'}.${tool.outputExtension ?? 'txt'}`)}><Icon name="download" size={17} />Download</button></div>}
+          {result.text !== undefined && <div className="text-download"><label className="control"><span>Output filename</span><input placeholder="output" value={outputName} onChange={event => setOutputName(event.target.value)} /></label><button className="button secondary" onClick={() => download(new Blob([result.text!], { type: 'text/plain;charset=utf-8' }), `${outputName.trim() || 'output'}.${result.extension ?? tool.outputExtension ?? 'txt'}`)}><Icon name="download" size={17} />Download</button></div>}
         </div> : <div className="output-empty"><span className="tool-icon"><Icon name="file" /></span><p>{running ? 'Waiting for processing to finish.' : 'Your result will appear here.'}</p></div>}
       </section>
     </div>

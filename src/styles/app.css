@@ -266,3 +266,22 @@ progress { accent-color: var(--accent); max-width: 50%; }
 
 .file-preview video { display: block; max-width: 100%; max-height: 240px; margin: auto; }
 .file-preview audio { display: block; width: 100%; margin: auto; }
+
+.json-tree, .json-tree ul { list-style: none; margin: 0; padding-left: 15px; }
+.json-tree { max-height: 460px; overflow: auto; padding: 10px; background: var(--canvas); border: 1px solid var(--border); border-radius: 8px; }
+.tree-branch, .tree-leaf { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; padding-block: 4px; overflow-wrap: anywhere; }
+.tree-branch .quiet-button { white-space: normal; text-align: left; }
+.tree-branch span { color: var(--muted); font: 11px var(--mono); }
+.tree-leaf code { color: var(--accent); }
+.tree-more { margin: 5px 0 6px 12px; }
+.markdown-preview { max-height: 480px; overflow: auto; padding: 13px; background: var(--canvas); border: 1px solid var(--border); border-radius: 8px; overflow-wrap: anywhere; }
+.markdown-preview > * + * { margin-top: 10px; }
+.markdown-preview pre { padding: 8px; background: var(--surface-alt); overflow: auto; }
+.markdown-preview h1 { font-size: 29px; }
+.markdown-preview h2 { font-size: 23px; }
+.markdown-preview table { border-collapse: collapse; }
+.markdown-preview td, .markdown-preview th { padding: 4px 6px; border: 1px solid var(--border); }
+.swatch-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatch-grid figure { flex: 1 1 65px; margin: 0; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+.swatch-grid span { display: block; min-height: 52px; }
+.swatch-grid figcaption { text-align: center; padding: 3px; font: 11px var(--mono); }

@@ -86,9 +86,13 @@ function wordCounter(text: string) {
 }
 
 // Validate before formatting and preserve number tokens, escaped strings, and duplicate keys.
-function formatJson(text: string, indent = 0) {
+export function jsonTokens(text: string) {
+  return text.match(/"(?:[^"\\]|\\.)*"|[{}[\],:]|[^\s{}[\],:]+/g) ?? []
+}
+
+export function formatJson(text: string, indent = 0) {
   JSON.parse(text)
-  const tokens = text.match(/"(?:[^"\\]|\\.)*"|[{}[\],:]|[^\s{}[\],:]+/g) ?? []
+  const tokens = jsonTokens(text)
   if (!indent) return tokens.join('')
   let depth = 0
   const newline = () => '\n' + ' '.repeat(depth * indent)

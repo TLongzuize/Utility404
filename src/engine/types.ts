@@ -41,7 +41,8 @@ export type Tool = {
 export type Options = Record<string, string>
 export type AudioSamples = { sampleRate: number; tracks: Float32Array<ArrayBuffer>[] }
 export type Job = { options: Options; files: File[]; audio?: (AudioSamples | null)[] }
-export type JobResult = { text?: string; files?: File[]; facts?: [string, string][] }
+export type JsonNode = { value: string } | { type: 'array' | 'object'; children: [string, JsonNode][] }
+export type JobResult = { text?: string; files?: File[]; facts?: [string, string][]; tree?: JsonNode; markdown?: string; colors?: string[]; extension?: string }
 export type Report = (completed: number, total: number) => void
 export type Processor = (id: string, job: Job, report: Report, signal?: AbortSignal) => Promise<JobResult> | JobResult
 

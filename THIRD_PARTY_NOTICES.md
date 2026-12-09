@@ -31,3 +31,13 @@ ExifReader is distributed unmodified as a separately loaded module. Its correspo
 The self-hosted PDF assets exclude the older GPL Liberation fonts and the optional QuickJS scripting runtime. The substitute fonts are the original unmodified TTFs from Debian. Their copyright and license are in [vendor/liberation-sans/LICENSE](vendor/liberation-sans/LICENSE). Other resources are copied unmodified with the upstream licenses.
 
 The passphrase generator incorporates the [English BIP-39 word list](https://github.com/bitcoin/bips/blob/master/bip-0039/english.txt) under the MIT terms of [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki). Authors are Marek Palatinus, Pavol Rusnak, Aaron Voisine and Sean Bowe. Utility404 samples this dictionary independently for passphrases.
+
+| Developer and design component | License |
+| --- | --- |
+| Prettier, @prettier/plugin-xml, Papa Parse, SQL Formatter, entities and marked | MIT |
+| YAML and saxes | ISC |
+| diff | BSD-3-Clause |
+| DOMPurify | Apache-2.0, available upstream as a dual license with MPL-2.0 |
+| qr | MIT, available upstream as a dual license with Apache-2.0 |
+
+The packages and their dependencies are recorded in the lockfile. Tool parsers, code formatters and QR routines load on demand.
