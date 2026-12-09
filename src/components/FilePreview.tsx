@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { sniffRaster } from '../engine/raster'
 
 const images = new Set(['image/png', 'image/jpeg', 'image/webp'])
 const videos = new Set(['video/mp4', 'video/webm', 'video/quicktime'])
@@ -8,10 +9,19 @@ export function FilePreview({ file }: { file?: File }) {
   const [url, setUrl] = useState<{ file: File; value: string }>()
   const [incompatible, setIncompatible] = useState<File>()
   useEffect(() => {
+    setUrl(undefined)
+    setIncompatible(undefined)
     if (!file || !(images.has(file.type) || videos.has(file.type) || audio.has(file.type))) return
-    const value = URL.createObjectURL(file)
-    setUrl({ file, value })
-    return () => URL.revokeObjectURL(value)
+    let active = true
+    let value: string | undefined
+    const prepare = async () => {
+      const source = images.has(file.type) ? file.slice(0, file.size, await sniffRaster(file)) : file
+      if (!active) return
+      value = URL.createObjectURL(source)
+      setUrl({ file, value })
+    }
+    void prepare().catch(() => {})
+    return () => { active = false; if (value) URL.revokeObjectURL(value) }
   }, [file])
   if (!file || url?.file !== file || incompatible === file) return null
   const label = `Preview of ${file.name}`

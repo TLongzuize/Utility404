@@ -113,6 +113,7 @@ export class Workspace {
       const saved = removed.filter(item => item.saved).map(item => item.id)
       if (saved.length) await (await import('./workspace-db')).removeSaved(saved)
       this.undo = undoable ? removed.filter(item => !item.saved) : undefined
+      if (!undoable) this.incoming = undefined
       this.update({ files: this.snapshot.files.filter(item => !selected.has(item.id)), canUndo: !!this.undo?.length })
     })
   }

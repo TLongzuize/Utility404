@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Tool } from '../engine/types'
-import { names as localized, strings } from './vi'
 
 type Language = 'en' | 'vi'
 type Locale = {
@@ -15,6 +14,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>(() => {
     try { return localStorage.getItem(key) === 'vi' ? 'vi' : 'en' } catch { return 'en' }
   })
+  const [dictionary, setDictionary] = useState<typeof import('./vi')>()
+  useEffect(() => {
+    let active = true
+    if (language === 'vi' && !dictionary) void import('./vi').then(value => {
+      if (active) setDictionary(value)
+    }).catch(() => {})
+    return () => { active = false }
+  }, [language, dictionary])
   useEffect(() => {
     document.documentElement.lang = language
     try { localStorage.setItem(key, language) } catch { /* Language still works for this tab. */ }
@@ -22,9 +29,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const vi = language === 'vi'
   const locale: Locale = {
     language, setLanguage,
-    t: label => vi ? strings[label] ?? label : label,
-    name: tool => vi ? localized[tool.id] ?? tool.name : tool.name,
-    names: vi ? localized : empty,
+    t: label => vi ? dictionary?.strings[label] ?? label : label,
+    name: tool => vi ? dictionary?.names[tool.id] ?? tool.name : tool.name,
+    names: vi ? dictionary?.names ?? empty : empty,
     count: amount => vi ? `${amount} công cụ` : `${amount} ${amount === 1 ? 'tool' : 'tools'}`,
   }
   return <Context.Provider value={locale}>{children}</Context.Provider>

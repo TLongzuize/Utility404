@@ -58,7 +58,7 @@ export const strings: Record<string, string> = {
   'FREE & OPEN SOURCE': 'MIỄN PHÍ VÀ MÃ NGUỒN MỞ', 'Everything you need.': 'Mọi thứ bạn cần.', 'Nothing to pay.': 'Không mất phí.',
   'Your everyday tools for files, images, documents and more. All in one workspace, right in your browser.': 'Xử lý tệp, ảnh và tài liệu ngay trong trình duyệt với bộ công cụ dùng hằng ngày.',
   'Explore tools': 'Khám phá công cụ', 'View all tools': 'Xem tất cả công cụ', 'Local processing': 'Xử lý trên thiết bị',
-  'Open source': 'Mã nguồn mở', 'No sign-up required': 'Không cần đăng ký', 'Popular tools': 'Công cụ phổ biến',
+  'Offline app': 'Dùng ngoại tuyến', 'Open source': 'Mã nguồn mở', 'No sign-up required': 'Không cần đăng ký', 'Popular tools': 'Công cụ phổ biến',
   'Start with an everyday essential.': 'Chọn một công cụ thường dùng.', 'Browse by category': 'Duyệt theo danh mục',
   'Find the right tool for the job.': 'Tìm công cụ phù hợp.', 'Find a utility for your next task.': 'Tìm công cụ cho việc bạn cần làm.',
   'Search tools': 'Tìm công cụ', 'Search all tools': 'Tìm trong tất cả công cụ', 'Search tools…': 'Tìm công cụ…',

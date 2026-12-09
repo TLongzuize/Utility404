@@ -35,3 +35,9 @@ The [tool registry](src/tools/registry.ts) determines which tools are available.
 Open the production build over HTTPS or localhost. The app caches its shell and foundation tools. The Privacy Center installs optional PDF or all-tool resources and clears cached engines. Use the browser’s app-install menu or the installation control where available. On iOS, use **Share → Add to Home Screen**. Apply updates with the Privacy Center’s reload control.
 
 The settings page offers English and Vietnamese for navigation, the catalog and common controls. Some detailed tool descriptions, processor messages and format options remain in English.
+
+## Distribution
+
+Build the static bundle with `npm ci` and `npm run build`. The complete bundle is in `dist/`. At a tagged release, run `npm run release:packages` with Git, ZIP and UnZip available to write the web/PWA, self-hosted, source and offline-resource archives. The command verifies the archives and records their SHA-256 digests in `release/SHA256SUMS`.
+
+See [Self-hosting](SELF_HOSTING.md), [Workflow definitions](WORKFLOWS.md), and the [v1.0.0 release assessment](RELEASE_READINESS.md).

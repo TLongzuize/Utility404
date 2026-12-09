@@ -41,3 +41,5 @@ The passphrase generator incorporates the [English BIP-39 word list](https://git
 | qr | MIT, available upstream as a dual license with Apache-2.0 |
 
 The packages and their dependencies are recorded in the lockfile. Tool parsers, code formatters and QR routines load on demand.
+
+Production builds include `dist/licenses/runtime.json` and the corresponding license and notice files for installed runtime packages. The build excludes optional Node-native canvas binaries from the browser distribution. Where the npm tarball omits a notice, the source includes the [saxes ISC license](https://github.com/lddubeau/saxes/blob/v6.0.0/LICENSE) and the [CC0 1.0 legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode) used by railroad-diagrams.

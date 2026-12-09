@@ -61,7 +61,7 @@ kbd { display: inline-flex; align-items: center; min-height: 21px; padding: 1px 
 .hero { border-radius: 15px; min-height: 350px; position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; border: 1px solid #b7c4ff48; background: var(--hero); color: var(--hero-ink); }
 .hero-content { position: relative; padding: 32px 14px 34px clamp(25px, 4vw, 56px); width: 66%; }
 .hero-art { position: absolute; inset: 0 0 0 auto; width: 52%; z-index: -1; background: var(--hero-art); mask-image: linear-gradient(90deg, transparent, black 21%); }
-.hero-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 52%; }
+.hero-art img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
 [data-theme='dark'] .hero-art img { mix-blend-mode: luminosity; opacity: .7; }
 .hero-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: .14em; font-weight: 790; color: var(--accent); margin-bottom: 14px; }
 .hero-eyebrow span { background: var(--accent); width: 6px; height: 6px; }

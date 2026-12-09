@@ -1,13 +1,13 @@
 # Project status
 
-## v0.9.0 — Offline Revolution
+## v1.0.0 — Freedom
 
-121 working tools. Added an installable PWA, scoped offline shell, optional PDF and full-engine packs, cache and update controls, and English and Vietnamese catalog navigation.
+121 working tools. Completed the local release build, separate Web/PWA, self-hosted, source and offline-resource packages, a manual Pages deployment workflow, and runtime license notices.
 
-Lint, strict TypeScript, 100 unit/integration tests, 96 browser tests and the production build passed. Browser tests verified cold offline reload, worker-based PDF rendering offline, selective cache deletion, a subdirectory deployment, worker updates and selected WCAG axe checks. The shell JavaScript was 104.10 kB gzip in Vite’s build report.
+Lint, strict TypeScript, 101 unit/integration tests, 100 browser tests and the production build passed. The cross-browser suite verified real outputs, layouts from 320 to 1440 pixels, keyboard and theme behavior, selected axe checks, local storage deletion, offline packs, and worker updates. Desktop startup measured 186 ms median. The constrained profile measured 505 ms. The shell JavaScript was 99.31 kB gzip in Vite’s build report.
 
-Browser installation controls vary by platform. Vietnamese uses English fallback for some advanced fields, descriptions and engine messages. The service worker caches only build assets and the shell. npm reported zero production dependency vulnerabilities.
+OCR, Office conversion and video transcoding remain deferred. Media codecs are browser-dependent, and some detailed Vietnamese UI uses English fallback. The privacy and security checks passed. npm reported zero known vulnerabilities in the full audit, and the build copied notices for 42 runtime packages.
 
-Git checkpoint `v0.9.0` on `main`. Next milestone is Freedom, covering release verification, benchmarks and distribution.
+Git checkpoint `v1.0.0` on `main`. Future work can broaden codec, localization and physical-device coverage. See [release readiness](RELEASE_READINESS.md).
 
 See [the changelog](CHANGELOG.md) for earlier release gates, the [roadmap](ROADMAP.md) for planned milestones, and [HANDOFF.md](HANDOFF.md) for verification commands.

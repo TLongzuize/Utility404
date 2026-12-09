@@ -41,16 +41,16 @@ export function Home(props: FavoriteProps) {
     </section>
     <section className="trust-strip" aria-label="Utility404 principles">
       <span><Icon name="lock" size={17} /> {t('Local processing')}</span>
-      <span><Icon name="code" size={17} /> {t('Open source')}</span>
-      <span><Icon name="check" size={17} /> {t('No sign-up required')}</span>
+      <span><Icon name="check" size={17} /> {t('Offline app')}</span>
+      <span><Icon name="shield" size={17} /> {t('No sign-up required')}</span>
       <span className="trust-count">{count(tools.length)}</span>
     </section>
     <section className="section" aria-labelledby="popular-heading">
-      <div className="section-heading"><div><h2 id="popular-heading">{t('Popular tools')}</h2><p>{t('Start with an everyday essential.')}</p></div><a href="#/tools" className="text-link">{t('View all tools')} <Icon name="arrow" size={16} /></a></div>
+      <div className="section-heading"><div><h2 id="popular-heading">{t('Popular tools')}</h2></div><a href="#/tools" className="text-link">{t('View all tools')} <Icon name="arrow" size={16} /></a></div>
       <ToolGrid entries={popular} {...props} />
     </section>
     <section className="section" aria-labelledby="category-heading">
-      <div className="section-heading"><div><h2 id="category-heading">{t('Browse by category')}</h2><p>{t('Find the right tool for the job.')}</p></div></div>
+      <div className="section-heading"><div><h2 id="category-heading">{t('Browse by category')}</h2></div></div>
       <div className="category-grid">{activeCategories.map(key => {
         const category = categories[key]
         return <a key={key} href={`#/category/${key}`} className="category-card">
