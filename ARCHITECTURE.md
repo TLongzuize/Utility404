@@ -9,3 +9,5 @@ Browser settings contain a theme preference, favorites and recent tool identifie
 Tests cover registry integration, processors, browser behavior and downloaded output. The CI workflow builds and tests a clean checkout.
 
 The image pack shares a raster signature validator and worker canvas adapter. It processes separate batch items sequentially. The tool screen previews browser-safe raster formats via revocable object URLs, shows byte totals and passes multi-file results to a separate, lazy ZIP writer. Selecting a file snapshots the browser's live FileList before clearing the input.
+
+The PDF pack uses pdf-lib for page assembly and editing. PDF.js parsing runs in a nested, same-origin module worker. Rendering uses a worker canvas and local PDF resources. The editor rejects unsupported structures before page assembly. Page lists are validated against the parsed document before dereferencing a page.

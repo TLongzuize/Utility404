@@ -18,3 +18,14 @@ See the license files shipped by each package for copyright notices and terms. B
 | @xmldom/xmldom (ExifReader dependency) | MIT |
 
 ExifReader is distributed unmodified as a separately loaded module. Its corresponding source is included in the upstream npm release. The ExifReader license and source are at [ExifReader](https://github.com/mattiasw/ExifReader).
+
+| PDF component | License or notice |
+| --- | --- |
+| pdf-lib, @pdf-lib/standard-fonts and @pdf-lib/upng | MIT |
+| pako | MIT and zlib notices |
+| PDF.js | Apache-2.0 |
+| Liberation Sans 2.1.5, from Debian fonts-liberation 1:2.1.5-3 | SIL Open Font License 1.1 |
+| PDF.js CMaps, Foxit standard fonts and color profile | License files in the corresponding `pdf-assets` directories |
+| PDF.js OpenJPEG, JBIG2 and qcms | BSD, Apache, MIT and other notices in `pdf-assets/wasm` |
+
+The self-hosted PDF assets exclude the older GPL Liberation fonts and the optional QuickJS scripting runtime. The substitute fonts are the original unmodified TTFs from Debian. Their copyright and license are in [vendor/liberation-sans/LICENSE](vendor/liberation-sans/LICENSE). Other resources are copied unmodified with the upstream licenses.

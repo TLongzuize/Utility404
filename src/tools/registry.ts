@@ -1,8 +1,9 @@
 import { categories, foundationTools } from './manifests'
+import { pdfTools } from './pdf-manifests'
 import { imageTools } from './image-manifests'
 import type { Category } from '../engine/types'
 
-export const tools = [...foundationTools, ...imageTools]
+export const tools = [...foundationTools, ...imageTools, ...pdfTools]
 export const toolsById = new Map(tools.map(tool => [tool.id, tool]))
 export const activeCategories = (Object.keys(categories) as Category[]).filter(category => tools.some(tool => tool.category === category))
 
