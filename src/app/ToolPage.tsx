@@ -142,7 +142,7 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast }: { t
         {error && <p className="error" role="alert"><Icon name="info" size={18} />{error}</p>}
         {running && <div className="progress" role="status">{progress ? <><progress value={progress[0]} max={progress[1]} /> <span>{progress[0]} / {progress[1]} processed</span></> : <span>Processing…</span>}</div>}
         <div className="panel-actions">
-          {running || exporting ? <button className="button secondary" type="button" onClick={() => controller.current?.abort()}>{exporting ? 'Cancel ZIP export' : 'Cancel processing'}</button> : <><button className="button primary" type="submit">{error ? 'Retry tool' : 'Run tool'} <Icon name="arrow" size={17} /></button><button className="button secondary" type="button" onClick={reset}>Clear</button></>}
+          {running || exporting ? <button className="button secondary" key="cancel-job" type="button" onClick={event => { event.preventDefault(); controller.current?.abort() }}>{exporting ? 'Cancel ZIP export' : 'Cancel processing'}</button> : <><button className="button primary" type="submit">{error ? 'Retry tool' : 'Run tool'} <Icon name="arrow" size={17} /></button><button className="button secondary" type="button" onClick={reset}>Clear</button></>}
         </div>
       </form>
       <section className="panel tool-panel" aria-label="Tool output">

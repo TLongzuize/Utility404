@@ -1,15 +1,25 @@
 import { useEffect, useState } from 'react'
 
 const images = new Set(['image/png', 'image/jpeg', 'image/webp'])
+const videos = new Set(['video/mp4', 'video/webm', 'video/quicktime'])
+const audio = new Set(['audio/wav', 'audio/wave', 'audio/x-wav', 'audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/flac', 'audio/aac'])
 
 export function FilePreview({ file }: { file?: File }) {
   const [url, setUrl] = useState<{ file: File; value: string }>()
+  const [incompatible, setIncompatible] = useState<File>()
   useEffect(() => {
-    if (!file || !images.has(file.type)) return
+    if (!file || !(images.has(file.type) || videos.has(file.type) || audio.has(file.type))) return
     const value = URL.createObjectURL(file)
     setUrl({ file, value })
     return () => URL.revokeObjectURL(value)
   }, [file])
-  if (!file || url?.file !== file) return null
-  return <figure className="file-preview"><img src={url.value} alt={`Preview of ${file.name}`} loading="lazy" /><figcaption>{file.name}</figcaption></figure>
+  if (!file || url?.file !== file || incompatible === file) return null
+  const label = `Preview of ${file.name}`
+  const onError = () => setIncompatible(file)
+  return <figure className="file-preview">
+    {images.has(file.type) ? <img src={url.value} alt={label} loading="lazy" onError={onError} /> :
+      videos.has(file.type) ? <video src={url.value} aria-label={label} controls playsInline preload="metadata" onError={onError} /> :
+        <audio src={url.value} aria-label={label} controls preload="metadata" onError={onError} />}
+    <figcaption>{file.name}</figcaption>
+  </figure>
 }

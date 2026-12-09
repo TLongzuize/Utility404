@@ -1,11 +1,11 @@
 # Handoff
 
-The latest verified checkpoint is `v0.3.0` on `main`. Run `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD` to check the working revision.
+The latest verified checkpoint is `v0.4.0` on `main`. Run `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD` to check the working revision.
 
 Run `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e` and `npm audit --omit=dev`. Install Playwright browsers and system dependencies on a clean host. In this Cloud runtime, WebKit uses supplemental libraries in the user-owned browser cache. Run `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 npm run test:e2e` there. Start the static app with `npm run preview`.
 
-Added 15 PDF utilities for page operations, editing, image export, text extraction and simple forms. Added self-hosted PDF.js resources and a nested worker for PDF parsing. Lint, strict TypeScript, 40 unit/integration tests, 32 browser tests and the production build passed. Verified text extraction, glyph rendering, real PNG dimensions, PDF structure, form values, geometry and rejection of unsupported documents across the unit and browser suites.
+Added 12 audio tools and three video tools, native codec detection, playable previews, measurable progress, and cleanup on cancellation. Lint, strict TypeScript, 43 unit/integration tests, 48 browser tests and the production build passed. Tests verified PCM sample values, rates, lengths, duration, frame and contact sheet dimensions, malformed inputs, worker termination and retry.
 
-Encrypted PDFs, XFA, OCR and general Office conversion are deferred. Page assembly rejects complex features it cannot preserve. PDF previews render pixels without initializing PDF scripting. npm reported zero production dependency vulnerabilities.
+Audio edits export PCM16 WAV. Video exports are static PNGs. Browser codecs and device memory determine which inputs work. Native decoders use local Blob URLs and the audio worker receives transferable buffers. npm reported zero production dependency vulnerabilities.
 
-Next milestone is Media Engine with native codec diagnostics and worker-based audio operations. See [the architecture](ARCHITECTURE.md), [privacy model](PRIVACY.md), and [roadmap](ROADMAP.md).
+Next milestone is File Vault with archive verification, Web Crypto and the expanded Privacy Center. See [the architecture](ARCHITECTURE.md), [privacy model](PRIVACY.md), and [roadmap](ROADMAP.md).

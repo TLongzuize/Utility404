@@ -1,0 +1,1 @@
+The tiny test videos and audio are synthetic and may be redistributed under MIT. They use the FFmpeg `testsrc2=duration=1:size=64x48:rate=8` video and `sine=frequency=440:duration=0.5` audio sources. The binaries are test fixtures only.

@@ -2,6 +2,7 @@ import type { Pack, Processor } from './types'
 
 const packs: Partial<Record<Pack, () => Promise<{ process: Processor }>>> = {
   foundation: () => import('../tools/foundation'),
+  audio: () => import('../tools/audio'),
   pdf: () => import('../tools/pdf'),
   image: () => import('../tools/image'),
   files: () => import('../tools/archives'),

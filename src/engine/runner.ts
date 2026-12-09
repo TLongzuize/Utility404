@@ -4,6 +4,15 @@ import { validateJob } from './validation'
 export async function runTool(tool: Tool, job: Job, signal: AbortSignal, report: Report): Promise<JobResult> {
   validateJob(tool, job)
   signal.throwIfAborted()
+  if (tool.engine === 'video') {
+    const { process } = await import('../tools/video')
+    return process(tool.id, job, report, signal)
+  }
+  if (tool.engine === 'audio') {
+    const { prepareAudio } = await import('./native-audio')
+    job = await prepareAudio(job, signal)
+    signal.throwIfAborted()
+  }
   if (typeof Worker === 'undefined') throw new Error('This browser does not support the required web worker. Try a modern version of Safari, Chrome, Edge, or Firefox.')
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./processor.worker.ts', import.meta.url), { type: 'module' })
@@ -34,7 +43,8 @@ export async function runTool(tool: Tool, job: Job, signal: AbortSignal, report:
       reject(new Error('The browser could not read the processing result.'))
     }
     try {
-      worker.postMessage({ id: tool.id, pack: tool.engine, job } satisfies WorkerRequest)
+      const transfer = job.audio?.flatMap(input => input?.tracks.map(track => track.buffer) ?? []) ?? []
+      worker.postMessage({ id: tool.id, pack: tool.engine, job } satisfies WorkerRequest, transfer)
     } catch (error) {
       clean()
       reject(error)
