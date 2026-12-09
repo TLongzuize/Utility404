@@ -1,0 +1,9 @@
+# Architecture
+
+Vite builds a static React and TypeScript shell. Hash routing supports portable subdirectory deployments. The shell owns navigation, focus, theme, and browser preferences. Tool metadata is defined independently in `src/tools` and assembled by the registry. A manifest declares options, supported formats, browser needs, validation, accessibility, offline behavior, and limits.
+
+The lazy tool screen renders manifest controls and passes a typed job to `runTool`. Module workers load a processor pack on demand and return structured text, facts and files. Processors accept data and options without React, so a future host such as ForgeOS can reuse them. The worker reports completed units if the operation provides a measurable total. Canceling terminates the worker.
+
+Browser settings contain a theme preference, favorites and recent tool identifiers. Form input and output stay in memory. Object URLs for downloads are revoked after the browser has had time to access them.
+
+Tests cover registry integration, processors, browser behavior and downloaded output. The CI workflow builds and tests a clean checkout.

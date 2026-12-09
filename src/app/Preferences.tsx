@@ -1,0 +1,31 @@
+import type { Dispatch, SetStateAction } from 'react'
+import { download } from '../components/download'
+import { Icon } from './icons'
+import { defaults, type Settings } from './state'
+import { tools } from '../tools/registry'
+
+export type PreferenceProps = { settings: Settings; setSettings: Dispatch<SetStateAction<Settings>>; toast: (message: string) => void }
+
+export function Preferences({ settings, setSettings, toast }: PreferenceProps) {
+  return <>
+    <div className="page-heading"><h1>Settings</h1><p>Customize your local workspace.</p></div>
+    <div className="panel preference-panel">
+      <div className="preference-row"><div><h2>Appearance</h2><p>Choose a theme or follow your device theme.</p></div><select aria-label="Color theme" value={settings.theme} onChange={event => setSettings(state => ({ ...state, theme: event.target.value as Settings['theme'] }))}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+      <div className="preference-row"><div><h2>Recently used tools</h2><p>Remember tool names in this browser.</p></div><label className="check-label"><input type="checkbox" checked={settings.rememberRecent} onChange={event => { const enabled = event.target.checked; setSettings(state => ({ ...state, rememberRecent: enabled, recent: enabled ? state.recent : [] })) }} /> Remember tools</label></div>
+      <div className="preference-row"><div><h2>Keyboard shortcuts</h2><p>Open global tool search.</p></div><div><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd> or <kbd>/</kbd></div></div>
+      <div className="preference-row"><div><h2>Restore defaults</h2><p>Reset the appearance, favorites and history.</p></div><button className="button secondary" onClick={() => { setSettings(defaults); toast('Settings reset.') }}>Reset settings</button></div>
+    </div>
+  </>
+}
+
+export function Privacy({ settings, setSettings, toast }: PreferenceProps) {
+  return <>
+    <div className="page-heading"><h1>Privacy Center</h1><p>See how Utility404 handles data on this device.</p></div>
+    <div className="privacy-summary panel"><span className="tool-icon tone-security"><Icon name="shield" /></span><div><h2>Processing stays on this device</h2><p>All {tools.length} tools process data in this browser. The app loads code and assets from its own host. Utility404 has no accounts, analytics, ads, or file uploads.</p></div></div>
+    <div className="panel preference-panel">
+      <div className="preference-row"><div><h2>Local preferences</h2><p>{settings.favorites.length} favorites · {settings.recent.length} recent tools. Text and files are temporary.</p></div><button className="button secondary" onClick={() => download(new Blob([JSON.stringify(settings, null, 2)], { type: 'application/json' }), 'utility404-settings.json')}><Icon name="download" size={17} /> Export settings</button></div>
+      <div className="preference-row"><div><h2>Recent tool history</h2><p>Delete the list of recently opened tools.</p></div><button className="button secondary" disabled={!settings.recent.length} onClick={() => { setSettings(state => ({ ...state, recent: [] })); toast('Recent tools cleared.') }}>Clear history</button></div>
+      <div className="preference-row"><div><h2>Offline availability</h2><p>This version requires access to the app host to load tool code.</p></div><Icon name="offline" /></div>
+    </div>
+  </>
+}

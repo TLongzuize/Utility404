@@ -1,0 +1,143 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Modal } from '../components/Modal'
+import { activeCategories, findTools, toolsById } from '../tools/registry'
+import { categories } from '../tools/manifests'
+import type { Category } from '../engine/types'
+import { Catalog, Empty, Home } from './Catalog'
+import { Icon } from './icons'
+import { Preferences, Privacy } from './Preferences'
+import { useRoute, useSettings } from './state'
+import appPackage from '../../package.json'
+
+const ToolPage = lazy(() => import('./ToolPage'))
+const nav = [
+  { route: 'home', label: 'Overview', icon: 'dashboard' },
+  { route: 'tools', label: 'All tools', icon: 'grid' },
+  { route: 'favorites', label: 'Favorites', icon: 'star' },
+  { route: 'recent', label: 'Recently used', icon: 'clock' },
+]
+const secondary = [
+  { route: 'privacy', label: 'Privacy Center', icon: 'shield' },
+  { route: 'settings', label: 'Settings', icon: 'settings' },
+]
+
+function Sidebar({ route, onNavigate }: { route: string; onNavigate?: () => void }) {
+  const link = (item: { route: string; label: string; icon: string }) => <a key={item.route} onClick={onNavigate} href={`#/${item.route}`} aria-current={route === item.route ? 'page' : undefined} className="nav-link"><Icon name={item.icon} size={18} /><span>{item.label}</span></a>
+  return <div className="sidebar-inner">
+    <a href="#/home" className="brand" onClick={onNavigate}><img src={`${import.meta.env.BASE_URL}assets/mark.svg`} width="37" height="37" alt="" /><span>Utility<span className="brand-number">404</span><small>FORGE404 STUDIOS</small></span></a>
+    <nav className="nav-block" aria-label="Workspace navigation"><div className="nav-label">WORKSPACE</div>{nav.map(link)}</nav>
+    <nav className="nav-block category-nav" aria-label="Tool categories"><div className="nav-label">CATEGORIES</div>{activeCategories.map(key => link({ route: `category/${key}`, label: categories[key].name, icon: categories[key].icon }))}</nav>
+    <div className="sidebar-bottom">
+      <nav aria-label="Preferences">{secondary.map(link)}</nav>
+      <div className="rail-foot"><span className="online-dot" /> <span>Local workspace</span><span className="version">v{appPackage.version}</span></div>
+    </div>
+  </div>
+}
+
+function GlobalSearch({ close }: { close: () => void }) {
+  const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState(0)
+  const results = findTools(query).slice(0, 9)
+  const go = (id: string) => { window.location.hash = `/tool/${id}`; close() }
+  return <Modal title="Search tools" close={close} className="search-modal">
+    <label className="search-field"><Icon name="search" size={20} /><input autoFocus type="search" aria-label="Search by tool name or keyword" placeholder="Search by name or keyword…" value={query}
+      onChange={event => { setQuery(event.target.value); setSelected(0) }} onKeyDown={event => {
+        if (!results.length) return
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault()
+          const next = (selected + (event.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length
+          setSelected(next)
+          document.getElementById(`search-${next}`)?.scrollIntoView({ block: 'nearest' })
+        }
+        if (event.key === 'Enter') go(results[selected].id)
+      }} /></label>
+    <div className="search-results">{results.length ? results.map((tool, index) => <a key={tool.id} id={`search-${index}`} href={`#/tool/${tool.id}`} onClick={close} className={`search-result ${index === selected ? 'selected' : ''}`}>
+      <span className={`tool-icon tone-${tool.category}`}><Icon name={tool.icon} size={17} /></span><span><strong>{tool.name}</strong><small>{categories[tool.category].name}</small></span><Icon name="arrow" size={16} />
+    </a>) : <p className="search-empty" role="status">No tools match your search.</p>}</div>
+    <div className="search-helper"><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>
+  </Modal>
+}
+
+export function App() {
+  const route = useRoute()
+  const [settings, setSettings] = useSettings()
+  const [dialog, setDialog] = useState<'search' | 'navigation' | null>(null)
+  const [online, setOnline] = useState(navigator.onLine)
+  const [notice, setNotice] = useState('')
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const main = useRef<HTMLElement>(null)
+  const firstRoute = useRef(route)
+  const [section, key] = route.split('/')
+  const tool = section === 'tool' ? toolsById.get(key) : undefined
+  const category = section === 'category' && activeCategories.includes(key as Category) ? key as Category : undefined
+  const crumb = tool?.name ?? (category ? categories[category].name : [...nav, ...secondary].find(item => item.route === route)?.label ?? 'Page not found')
+
+  useEffect(() => {
+    if (route !== firstRoute.current) {
+      window.scrollTo(0, 0)
+      main.current?.focus({ preventScroll: true })
+      firstRoute.current = route
+    }
+    document.title = route === 'home' ? 'Utility404 — Everything you need. Nothing to pay.' : `${crumb} · Utility404`
+  }, [route, crumb])
+
+  useEffect(() => {
+    if (tool) setSettings(state => !state.rememberRecent || state.recent[0] === tool.id ? state : ({
+      ...state, recent: [tool.id, ...state.recent.filter(id => id !== tool.id)].slice(0, 20),
+    }))
+  }, [tool, setSettings])
+
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine)
+    const shortcut = (event: KeyboardEvent) => {
+      const editing = event.target instanceof HTMLElement && (event.target.matches('input, textarea, select') || event.target.isContentEditable)
+      if (((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') || (!editing && event.key === '/' && !event.ctrlKey && !event.metaKey)) {
+        event.preventDefault()
+        setDialog('search')
+      }
+    }
+    addEventListener('online', update)
+    addEventListener('offline', update)
+    addEventListener('keydown', shortcut)
+    return () => { removeEventListener('online', update); removeEventListener('offline', update); removeEventListener('keydown', shortcut); clearTimeout(timer.current) }
+  }, [])
+
+  const toast = (text: string) => { setNotice(text); clearTimeout(timer.current); timer.current = setTimeout(() => setNotice(''), 3600) }
+  const toggleFavorite = (id: string) => {
+    const starred = settings.favorites.includes(id)
+    setSettings(state => ({ ...state, favorites: starred ? state.favorites.filter(item => item !== id) : [...state.favorites, id] }))
+    toast(starred ? 'Removed from favorites.' : 'Added to favorites.')
+  }
+  const favorite = { favorites: settings.favorites, toggleFavorite }
+  const preferences = { settings, setSettings, toast }
+  const close = () => setDialog(null)
+  const themeToggle = () => setSettings(state => ({ ...state, theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' }))
+
+  return <div className="shell">
+    <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus() }}>Skip to content</a>
+    <aside className="sidebar"><Sidebar route={route} /></aside>
+    <div className="shell-main">
+      <header className="topbar">
+        <button className="icon-button nav-trigger" aria-label="Open navigation" onClick={() => setDialog('navigation')}><Icon name="menu" /></button>
+        <nav className="breadcrumbs" aria-label="Breadcrumb"><a href="#/home">Workspace</a><Icon name="chevron" size={14} />{tool && <><a className="crumb-category" href={`#/category/${tool.category}`}>{categories[tool.category].name}</a><span className="crumb-category"><Icon name="chevron" size={14} /></span></>}<span aria-current="page">{crumb}</span></nav>
+        <div className="top-actions">
+          <button className="top-search" onClick={() => setDialog('search')} aria-label="Search all tools"><Icon name="search" size={18} /><span>Search tools…</span><kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd></button>
+          <span className="top-divider" /><button className="icon-button theme-trigger" aria-label="Toggle color theme" title="Toggle color theme" onClick={themeToggle}><Icon name="moon" size={19} /><Icon name="sun" size={19} /></button>
+        </div>
+      </header>
+      {!online && <div className="offline-banner" role="status"><Icon name="offline" size={17} /> You’re offline. Previously loaded tools may still be available.</div>}
+      <main ref={main} id="main-content" className="content" tabIndex={-1}>
+        {route === 'home' ? <Home {...favorite} /> :
+          route === 'tools' || category || route === 'favorites' || route === 'recent' ? <Catalog key={route} category={category} view={route === 'recent' || route === 'favorites' ? route : 'tools'} settings={settings} {...favorite} /> :
+          route === 'settings' ? <Preferences {...preferences} /> :
+          route === 'privacy' ? <Privacy {...preferences} /> :
+          tool ? <Suspense fallback={<p className="loading" role="status">Loading tool…</p>}><ToolPage key={tool.id} tool={tool} {...favorite} toast={toast} /></Suspense> :
+          <Empty title="Page not found" text="Browse the catalog to find a tool." icon="compass" action={<a href="#/tools" className="button primary">Explore tools</a>} />}
+      </main>
+      <footer className="footer"><span>Utility404 <span className="footer-line">/</span> FORGE404 STUDIOS™</span><span><a href="#/privacy">Privacy</a><span className="footer-line">·</span> MIT licensed</span></footer>
+    </div>
+    {dialog === 'search' && <GlobalSearch close={close} />}
+    {dialog === 'navigation' && <Modal title="Navigation" close={close} className="mobile-nav"><Sidebar route={route} onNavigate={close} /></Modal>}
+    <div className="toast-area" role="status" aria-live="polite">{notice && <div className="toast"><Icon name="check" size={18} />{notice}<button className="icon-button" aria-label="Dismiss notification" onClick={() => setNotice('')}><Icon name="close" size={16} /></button></div>}</div>
+  </div>
+}

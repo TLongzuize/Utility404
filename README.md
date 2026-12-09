@@ -1,0 +1,31 @@
+# Utility404
+
+**Everything you need. Nothing to pay.**
+
+Utility404 by FORGE404 STUDIOS is a free, open-source browser workspace for everyday utility tasks. Tool inputs stay on the device. The app requires no account or processing service.
+
+## Run locally
+
+Use Node.js 22.12+ or 24 and npm. Install from the lockfile with `npm ci`.
+
+```sh
+npm run dev
+npm run build
+npm run preview
+```
+
+Serve `dist/` over HTTPS or localhost. The build uses relative asset paths and hash routes, so a static host can serve it at a subdirectory without rewriting routes. Opening `index.html` from the filesystem does not provide a supported origin for workers.
+
+## Verify
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install --with-deps chromium firefox webkit
+npm run test:e2e
+npm audit --omit=dev
+```
+
+The [tool registry](src/tools/registry.ts) determines which tools are available. See [project status](PROJECT_STATUS.md), the [roadmap](ROADMAP.md), [architecture](ARCHITECTURE.md), [privacy](PRIVACY.md), and [security reporting](SECURITY.md). Original code is available under the [MIT License](LICENSE). Third-party assets retain their [respective licenses](THIRD_PARTY_NOTICES.md).

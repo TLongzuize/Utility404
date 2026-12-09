@@ -1,0 +1,11 @@
+import type { Pack, Processor } from './types'
+
+const packs: Partial<Record<Pack, () => Promise<{ process: Processor }>>> = {
+  foundation: () => import('../tools/foundation'),
+}
+
+export async function loadProcessor(pack: Pack): Promise<Processor> {
+  const load = packs[pack]
+  if (!load) throw new Error('This processing engine is unavailable.')
+  return (await load()).process
+}

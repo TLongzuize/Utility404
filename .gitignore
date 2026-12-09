@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+release/
+*.local
+.DS_Store
+/generated_images/
+/library-files/
+/scratch/
+/shared/

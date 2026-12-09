@@ -1,0 +1,43 @@
+import type { Job, JobResult, Report, Tool, WorkerRequest, WorkerResponse } from './types'
+import { validateJob } from './validation'
+
+export async function runTool(tool: Tool, job: Job, signal: AbortSignal, report: Report): Promise<JobResult> {
+  validateJob(tool, job)
+  signal.throwIfAborted()
+  if (typeof Worker === 'undefined') throw new Error('This browser does not support the required web worker. Try a modern version of Safari, Chrome, Edge, or Firefox.')
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./processor.worker.ts', import.meta.url), { type: 'module' })
+    const clean = () => {
+      worker.terminate()
+      signal.removeEventListener('abort', abort)
+    }
+    const abort = () => {
+      clean()
+      reject(signal.reason)
+    }
+    signal.addEventListener('abort', abort, { once: true })
+    worker.onmessage = ({ data }: MessageEvent<WorkerResponse>) => {
+      if (data.kind === 'progress') {
+        report(data.completed, data.total)
+        return
+      }
+      clean()
+      if (data.kind === 'result') resolve(data.result)
+      else reject(new Error(data.message))
+    }
+    worker.onerror = () => {
+      clean()
+      reject(new Error('The processing engine stopped. Check your browser compatibility and available memory.'))
+    }
+    worker.onmessageerror = () => {
+      clean()
+      reject(new Error('The browser could not read the processing result.'))
+    }
+    try {
+      worker.postMessage({ id: tool.id, pack: tool.engine, job } satisfies WorkerRequest)
+    } catch (error) {
+      clean()
+      reject(error)
+    }
+  })
+}

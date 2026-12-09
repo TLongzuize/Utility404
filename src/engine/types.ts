@@ -1,0 +1,51 @@
+export type Category = 'pdf' | 'image' | 'audio' | 'video' | 'files' | 'developer' | 'text' | 'security' | 'design' | 'calculators'
+export type Pack = 'foundation' | 'image' | 'pdf' | 'audio' | 'video' | 'files' | 'extras'
+
+export type Field = {
+  id: string
+  label: string
+  type: 'textarea' | 'text' | 'number' | 'select' | 'password' | 'checkbox'
+  initial?: string
+  placeholder?: string
+  options?: readonly (string | readonly [value: string, label: string])[]
+  min?: number
+  max?: number
+  step?: string
+  help?: string
+}
+
+export type Tool = {
+  id: string
+  name: string
+  description: string
+  category: Category
+  icon: string
+  keywords: readonly string[]
+  inputFormats: readonly string[]
+  outputFormats: readonly string[]
+  engine: Pack
+  browser: string
+  offline: 'after-load'
+  accessibility: string
+  validation: string
+  limitations: string
+  version: string
+  status: 'stable' | 'experimental'
+  fields: readonly Field[]
+  files?: { accept?: string; min: number; max?: number; batch?: boolean; empty?: boolean }
+  sample?: Readonly<Record<string, string>>
+  outputExtension?: string
+  sensitive?: boolean
+}
+
+export type Options = Record<string, string>
+export type Job = { options: Options; files: File[] }
+export type JobResult = { text?: string; files?: File[]; facts?: [string, string][] }
+export type Report = (completed: number, total: number) => void
+export type Processor = (id: string, job: Job, report: Report, signal?: AbortSignal) => Promise<JobResult> | JobResult
+
+export type WorkerRequest = { id: string; pack: Pack; job: Job }
+export type WorkerResponse =
+  | { kind: 'result'; result: JobResult }
+  | { kind: 'progress'; completed: number; total: number }
+  | { kind: 'error'; message: string }
