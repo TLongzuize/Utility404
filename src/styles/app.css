@@ -303,3 +303,30 @@ progress { accent-color: var(--accent); max-width: 50%; }
 .workspace-storage p, .modal-description { color: var(--muted); margin-block: 4px 9px; }
 .workspace-source { margin-block: 6px; }
 .preset-actions { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border); gap: 15px; }
+
+.workflow-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; gap: 15px; }
+.workflow-input { position: sticky; top: calc(var(--topbar) + 14px); min-width: 0; }
+.workflow-steps { margin-block: 13px; display: grid; gap: 11px; }
+.workflow-step { padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--canvas); }
+.workflow-step-head { display: flex; align-items: center; gap: 9px; }
+.workflow-step-head h3 { font-size: 17px; }
+.workflow-step-head p, .workflow-note { color: var(--muted); font-size: 12px; }
+.step-index { flex: 0 0 auto; width: 25px; height: 25px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font: 700 12px var(--mono); border-radius: 6px; }
+.workflow-step-actions { margin-left: auto; display: flex; }
+.workflow-step-actions button { width: 30px; height: 30px; }
+.workflow-step .control-grid:not(:empty) { margin-top: 9px; }
+.workflow-picker { align-items: flex-end; }
+.workflow-picker .control { flex: 1; }
+.workflow-note { margin-block: 9px; }
+.workflow-file-actions { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 11px; }
+.workflow-presets { margin-top: 14px; }
+.workflow-presets h2 { font-size: 20px; }
+.workflow-presets h2:not(:first-child) { margin-top: 16px; }
+.workflow-preset-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.workflow-preset-list .button { white-space: normal; text-align: left; }
+.workflow-result { display: grid; gap: 9px; border-top: 1px solid var(--border); margin-top: 15px; padding-top: 12px; }
+.workflow-result h2 { font-size: 20px; }
+@media (max-width: 760px) {
+  .workflow-layout { grid-template-columns: minmax(0, 1fr); }
+  .workflow-input { position: static; }
+}

@@ -9,6 +9,7 @@ import { Preferences, Privacy } from './Preferences'
 import { useRoute, useSettings } from './state'
 import appPackage from '../../package.json'
 
+const WorkflowPage = lazy(() => import('./WorkflowPage'))
 const WorkspacePage = lazy(() => import('./WorkspacePage'))
 const ToolPage = lazy(() => import('./ToolPage'))
 const nav = [
@@ -17,6 +18,7 @@ const nav = [
   { route: 'favorites', label: 'Favorites', icon: 'star' },
   { route: 'recent', label: 'Recently used', icon: 'clock' },
   { route: 'workspace', label: 'Local files', icon: 'workspace' },
+  { route: 'workflows', label: 'Workflows', icon: 'workflow' },
 ]
 const secondary = [
   { route: 'privacy', label: 'Privacy Center', icon: 'shield' },
@@ -42,6 +44,7 @@ function GlobalSearch({ close }: { close: () => void }) {
   const actions = [
     { id: 'workspace', route: 'workspace', name: 'Local Workspace', badge: 'Files and transfers', icon: 'workspace', tone: 'files' },
     { id: 'queue', route: 'queue', name: 'Processing Queue', badge: 'Background jobs', icon: 'workflow', tone: 'developer' },
+    { id: 'workflows', route: 'workflows', name: 'Workflow Builder', badge: 'Reusable automations', icon: 'workflow', tone: 'developer' },
     { id: 'history', route: 'history', name: 'Processing History', badge: 'Session history', icon: 'clock', tone: 'text' },
     { id: 'privacy', route: 'privacy', name: 'Privacy Center', badge: 'Local data controls', icon: 'shield', tone: 'security' },
   ]
@@ -141,6 +144,7 @@ export function App() {
           route === 'tools' || category || route === 'favorites' || route === 'recent' ? <Catalog key={route} category={category} view={route === 'recent' || route === 'favorites' ? route : 'tools'} settings={settings} {...favorite} /> :
           route === 'settings' ? <Preferences {...preferences} /> :
           route === 'privacy' ? <Privacy {...preferences} /> :
+          route === 'workflows' ? <Suspense fallback={<p className="loading" role="status">Loading workflows…</p>}><WorkflowPage toast={toast} /></Suspense> :
           route === 'workspace' || route === 'queue' || route === 'history' ?
             <Suspense fallback={<p className="loading" role="status">Loading workspace…</p>}><WorkspacePage key={route} view={route} toast={toast} /></Suspense> :
           tool ? <Suspense fallback={<p className="loading" role="status">Loading tool…</p>}><ToolPage key={tool.id} tool={tool} {...favorite} toast={toast} preset={settings.presets[tool.id]} savePreset={options => setSettings(state => ({ ...state, presets: { ...state.presets, [tool.id]: options } }))} /></Suspense> :

@@ -2,32 +2,18 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { PickWorkspaceFiles, SendFiles } from '../components/WorkspaceTransfer'
 import { useWorkspace } from './WorkspaceProvider'
 import type { Options } from '../engine/types'
+import { FieldControl } from '../components/FieldControl'
 import { FilePreview } from '../components/FilePreview'
 import { bundleFiles } from '../engine/export'
 import { download } from '../components/download'
 import { runTool } from '../engine/runner'
-import type { Field, JobResult, Tool } from '../engine/types'
+import type { JobResult, Tool } from '../engine/types'
 import { fileSize, initialOptions, message, safeName, stem, validateJob } from '../engine/validation'
 import { categories } from '../tools/manifests'
 import type { FavoriteProps } from './Catalog'
 import { Icon } from './icons'
 
 const StructuredOutput = lazy(() => import('../components/StructuredOutput'))
-
-function Control({ field, value, update }: { field: Field; value: string; update: (value: string) => void }) {
-  const label = field.label
-  if (field.type === 'checkbox') return <label className="check-label"><input type="checkbox" checked={value === 'true'} onChange={event => update(String(event.target.checked))} />{label}</label>
-  return <label className={`control ${field.type === 'textarea' ? 'control-wide' : ''}`}>
-    <span>{label}</span>
-    {field.type === 'textarea' ? <textarea spellCheck={false} placeholder={field.placeholder} value={value} onChange={event => update(event.target.value)} /> :
-      field.type === 'select' ? <select value={value} onChange={event => update(event.target.value)}>{field.options?.map(item => {
-        const [key, name] = typeof item === 'string' ? [item, item] : item
-        return <option key={key} value={key}>{name}</option>
-      })}</select> :
-      <input type={field.type} value={value} placeholder={field.placeholder} min={field.min} max={field.max} step={field.step} autoComplete={field.type === 'password' ? 'new-password' : 'off'} onChange={event => update(event.target.value)} />}
-    {field.help && <small>{field.help}</small>}
-  </label>
-}
 
 export default function ToolPage({ tool, favorites, toggleFavorite, toast, preset, savePreset }: {
   tool: Tool; toast: (message: string) => void; preset?: Options; savePreset: (options: Options) => void
@@ -169,7 +155,7 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
             </li>)}</ul>}
             <FilePreview file={files[0]} />
           </>}
-          <div className="control-grid">{tool.fields.map(field => <Control key={field.id} field={field} value={options[field.id] ?? ''} update={value => { setOptions(current => ({ ...current, [field.id]: value })); setResult(undefined); setError('') }} />)}</div>
+          <div className="control-grid">{tool.fields.map(field => <FieldControl key={field.id} field={field} value={options[field.id] ?? ''} update={value => { setOptions(current => ({ ...current, [field.id]: value })); setResult(undefined); setError('') }} />)}</div>
         </fieldset>
         {error && <p className="error" role="alert"><Icon name="info" size={18} />{error}</p>}
         {running && <div className="progress" role="status">{progress ? <><progress value={progress[0]} max={progress[1]} /> <span>{progress[0]} / {progress[1]} processed</span></> : <span>Processing…</span>}</div>}
