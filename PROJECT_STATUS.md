@@ -1,13 +1,13 @@
 # Project status
 
-## v0.4.0 — Media Engine
+## v0.5.0 — File Vault
 
-60 working tools. Added 12 audio tools and three video tools, native codec detection, playable previews, measurable progress, and cleanup on cancellation.
+80 working tools. Added 20 file, archive and security utilities, a production Content Security Policy, and storage and deletion controls in the Privacy Center.
 
-Lint, strict TypeScript, 43 unit/integration tests, 48 browser tests and the production build passed. Tests verified PCM sample values, rates, lengths, duration, frame and contact sheet dimensions, malformed inputs, worker termination and retry. The shell JavaScript was 88.85 kB gzip in Vite’s build report.
+Lint, strict TypeScript, 53 unit/integration tests, 52 browser tests and the production build passed. Verified stored and deflated ZIP contents, path validation, exact file split and merge, checksum vectors, AES-GCM roundtrips, wrong passphrases and no network transmission of inputs. The shell JavaScript was 90.72 kB gzip in Vite’s build report.
 
-Audio edits export PCM16 WAV. Video exports are static PNGs. Browser codecs and device memory determine which inputs work. Native decoders use local Blob URLs and the audio worker receives transferable buffers. npm reported zero production dependency vulnerabilities.
+Archive extraction supports unencrypted ZIP. Native Web Crypto operates on in-memory files and encrypted filenames remain visible. ZIP extraction checks both declared and observed expansion. npm reported zero production dependency vulnerabilities.
 
-Git checkpoint `v0.4.0` on `main`. Next milestone is File Vault with archive verification, Web Crypto and the expanded Privacy Center.
+Git checkpoint `v0.5.0` on `main`. Next milestone is Developer Universe with structured data tools, code formatters, design utilities and calculators.
 
 See [the changelog](CHANGELOG.md) for earlier release gates, the [roadmap](ROADMAP.md) for planned milestones, and [HANDOFF.md](HANDOFF.md) for verification commands.

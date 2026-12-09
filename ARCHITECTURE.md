@@ -13,3 +13,5 @@ The image pack shares a raster signature validator and worker canvas adapter. It
 The PDF pack uses pdf-lib for page assembly and editing. PDF.js parsing runs in a nested, same-origin module worker. Rendering uses a worker canvas and local PDF resources. The editor rejects unsupported structures before page assembly. Page lists are validated against the parsed document before dereferencing a page.
 
 The media pack decodes PCM WAVE and applies audio operations in a worker. Other supported recordings use the browser's native audio decoder and transfer decoded channel buffers to the worker. Video operations use the browser element decoder, await real frame seeks, and explicitly release the element and object URL. Audio and video controls accept playback metadata as reported by the browser.
+
+The file pack splits binary operations, archive I/O and Web Crypto into separate lazy modules. File comparison uses bounded slices. Encryption uses a versioned authenticated envelope. ZIP extraction validates filenames and estimates expansion before decoding one entry at a time.

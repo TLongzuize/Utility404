@@ -5,7 +5,7 @@ const packs: Partial<Record<Pack, () => Promise<{ process: Processor }>>> = {
   audio: () => import('../tools/audio'),
   pdf: () => import('../tools/pdf'),
   image: () => import('../tools/image'),
-  files: () => import('../tools/archives'),
+  files: () => import('../tools/files'),
 }
 
 export async function loadProcessor(pack: Pack): Promise<Processor> {

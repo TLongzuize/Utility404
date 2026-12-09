@@ -13,8 +13,10 @@ export function initialOptions(fields: readonly Field[]) {
 }
 
 export function safeName(name: string) {
-  // eslint-disable-next-line no-control-regex -- control characters are unsafe in names
-  return name.replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, '_').replace(/^\.+|[. ]+$/g, '').trim() || 'output'
+  // eslint-disable-next-line no-control-regex -- remove control characters from download names.
+  const cleaned = name.trim().replace(/[\\/:*?"<>|\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '_').replace(/^\.+|[. ]+$/g, '').trim()
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(cleaned)) return '_' + cleaned
+  return cleaned || 'output'
 }
 
 export function stem(name: string) {
