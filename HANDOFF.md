@@ -1,29 +1,52 @@
-# Handoff
+# Maintainer handoff
 
-The current audit branch is `audit-remediation`, with verified checkpoint `audit-c`. The original `v1.0.0` tag remains on `main`.
+Audit remediation is on `audit-remediation`. The original `v1.0.0` tag points to `b5b70611587bf22cf5bc666e12666ec56d24f141`. Check the current revision with `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD`. The [audit report](AUDIT_REMEDIATION.md) has the issue-level checks and release status.
 
-## v1.1.0 candidate — Audit checkpoint C
+## Verification
 
-Added task discovery before the hero, ranked search with grouped results, ordered batch review and sample inputs for documented workflow presets. Mixed image batches expose each failed input and offer downloads and transfers for the successful files.
+Run a focused lane while editing. Run the full lane at a checkpoint.
 
-Clean install, lint, strict TypeScript, 105 unit and integration cases, the production build and 176 browser cases passed. The independent Chromium sweep passed 140 checks across 10 viewports. The nominal Vite shell JavaScript size was 102.68 kB gzip. The local tag is `audit-c`. Checkpoint D covers package provenance, release verification and self-hosting.
+```sh
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium firefox webkit
+npm run test:e2e
+npm audit
+```
 
-## v1.0.1 — Audit stabilization
+The Playwright suite serves the production build. For a quick browser replay after building, use `npm run test:e2e -- --project=chromium tests/e2e/stabilization.spec.ts` or substitute a relevant suite below. Vitest accepts a specific path after `npm test --`. The Cloud test environment has supplementary WebKit libraries in the Playwright cache and runs with `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1`. A clean host should install the Playwright system dependencies and allow normal validation.
 
-Completed the fifteen checkpoint B findings. The average calculator handles cancellation and range limits. Tool and workflow screens expose the next primary action, supported PDF limits, localized errors, estimated resource bounds and per-tool offline readiness. PDF watermarks support Vietnamese text. Privacy and workspace controls explain and confirm the scope of saved-data removal.
+| Area | Manifests and processors | Representative verification |
+| --- | --- | --- |
+| Text and foundation developer tools | `tools/manifests.ts` and `tools/foundation.ts` under `src/` | `tests/unit/foundation.test.ts`, `tests/e2e/foundation.spec.ts` |
+| Structured data, code, calculators and design | `src/tools/extra-manifests.ts`, `extras.ts`, `developer.ts`, `calculators.ts`, `design.ts` | `tests/integration/extras.test.ts`, `tests/e2e/extras.spec.ts` |
+| JPEG, PNG and static WebP | `src/tools/image-manifests.ts`, `image.ts`, `src/engine/raster.ts` | `tests/e2e/image.spec.ts`, `discovery.spec.ts`, `stabilization.spec.ts` |
+| PDF, searchable text and page render | `src/tools/pdf-manifests.ts`, `pdf.ts`, `pdf-render.ts` | `tests/integration/pdf.test.ts`, `tests/e2e/pdf.spec.ts`, `stabilization.spec.ts`, `offline.spec.ts` |
+| PCM WAV and native decoding | `src/tools/media-manifests.ts`, `audio.ts`, `src/engine/native-audio.ts` | `tests/integration/audio.test.ts`, `tests/e2e/media.spec.ts` |
+| Video properties, PNG frames and contact sheets | `src/tools/media-manifests.ts`, `video.ts` | `tests/e2e/media.spec.ts` with timestamp-aware WebM and available H.264 MP4 |
+| Files, ZIP and privacy tools | `src/tools/file-manifests.ts`, `files.ts`, `archives.ts`, `file-security.ts`, `src/engine/crypto.ts` | `tests/integration/files.test.ts`, `archive.test.ts`, `tests/e2e/vault.spec.ts` |
+| Workspace, workflow JSON v1 and manifests | `src/engine/workspace.ts`, `workspace-db.ts`, `workflow.ts`, `src/tools/registry.ts` | `tests/integration/registry.test.ts`, `workflows.test.ts`, `tests/e2e/workflows.spec.ts`, `workspace.spec.ts` |
+| Shell, offline resources and package provenance | `scripts/build-offline.mjs`, `service-worker.js`, `artifacts.mjs`, `verify-artifacts.mjs` | `tests/integration/release.test.ts`, `tests/e2e/offline.spec.ts`, packed root and prefix smoke checks |
 
-Clean install, lint, strict TypeScript, 105 unit and integration tests, the production build and 160 browser tests passed across four profiles. The shell JavaScript was 101.83 kB gzip. Native memory and physical mobile browser behavior remain outside the measured environments. The local checkpoint is tagged `v1.0.1`. See [all findings and evidence](AUDIT_REMEDIATION.md).
+Check manifest formats, browser support and limits before adding a catalog entry. Browser codecs determine which compressed recordings and videos decode. Video export produces PNGs. WebP encoding varies by browser. Page assembly rejects PDFs with interactive or structured content and encrypted inputs. The watermark subsetter receives the bundled font only. ZIP extraction accepts unencrypted entries and uses path, expansion and CRC guards. AES-GCM operates on authenticated, local buffers. Review [security](SECURITY.md) and [privacy](PRIVACY.md) when a change touches these paths.
 
-## Audit checkpoint A — P1 correctness
+## Release and offline checks
 
-Fixed video frame and thumbnail seek ordering, exact JSON-to-CSV number spelling and workflow file-count validation. The Builder flags an incompatible step before Run and validates dynamic counts during execution. The browser tests inspect decoded PNG pixels, downloadable CSV bytes and real PDF, WAV and ZIP outputs.
+From a clean, tested version tag, run `npm run release:packages`. The script installs from the Git source ZIP, builds, verifies the archive contents and smokes the extracted root and subdirectory in headless Chromium. The output directory contains the ZIPs, SHA-256 manifest, build and Git provenance, and package verification. Run `node scripts/verify-artifacts.mjs release/v1.1.0` to replay directly. See [self-hosting](SELF_HOSTING.md) for the local server and deployment response headers.
 
-Clean install, lint, strict TypeScript, 103 unit and integration tests, the production build and 124 browser tests passed across four profiles. An additional WebKit media repeat passed 21 cases. The local checkpoint is tagged `audit-a`. Checkpoint B covers stabilization, privacy, localization and offline recovery. Run `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD` to check the working revision.
+In the app, confirm offline shell availability, install the PDF pack, and reload offline into JSON Formatter and PDF Page Preview. Check cache deletion and verify the shell stays available. The Playwright offline suite exercises interrupted installation, retry and consecutive updates. Run `node scripts/audit-layout.mjs` for the 10-viewport comparison. Run `node scripts/benchmark.mjs` for machine-readable timing and memory observations.
 
-Run `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e` and `npm audit --omit=dev`. Install Playwright browsers and system dependencies on a clean host. In this Cloud runtime, WebKit uses supplemental libraries in the user-owned browser cache. Run `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 npm run test:e2e` there. Start the static app with `npm run preview`.
+## Physical device checks
 
-Completed the local release build, separate Web/PWA, self-hosted, source and offline-resource packages, a manual Pages deployment workflow, and runtime license notices. Lint, strict TypeScript, 101 unit/integration tests, 100 browser tests and the production build passed. The cross-browser suite verified real outputs, layouts from 320 to 1440 pixels, keyboard and theme behavior, selected axe checks, local storage deletion, offline packs, and worker updates. Desktop startup measured 186 ms median. The constrained profile measured 505 ms.
+Run on a mid-range Android phone, an older laptop, and an iPhone or iPad with Safari. Record model, built-in memory, OS, browser version, power mode, viewport, network and sample count. Repeat in a fresh profile and after the assets are cached.
 
-OCR, Office conversion and video transcoding remain deferred. Media codecs are browser-dependent, and some detailed Vietnamese UI uses English fallback. The privacy and security checks passed. npm reported zero known vulnerabilities in the full audit, and the build copied notices for 42 runtime packages.
+1. Check Home, palette, Workflow Builder and PDF Merge in both themes and in EN and VI. Use the physical software keyboard, focus traversal and touch controls in portrait and landscape.
+2. Install the shell and PDF pack, reload with radios off, render a PDF page and reopen a saved workflow. Clear the pack, retry an interrupted installation and verify an update under the intended deployment prefix.
+3. Run six test image resizes and the synthetic 5 MP resize. Record elapsed time, representative frame gaps and any worker or native memory readings with the measuring tool named. Cancel a job, try a smaller input, and verify the retry output bytes.
+4. Export frames at 0.5, 1.4 and 1.8 seconds from the synthetic red/blue fixture. Check colors, tile ordering and the two-tile sheet. Record unavailable codecs and the app's response.
+5. Run the workspace deletion checks with synthetic files. Confirm local processing by monitoring requests, and verify the chosen HTTPS host sends the documented response headers.
 
-Future work can broaden codec, localization and physical-device coverage. See [release readiness](RELEASE_READINESS.md). See [the architecture](ARCHITECTURE.md), [privacy model](PRIVACY.md), and [roadmap](ROADMAP.md).
+Device emulation covers narrow viewports and throttled CPU/network in Cloud Chromium. It does not measure phone memory, software keyboard behavior or the actual public host.

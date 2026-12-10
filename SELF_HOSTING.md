@@ -1,18 +1,38 @@
 # Self-host Utility404
 
-The self-hosted ZIP contains a `site/` directory with the production app, service worker, icons, PDF resources and license notices. Serve that directory over HTTPS. A web server on localhost also supports the secure browser APIs needed for development and local use.
+Extract the self-hosted ZIP. Its `site/` directory contains the production app, service worker, icons, PDF resources and license notices. Use Node.js 22.12 or newer to start the included local server.
 
 ```sh
-cd site
-python3 -m http.server 8000 --bind 127.0.0.1
+node serve.mjs --root site --port 8173
 ```
 
-Visit `http://127.0.0.1:8000/` in a browser running on the same machine. To use another static server, configure its document root to the contents of `site/`. The app supports a subdirectory and uses hash routes. Keep the entire directory together, including the service worker and PDF resources. Set standard MIME types for JavaScript modules, `.wasm`, `.webmanifest` and fonts.
+Open `http://127.0.0.1:8173/` on the same computer. To test a project subdirectory, add `--prefix utility404` and open `http://127.0.0.1:8173/utility404/`. The server binds to loopback by default. Its responses set `Content-Security-Policy: frame-ancestors 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`.
 
-For GitHub Pages, enable GitHub Actions as the site source and run the repository's manual Pages deployment workflow when publication is authorized. The workflow builds the same static assets. Uploading a Pages artifact does not require a processing backend.
+For an HTTPS host, use the same `site/` directory as the web root and configure equivalent response headers. The following Caddy configuration serves a dedicated HTTPS origin. Replace the host and filesystem path with your own values.
 
-Host on a dedicated origin if you share access with other applications. Add a response-header `Content-Security-Policy: frame-ancestors 'none'` on hosts where this is supported. The included meta policy covers scripts, workers and resource fetches. GitHub Pages does not support custom response headers.
+```caddyfile
+utility.example.org {
+    root * /srv/utility404/site
+    header {
+        Content-Security-Policy "frame-ancestors 'none'"
+        X-Frame-Options "DENY"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+    }
+    @revalidate path / /index.html /sw.js
+    header @revalidate Cache-Control "no-cache"
+    file_server
+}
+```
 
-Serve `index.html` and `sw.js` with revalidation. Hashed JavaScript and CSS can be cached as immutable resources. Publish each build as a complete directory. The Privacy Center checks for updates and lets users activate them with a reload. Download or save temporary output first.
+Utility404 uses relative asset paths and hash routes. Keep the service worker, PDF resources, fonts and licenses with the app. Serve JavaScript modules and WebAssembly with their standard MIME types. Keep `index.html` and `sw.js` revalidating and use immutable caching only for assets whose filenames include build hashes.
 
-Offline resources in separate ZIPs are build-specific. To stage those resources on another host, merge the archive's `site/` contents into the matching build directory and verify `PACK.json`. To install resources for browser use, choose the corresponding pack in Utility404’s Privacy Center while connected to that host.
+The HTML meta policy constrains scripts, workers and resource fetches. The browser enforces `frame-ancestors` only from an HTTP response header. GitHub Pages offers no custom response-header configuration. The production build works there when the repository owner authorizes the manual Pages workflow. Use a host that supports response headers when anti-embedding is required.
+
+Verify the actual HTTPS response at the chosen deployment path before launch. A successful loopback test covers the included Node server. It cannot establish the headers that a separate host or proxy sends.
+
+```sh
+curl --head https://utility.example.org/
+```
+
+The offline resource ZIPs are tied to a build. Compare `PACK.json` to `site/RELEASE.json` before placing its `site/` files alongside the matching build. While connected to that host, install the pack through the Privacy Center. Prepare temporary files for export before accepting a worker update and reloading the app.

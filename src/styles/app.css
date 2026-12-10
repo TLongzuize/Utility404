@@ -371,6 +371,7 @@ progress { accent-color: var(--accent); max-width: 50%; }
   .top-search, .nav-trigger, .theme-trigger { width: 44px; height: 44px; }
   .file-list .icon-button, .workflow-step-actions button { width: 36px; height: 36px; }
   .workflow-step-head { flex-wrap: wrap; }
+  .workflow-step .control:has(select) { grid-column: 1 / -1; }
 }
 
 .workflow-step-invalid { border-color: var(--error); }

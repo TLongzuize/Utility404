@@ -6,6 +6,8 @@ The browser stores appearance, favorited tool identifiers and recent tool identi
 
 The workspace holds files and job outcomes in the current tab by default. File saving requires enabling the feature and selecting specific files to save. Utility404 stores those selected copies in IndexedDB on this origin. Delete saved copies from the Privacy Center or disable saving from the workspace to clear that store. Temporary files remain available in the current tab until removed, reloaded or closed.
 
-Processing history includes tool names, times and outcomes. It stays in the current tab and can be cleared. Presets store numeric, checkbox and select settings. Passwords, free-form text inputs, and tool results are excluded from automatic persistence.
+Processing history includes tool names, times and outcomes. It stays in the current tab and can be cleared. The queue holds inputs for waiting, running and retryable jobs in this tab. Removing workspace files leaves those queue inputs in the tab. Clearing finished jobs releases their retry inputs. Reloading or closing the tab releases the queue.
+
+Tool option presets store numeric, checkbox and select settings. Workflow definitions are saved only by an explicit action. Their options can contain free-form text, such as a watermark or filename. The Privacy Center exposes counts and a review link and can delete those definitions independently of settings and saved files. Workflow inputs and results stay in the open workflow unless you export a result or save it to the workspace.
 
 The production service worker caches public same-origin application resources. It only handles known build assets and the scoped app-shell URL. Optional offline packs are downloaded from the same host. Clear tool caches from the Privacy Center. Browser storage estimates include these origin caches and may include other data on that origin.

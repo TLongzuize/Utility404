@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.0 — Audit release
+
+Completed the local engineering and verification scope for 26 of the 28 audit findings. The verified 121-tool build includes exact video and CSV output fixes, preflight workflow validation, localized audit paths, local data controls, ranked discovery and ordered batch review. Local packages include the exact Git source, web/PWA build, self-hosted server and two optional offline packs.
+
+Clean install, lint, type checking, 105 unit and integration cases, 176 browser cases and the production build passed. The 140-layout sweep and dependency audit passed. The release host response check and public naming decision remain external. Publication and deployment await owner approval. See [the audit report](AUDIT_REMEDIATION.md).
+
 ## v1.1.0 candidate — Audit checkpoint C
 
 Added task discovery before the hero, ranked search with grouped results, ordered batch review and sample inputs for documented workflow presets. Mixed image batches expose each failed input and offer downloads and transfers for the successful files.

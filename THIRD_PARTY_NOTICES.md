@@ -29,7 +29,7 @@ ExifReader is distributed unmodified as a separately loaded module. Its correspo
 | PDF.js CMaps, Foxit standard fonts and color profile | License files in the corresponding `pdf-assets` directories |
 | PDF.js OpenJPEG, JBIG2 and qcms | BSD, Apache, MIT and other notices in `pdf-assets/wasm` |
 
-The PDF watermark uses fontkit only with the bundled Liberation Sans Regular font. The browser distribution includes [fontkit and bundled notices](vendor/licenses/fontkit-1.1.1-NOTICE.txt).
+The PDF watermark uses fontkit only with the bundled Liberation Sans Regular font. The locked fontkit version dates to 2020 and has a dedicated lazy chunk. The Unicode watermark code loads it on demand. The browser distribution includes [fontkit and bundled notices](vendor/licenses/fontkit-1.1.1-NOTICE.txt).
 
 The self-hosted PDF assets exclude the older GPL Liberation fonts and the optional QuickJS scripting runtime. The substitute fonts are the original unmodified TTFs from Debian. Their copyright and license are in [vendor/liberation-sans/LICENSE](vendor/liberation-sans/LICENSE). Other resources are copied unmodified with the upstream licenses.
 

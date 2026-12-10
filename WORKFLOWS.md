@@ -1,6 +1,6 @@
 # Utility404 workflows
 
-The workflow builder runs compatible tool steps from top to bottom on local input. Choose a preset or add steps, order them with the move buttons, and adjust each tool’s options. File steps receive the previous step’s actual File outputs. A single-file step runs once per input file when a batch reaches it. Multi-file steps receive the batch together. A failed or canceled step stops the workflow before its final output is published.
+The workflow builder runs compatible tool steps from top to bottom on local input. Choose a preset with the input and output you need, or add steps and order them with the move buttons. Presets describe the expected files or text, output format and ordered tools. Several include synthetic sample inputs you can run immediately. File steps receive the previous step’s actual File outputs. A single-file step runs once per input file when a batch reaches it. Multi-file steps receive the batch together. The Builder identifies incompatible formats and known file-count mismatches before Run. It verifies dynamic counts after each output is available. A failed or canceled step stops the workflow without exporting a partial final result.
 
 The version 1 JSON format contains a type, version, name and ordered steps.
 

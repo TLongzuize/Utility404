@@ -38,6 +38,6 @@ The settings page offers English and Vietnamese for navigation, the catalog and 
 
 ## Distribution
 
-Build the static bundle with `npm ci` and `npm run build`. The complete bundle is in `dist/`. At a tagged release, run `npm run release:packages` with Git, ZIP and UnZip available to write the web/PWA, self-hosted, source and offline-resource archives. The command verifies the archives and records their SHA-256 digests in `release/SHA256SUMS`.
+Build the static bundle with `npm ci` and `npm run build`. The complete bundle is in `dist/`. At a clean, tagged release, run `npm run release:packages` with Git, ZIP, UnZip and Playwright Chromium available. It installs and builds from the exact source archive, verifies the five ZIPs and runs offline smoke checks against the packed sites. It writes the ZIPs, `SHA256SUMS`, `RELEASE.json` and `VERIFICATION.json` to `release/v<version>/`.
 
 See [Self-hosting](SELF_HOSTING.md), [Workflow definitions](WORKFLOWS.md), and the [v1.0.0 release assessment](RELEASE_READINESS.md).

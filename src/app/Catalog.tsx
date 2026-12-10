@@ -40,7 +40,7 @@ export function Home(props: FavoriteProps) {
   return <>
     <section className="home-discovery" aria-label={t('Find a tool')}>
       <form onSubmit={event => { event.preventDefault(); window.location.hash = `/${catalogRoute(query)}` }}>
-        <label className="search-field"><Icon name="search" size={20} /><input type="search" aria-label={t('Find a tool')} placeholder={t('Search tools by task or format…')} value={query} onChange={event => setQuery(event.target.value)} /></label>
+        <label className="search-field"><Icon name="search" size={20} /><input type="search" aria-label={t('Find a tool')} placeholder={t('Search tools…')} value={query} onChange={event => setQuery(event.target.value)} /></label>
         <button type="submit" className="button primary">{t('Search')}</button>
       </form>
       <nav className="home-task-links" aria-label={t('Common tasks')}>

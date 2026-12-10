@@ -91,6 +91,20 @@ test('U404-007 and U404-019 Vietnamese audited paths stay readable at 320 and 39
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     }
   }
+  await page.goto('/#/workflows')
+  await page.getByRole('button', { name: 'Đổi kích thước ảnh và tạo PDF', exact: true }).click()
+  await expect(page.getByLabel('Chiều rộng (px)')).toBeVisible()
+  await expect(page.getByLabel('Cách đổi kích thước')).toHaveValue('contain')
+  await expect(page.getByText('Keep aspect ratio', { exact: true })).toHaveCount(0)
+  await page.goto('/#/tool/json-formatter')
+  const sample = page.getByRole('button', { name: 'Thử ví dụ' })
+  const save = page.getByRole('button', { name: 'Lưu tùy chọn' })
+  for (const button of [sample, save]) {
+    const rect = (await button.boundingBox())!
+    expect(rect.width).toBeGreaterThanOrEqual(24)
+    expect(rect.height).toBeGreaterThanOrEqual(24)
+  }
+  expect((await sample.boundingBox())!.y).toBeLessThan((await save.boundingBox())!.y)
   await page.goto('/#/tool/merge-pdf')
   await choose(page, 'Chọn tệp').setInputFiles([await fixture('audit-other.pdf'), await fixture('audit-linked.pdf')])
   await run(page, 'Chạy công cụ').click()
@@ -256,10 +270,18 @@ test('U404-020 video properties separates the container from a supplied MIME lab
   await page.goto('/#/tool/video-metadata')
   const webm = await fixture('audit-red-blue.webm', 'video/webm')
   for (const mimeType of ['video/webm', '']) {
-    await choose(page).setInputFiles({ ...webm, mimeType })
+    // The native picker infers MIME from the extension. Exercise an actual untyped File as well.
+    await choose(page).evaluate((element, { bytes, mimeType }) => {
+      const input = element as HTMLInputElement
+      const transfer = new DataTransfer()
+      transfer.items.add(new File([new Uint8Array(bytes)], 'red-blue.webm', { type: mimeType }))
+      input.files = transfer.files
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }, { bytes: Array.from(webm.buffer), mimeType })
     await run(page).click()
     await expect(page.getByLabel('Result text')).toHaveValue(/Container \(file header\): WebM/)
-    await expect(page.getByLabel('Result text')).toHaveValue(/Declared MIME type: (video\/webm|Unavailable)/)
+    const text = await page.getByLabel('Result text').inputValue()
+    expect(text).toContain(`Declared MIME type: ${mimeType || 'Unavailable'}\n`)
     await expect(page.getByLabel('Result text')).toHaveValue(/Codec: Unknown/)
   }
 })

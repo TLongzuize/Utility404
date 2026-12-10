@@ -9,3 +9,6 @@ The audit PDF fixtures use synthetic content. `audit-pages.pdf` and
 contains a link annotation to trigger the structure guard. `audit-with-xmp.pdf`
 contains a distinct XMP stream for preservation checks. Keep the original
 cross-reference bytes intact.
+
+`audit-5mp.png` is the synthetic raster from the supplied audit. The benchmark
+records its dimensions and input size directly from the PNG.

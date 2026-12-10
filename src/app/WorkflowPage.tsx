@@ -70,7 +70,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
   const importFile = async (file?: File) => {
     if (!file) return
     try { choose(parseWorkflow(JSON.parse(await file.text()))); toast('Workflow imported.') }
-    catch (failure) { setError(messageDetail(failure)) }
+    catch (failure) { setError(failure instanceof SyntaxError ? { key: 'Choose a valid workflow JSON file.' } : messageDetail(failure)) }
   }
   const exportFile = () => {
     try {

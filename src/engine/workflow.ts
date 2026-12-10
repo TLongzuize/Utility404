@@ -47,9 +47,9 @@ export function configFields(toolId: string) {
 function validateOption(field: Field, value: string) {
   if (field.type === 'number') number(value, field.label, field.min ?? -Number.MAX_VALUE, field.max ?? Number.MAX_VALUE, field.step !== 'any')
   if (field.type === 'select' && !field.options?.some(choice => (typeof choice === 'string' ? choice : choice[0]) === value)) {
-    throw new Error(`Choose a supported value for ${field.label}.`)
+    throw userError('Choose a supported value for {field}.', { field: { key: field.label } })
   }
-  if (field.type === 'checkbox' && value !== '' && value !== 'true' && value !== 'false') throw new Error(`Choose a boolean value for ${field.label}.`)
+  if (field.type === 'checkbox' && value !== '' && value !== 'true' && value !== 'false') throw userError('Choose a boolean value for {field}.', { field: { key: field.label } })
 }
 
 export function parseWorkflow(input: unknown): Workflow {
@@ -59,14 +59,14 @@ export function parseWorkflow(input: unknown): Workflow {
     throw new Error('Choose a named Utility404 workflow in format version 1.')
   }
   const steps: Step[] = input.steps.map((entry: unknown, index) => {
-    if (!record(entry)) throw new Error(`Step ${index + 1} must be a step object.`)
+    if (!record(entry)) throw userError('Step {index} must be a step object.', { index: index + 1 })
     keys(entry, ['tool', 'options'])
-    if (typeof entry.tool !== 'string' || !supported.includes(entry.tool) || !toolsById.has(entry.tool)) throw new Error(`Step ${index + 1} uses an unsupported tool.`)
-    if (!record(entry.options)) throw new Error(`Step ${index + 1} has invalid options.`)
+    if (typeof entry.tool !== 'string' || !supported.includes(entry.tool) || !toolsById.has(entry.tool)) throw userError('Step {index} uses an unsupported tool.', { index: index + 1 })
+    if (!record(entry.options)) throw userError('Step {index} has invalid options.', { index: index + 1 })
     const fields = configFields(entry.tool)
     keys(entry.options, fields.map(field => field.id))
     const options = Object.entries(entry.options).map(([key, value]) => {
-      if (typeof value !== 'string') throw new Error(`Step ${index + 1} option values must be strings.`)
+      if (typeof value !== 'string') throw userError('Step {index} option values must be strings.', { index: index + 1 })
       validateOption(fields.find(field => field.id === key)!, value)
       return [key, value]
     })

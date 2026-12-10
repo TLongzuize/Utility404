@@ -22,18 +22,18 @@ Before editing, the Chromium replay exported a stale red pixel for one of three 
 | U404-014 | C | FIXED | `registry.ts` ranks exact names, prefixes, keywords, formats, categories and descriptions. The palette groups commands and tools and opens the full relevant catalog. Browser tests cover ambiguous searches, keyboard selection, VI and dark contrast. |
 | U404-015 | B | FIXED | `OfflineProvider.tsx` tracks verified shell and optional pack state. Playwright checks cold offline processing, PDF pack use, cache clearing, recovery after HTTP failure and two worker updates under a subdirectory. |
 | U404-016 | B | FIXED | `memory.ts` derives an estimated budget and guards buffer-heavy jobs, ZIP expansion, audio and canvas geometry. Unit tests check just below and above an estimated 32 MiB boundary. Browser tests reject oversized PNG dimensions before decoding and successfully retry. Physical limits and native memory are not measured. |
-| U404-017 | D | OPEN | Package provenance and packed-build tests. |
+| U404-017 | D | FIXED | `scripts/artifacts.mjs` rebuilds from the exact tagged Git source ZIP. `verify-artifacts.mjs` verifies the five archives, CRC, SHA-256, relative paths, runtime notices and packed site behavior. Exact file sizes, hashes and Git provenance accompany the archives. |
 | U404-018 | B | FIXED | `WorkspacePage.tsx` confirms temporary and saved file scopes, distinguishes queue and undo retention, and confirms finished-job removal. Browser tests cancel, confirm, preserve then clear separate queue entries, and reload. |
 | U404-019 | B | FIXED | Shared controls use at least 24 px targets in the audited settings and tool paths, with 44 px primary controls on narrow screens. Browser tests measure the checkbox and verify focus and mobile layout. |
 | U404-020 | B | FIXED | `video.ts` reads supported ISO/EBML container markers separately from declared MIME. Browser tests use WebM with and without a MIME declaration. The browser does not expose a reliable codec ID. |
 | U404-021 | B | FIXED | `pdf-manifests.ts` clarifies the Info dictionary and XMP near the editor. Browser tests parse the exported PDF and verify the new Info title and byte-identical XMP stream. |
-| U404-022 | D | OPEN | Anti-embedding response policy. |
+| U404-022 | D | EXTERNALLY BLOCKED | `scripts/serve-static.mjs` and `SELF_HOSTING.md` provide a response-header path. Packed root and subdirectory tests verify the headers and Chromium refusal to frame the app. The actual HTTPS deployment still needs the approved host and its response check. |
 | U404-023 | A | FIXED | `tests/e2e/media.spec.ts` exercises real pixels at start, end and repeated timestamps across browser profiles. |
-| U404-024 | D | OPEN | Maintainer catalog and quick verification lanes. |
-| U404-025 | D | OPEN | Name collision evidence and owner decision. |
+| U404-024 | D | FIXED | `HANDOFF.md` maps every catalog area to manifests, processors and tests. It documents fast checks, supported inputs, sensitive operations, offline pack recovery, and exact release and verification commands. |
+| U404-025 | D | EXTERNALLY BLOCKED | The audit evidence identifies the two exact GitHub names listed below and their public context. The project owner must resolve the public naming decision. Legal clearance remains unverified. |
 | U404-026 | C | FIXED | `image.ts` and `ToolPage.tsx` review batch outputs in input order with individual errors, types, sizes and previews. The Playwright test reads the ZIP entries and PNG bytes, then transfers the successful images to Image to PDF. |
 | U404-027 | C | FIXED | `WorkflowPage.tsx` presents each existing preset with its job, inputs, outputs and steps. Browser tests run sample PDF, ZIP and CSV outputs and verify import and v1 workflow regression coverage. |
-| U404-028 | D | OPEN | Repeatable cold and warm benchmarks and device checklist. |
+| U404-028 | D | FIXED | `scripts/benchmark.mjs` records cold and warm launches, CPU/network controls, job and frame timings, page and available worker heap samples and Linux process-tree PSS. Two profiles with three samples each ran. The maintainer handoff includes a physical device checklist. |
 
 ## Checkpoint A verification
 
@@ -46,3 +46,44 @@ A clean npm install, lint, strict TypeScript, 105 unit and integration cases, th
 ## Checkpoint C verification
 
 Clean install, lint, strict TypeScript, 105 unit and integration cases, the production build and all 176 Playwright cases passed across the four profiles. The initial full run caught a 320 px search overflow and ambiguous test selectors after adding sample buttons. The rerun passed with the sizing fix and exact preset selectors. The layout sweep checked 140 combinations across 10 viewports. It retained matching audit screenshots and captured current US English and Vietnamese screens, including a mixed-success batch. The tested checkpoint is tagged `audit-c` pending distribution verification.
+
+## Checkpoint D scope and external conditions
+
+The local packaging rehearsal rebuilt from its Git source ZIP, verified all five archives and checked actual ZIP contents, runtime notices and SHA-256 digests. Chromium opened both packed sites, ran a worker, reloaded offline and refused a frame under the included server response headers. The final package proof belongs to the exact release tag and is recorded in the distributed `VERIFICATION.json` and `RELEASE.json`.
+
+The audit's public exact-name search identified two unrelated GitHub repositories. The npm evidence returned no exact name.
+
+- LeonardShep's Utility404 was created in October 2021. The audit snapshot listed no repository description and a last push in January 2022. [Public repository](https://github.com/LeonardShep/Utility404)
+- shekharjosh's utility404 was created in January 2019. Its public description covers finding 404 page URLs and large image URLs, and the audit listed a last push in May 2019. [Public repository](https://github.com/shekharjosh/utility404)
+
+The owner still needs to decide how to handle the name after a search covering the intended products and jurisdictions. The existing Utility404 branding continues in this local engineering checkpoint. Publication and deployment await authorization. Verification of the actual deployment's response policy depends on the approved host. Physical device and assistive-technology results are outside the headless and emulated evidence. See the [physical-device verification checklist](HANDOFF.md).
+
+
+## Final regression gates
+
+| Checkpoint | Unit and integration | Browser cases | Additional verification |
+| --- | ---: | ---: | --- |
+| A `audit-a` | 103 passed | 124 passed | 21 WebKit media repeat cases |
+| B `v1.0.1` | 105 passed | 160 passed | PDF output, offline failure and update recovery |
+| C `audit-c` | 105 passed | 176 passed | 140 layout checks, before and after screenshots |
+| D `v1.1.0` | 105 passed | 176 passed | 140 layout checks, packed-site smoke, benchmark |
+
+Clean installation, lint, type checking and the production build passed. The full npm audit reported zero known vulnerabilities. The build includes notices for 43 runtime packages. The browser suite used Chromium 159.0.8154.6, Pixel 7 emulation with the same Chromium engine, Firefox 159.0 and WebKit 27.2. All four profiles exercised VP9 WebM and H.264 Baseline MP4. Browser checks inspect real PNG, JPEG, WebP where encodable, CSV, PDF, WAV and ZIP outputs. Tests cover local requests, deletion, cancel and retry, and offline packs and updates.
+
+## Measured performance
+
+Three samples per profile in headless Chromium on Linux with two allocated CPUs and an 8 GiB container memory limit. The constrained profile uses a 390 px emulated viewport, 4× CPU throttling, 40 ms page-session network latency, 6 Mbps downstream, 2 Mbps upstream and a 128 MiB V8 old-space cap. Cold loads use a new browser context and warm loads reuse its HTTP cache. Service workers were disabled for these measurements.
+
+| Profile | Cold heading | Warm heading | Six resizes | 5 MP resize | First and repeat PDF render |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| local desktop | 124.6 ms | 60.5 ms | 244.2 ms | 242.3 ms | 346.5 / 232.9 ms |
+| constrained mobile emulation | 1077.4 ms | 287.1 ms | 1175.3 ms | 327.1 ms | 1952.7 / 421.1 ms |
+
+Six-resize medians show the longest sampled animation-frame gap, peak samples of the main and individual worker JS heaps, and browser process-tree proportional set size before and after the job.
+
+| Profile | Frame gap | Main JS heap | Worker JS heap | Browser PSS before and after |
+| --- | ---: | ---: | ---: | ---: |
+| local desktop | 16.8 ms | 9.13 MiB | 0.45 MiB | 264.8 / 273.1 MiB |
+| constrained mobile emulation | 200.0 ms | 9.18 MiB | 0.45 MiB | 240.0 / 248.5 MiB |
+
+The production shell used 101,715 gzip bytes of entry JavaScript and 7,368 gzip bytes of CSS under Node's gzip measurement. PSS includes measured native and JavaScript allocations across the browser process tree, with shared pages weighted proportionally. The harness does not isolate decoder or GPU allocations. The V8 setting limits old-space and is separate from total browser memory. Raw samples and process counts accompany the release evidence.
