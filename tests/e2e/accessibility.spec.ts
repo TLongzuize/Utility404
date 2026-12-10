@@ -22,7 +22,7 @@ test('Vietnamese selection persists and tool search accepts unaccented Vietnames
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi')
   await page.getByRole('button', { name: 'Tìm trong tất cả công cụ' }).click()
-  const search = page.getByRole('searchbox')
+  const search = page.getByRole('dialog').getByRole('combobox')
   await search.fill('gop pdf')
   await search.press('Enter')
   await expect(page.getByRole('heading', { name: 'Gộp PDF', exact: true })).toBeVisible()

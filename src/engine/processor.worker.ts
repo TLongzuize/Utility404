@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import { loadProcessor } from './packs'
 import type { WorkerRequest, WorkerResponse } from './types'
-import { message } from './validation'
+import { messageDetail } from './messages'
 
 const scope = self as DedicatedWorkerGlobalScope
 scope.onmessage = async ({ data }: MessageEvent<WorkerRequest>) => {
@@ -11,6 +11,6 @@ scope.onmessage = async ({ data }: MessageEvent<WorkerRequest>) => {
     const result = await run(data.id, data.job, (completed, total) => send({ kind: 'progress', completed, total }))
     send({ kind: 'result', result })
   } catch (error) {
-    send({ kind: 'error', message: message(error) })
+    send({ kind: 'error', detail: messageDetail(error) })
   }
 }

@@ -1,15 +1,24 @@
 import { useLanguage } from '../app/LanguageProvider'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { Icon } from '../app/icons'
 
-export function Modal({ title, children, close, className = '' }: { title: string; children: ReactNode; close: () => void; className?: string }) {
+export function Modal({ title, children, close, className = '', initialFocus, fallbackFocus }: {
+  title: string; children: ReactNode; close: () => void; className?: string
+  initialFocus?: RefObject<HTMLElement | null>; fallbackFocus?: RefObject<HTMLElement | null>
+}) {
   const { t } = useLanguage()
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const dialog = ref.current
-    dialog?.showModal()
-    return () => dialog?.close()
-  }, [])
+  useLayoutEffect(() => {
+    const dialog = ref.current!
+    const previous = document.activeElement
+    dialog.showModal()
+    initialFocus?.current?.focus()
+    return () => {
+      dialog.close()
+      const target = previous instanceof HTMLElement && previous !== document.body && previous.isConnected ? previous : fallbackFocus?.current
+      target?.focus({ preventScroll: true })
+    }
+  }, [fallbackFocus, initialFocus])
   return <dialog ref={ref} aria-label={title} className={`modal ${className}`} onCancel={event => { event.preventDefault(); close() }}
     onClick={event => { if (event.target === event.currentTarget) close() }}>
     <div className="modal-inner">

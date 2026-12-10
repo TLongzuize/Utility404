@@ -1,16 +1,15 @@
 import { getDocument, PDFWorker, VerbosityLevel } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-import { canvas2d } from '../engine/raster'
+import { canvas2d, checkCanvasMemory } from '../engine/raster'
 import { pdfBytes, pdfPages } from '../engine/pdf-pages'
+import { pdfAsset } from '../engine/pdf-assets'
 import type { JobResult, Options, Report } from '../engine/types'
 import { number, safeName, stem } from '../engine/validation'
-
-const assets = import.meta.env.DEV ? new URL('/pdf-assets/', self.location.origin) : new URL(/* @vite-ignore */ '../pdf-assets/', import.meta.url)
-const asset = (directory: string) => new URL(`${directory}/`, assets).href
 
 class WorkerCanvasFactory {
   create(width: number, height: number) { return canvas2d(width, height) }
   reset(target: ReturnType<typeof canvas2d>, width: number, height: number) {
+    checkCanvasMemory(width, height)
     target.canvas.width = width
     target.canvas.height = height
   }
@@ -29,8 +28,8 @@ export async function readPdf(id: string, file: File, options: Options, report: 
   const nested = new Worker(new URL(workerUrl, self.location.href), { type: 'module' })
   const worker = PDFWorker.create({ port: nested, verbosity: VerbosityLevel.ERRORS })
   const loading = getDocument({
-    data, worker, cMapUrl: asset('cmaps'), iccUrl: asset('iccs'), standardFontDataUrl: asset('standard_fonts'),
-    wasmUrl: asset('wasm'), useWorkerFetch: true, useWasm: true, verbosity: VerbosityLevel.ERRORS,
+    data, worker, cMapUrl: pdfAsset('cmaps/'), iccUrl: pdfAsset('iccs/'), standardFontDataUrl: pdfAsset('standard_fonts/'),
+    wasmUrl: pdfAsset('wasm/'), useWorkerFetch: true, useWasm: true, verbosity: VerbosityLevel.ERRORS,
     disableFontFace: true, useSystemFonts: false, stopAtErrors: true, disableWorkerRendering: true,
     CanvasFactory: WorkerCanvasFactory,
   })

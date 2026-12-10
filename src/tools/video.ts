@@ -1,5 +1,7 @@
 import { fileSize, number, safeName, stem } from '../engine/validation'
 import type { JobResult, Processor } from '../engine/types'
+import { userError } from '../engine/messages'
+import { checkMemory } from '../engine/memory'
 
 function waitFor(video: HTMLVideoElement, event: 'loadedmetadata' | 'loadeddata' | 'seeked', signal: AbortSignal, trigger?: () => void) {
   signal.throwIfAborted()
@@ -45,7 +47,10 @@ async function drawFrame(video: HTMLVideoElement, time: number, signal: AbortSig
   }
 }
 
-const ambiguousFrame = (time: number) => new Error(`The browser could not confirm a frame near ${time.toFixed(3)} seconds. Keep this tab visible and try a nearby time or a different video encoding.`)
+const ambiguousFrame = (time: number) => userError(
+  'The browser could not confirm a frame near {time} seconds. Keep this tab visible and try a nearby time or a different video encoding.',
+  { time: time.toFixed(3) },
+)
 
 function presentSeek(video: HTMLVideoElement, time: number, signal: AbortSignal) {
   signal.throwIfAborted()
@@ -102,6 +107,44 @@ function paintFrames(signal: AbortSignal) {
   })
 }
 
+function ebmlField(bytes: Uint8Array, offset: number, size: boolean) {
+  const first = bytes[offset] ?? 0
+  if (!first) return
+  const length = Math.clz32(first) - 23
+  if (length > (size ? 6 : 4) || offset + length > bytes.length) return
+  let value = size ? first & (0xff >> length) : first
+  for (let index = 1; index < length; index++) value = value * 256 + bytes[offset + index]
+  return { value, end: offset + length }
+}
+
+export async function videoContainer(file: Blob) {
+  const bytes = new Uint8Array(await file.slice(0, 4096).arrayBuffer())
+  const text = (start: number, end: number) => String.fromCharCode(...bytes.subarray(start, end))
+  if (bytes.length >= 16 && text(4, 8) === 'ftyp' && new DataView(bytes.buffer).getUint32(0) >= 16) {
+    if (text(8, 12) === 'qt  ') return 'QuickTime (MOV)'
+    if (/^(?:isom|iso[2-9]|mp4[12]|avc1|dash|M4V )$/.test(text(8, 12))) return 'ISO Base Media (MP4 family)'
+    return 'ISO Base Media (other brand)'
+  }
+  if (ebmlField(bytes, 0, false)?.value === 0x1a45dfa3) {
+    const header = ebmlField(bytes, 4, true)
+    if (header && header.end + header.value <= bytes.length) {
+      for (let offset = header.end; offset < header.end + header.value;) {
+        const id = ebmlField(bytes, offset, false)
+        const size = id && ebmlField(bytes, id.end, true)
+        if (!size || size.end + size.value > header.end + header.value) break
+        if (id?.value === 0x4282) {
+          const name = text(size.end, size.end + size.value)
+          if (name === 'webm') return 'WebM'
+          if (name === 'matroska') return 'Matroska'
+          break
+        }
+        offset = size.end + size.value
+      }
+    }
+  }
+  return 'Unknown'
+}
+
 export const process: Processor = async (id, { files, options }, report, signal) => {
   const cancellation = signal ?? new AbortController().signal
   const file = files[0]
@@ -122,10 +165,10 @@ export const process: Processor = async (id, { files, options }, report, signal)
     if (!Number.isFinite(video.duration) || video.duration <= 0 || !video.videoWidth || !video.videoHeight) throw new Error('Use a video with a finite duration and a decodable picture track.')
     const { duration, videoWidth, videoHeight } = video
     if (id === 'video-metadata') {
-      const container = file.type || 'Unknown'
       const facts: JobResult['facts'] = [
         ['Duration', `${duration.toFixed(3)} s`], ['Dimensions', `${videoWidth} × ${videoHeight}`],
-        ['Declared container', container], ['Input size', fileSize(file.size)], ['Decoder', 'Browser video decoder'],
+        ['Container (file header)', await videoContainer(file)], ['Declared MIME type', file.type || 'Unavailable'],
+        ['Codec', 'Unknown (not exposed by the browser decoder)'], ['Input size', fileSize(file.size)],
       ]
       return { facts, text: facts.map(([key, value]) => `${key}: ${value}`).join('\n') }
     }
@@ -138,6 +181,7 @@ export const process: Processor = async (id, { files, options }, report, signal)
     canvas = document.createElement('canvas')
     const expectedWidth = columns * width
     const expectedHeight = Math.ceil(count / columns) * height
+    checkMemory(expectedWidth * expectedHeight * 12 + videoWidth * videoHeight * 12)
     canvas.width = expectedWidth
     canvas.height = expectedHeight
     const context = canvas.getContext('2d')

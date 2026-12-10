@@ -2,10 +2,12 @@ import { runTool } from './runner'
 import type { Job, JobResult, Tool } from './types'
 import { inferredType } from './file-types'
 import { message } from './validation'
+import { messageDetail, type UserMessage } from './messages'
+import { checkMemory } from './memory'
 
 export type WorkspaceFile = { id: string; file: File; created: number; saved: boolean }
 type Status = 'Queued' | 'Running' | 'Completed' | 'Canceled' | 'Failed'
-export type QueueItem = { id: string; tool: string; status: Status; count: number; progress?: [number, number]; error?: string; text?: string }
+export type QueueItem = { id: string; tool: string; status: Status; count: number; progress?: [number, number]; error?: UserMessage; text?: string }
 type HistoryItem = { id: string; tool: string; status: Status; count: number; at: number }
 type Snapshot = {
   files: WorkspaceFile[]; queue: QueueItem[]; history: HistoryItem[]; saving: boolean
@@ -76,6 +78,7 @@ export class Workspace {
   async save(ids: string[]) {
     if (!this.snapshot.saving) throw new Error('Enable file saving before saving files locally.')
     const chosen = this.snapshot.files.filter(item => ids.includes(item.id))
+    checkMemory(chosen.reduce((sum, item) => sum + item.file.size * 2, 0))
     await this.store(async () => {
       const { writeSaved } = await import('./workspace-db')
       // Persist bytes to avoid WebKit's failure to clone some device-backed File instances.
@@ -156,7 +159,7 @@ export class Workspace {
     const item = this.snapshot.queue.find(job => job.status === 'Queued')
     if (!item) return
     const entry = this.requests.get(item.id)
-    if (!entry) { this.patch(item.id, { status: 'Failed', error: 'The queued input is unavailable.' }); return }
+    if (!entry) { this.patch(item.id, { status: 'Failed', error: { key: 'The queued input is unavailable.' } }); return }
     const guard = new AbortController()
     this.active = { key: item.id, guard }
     this.patch(item.id, { status: 'Running', error: undefined, progress: undefined })
@@ -170,7 +173,7 @@ export class Workspace {
       this.requests.delete(item.id)
     } catch (error) {
       status = guard.signal.aborted ? 'Canceled' : 'Failed'
-      this.patch(item.id, { status, error: guard.signal.aborted ? undefined : message(error) })
+      this.patch(item.id, { status, error: guard.signal.aborted ? undefined : messageDetail(error) })
     }
     this.record(entry.tool, status, item.count)
     this.active = undefined
@@ -191,10 +194,10 @@ export class Workspace {
       void this.pump()
     }
   }
-  clearFinished() {
-    const active = this.snapshot.queue.filter(item => item.status === 'Queued' || item.status === 'Running')
-    const remaining = new Set(active.map(item => item.id))
+  clearFinished(ids?: readonly string[]) {
+    const kept = this.snapshot.queue.filter(item => item.status === 'Queued' || item.status === 'Running' || (ids && !ids.includes(item.id)))
+    const remaining = new Set(kept.map(item => item.id))
     for (const key of this.requests.keys()) if (!remaining.has(key)) this.requests.delete(key)
-    this.update({ queue: active })
+    this.update({ queue: kept })
   }
 }

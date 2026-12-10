@@ -60,13 +60,14 @@ self.addEventListener('fetch', event => {
 
 async function status() {
   const names = new Set(await caches.keys())
+  const shell = names.has(coreName) && (await (await caches.open(coreName)).keys()).length === core.size
   const runtime = names.has(runtimeName) ? (await (await caches.open(runtimeName)).keys()).length : 0
   const results = []
   for (const pack of packs.values()) {
     const count = names.has(packName(pack.id)) ? (await (await caches.open(packName(pack.id))).keys()).length : 0
     results.push({ id: pack.id, count: pack.files.length, bytes: pack.bytes, installed: count === pack.files.length && !pending.has(pack.id) })
   }
-  return { packs: results, runtime, build: UTILITY_BUILD.identifier }
+  return { packs: results, runtime, shell, build: UTILITY_BUILD.identifier }
 }
 
 async function installPack(id, progress) {
@@ -78,16 +79,18 @@ async function installPack(id, progress) {
     const cache = await caches.open(packName(id))
     let done = 0
     for (let offset = 0; offset < pack.files.length; offset += 6) {
-      await Promise.all(pack.files.slice(offset, offset + 6).map(async name => {
+      const batch = await Promise.allSettled(pack.files.slice(offset, offset + 6).map(async name => {
         const url = uri(name)
         if (!await cache.match(url, { ignoreVary: true })) {
           const request = new Request(url)
           const response = await cachedAsset(request) ?? await fetch(request)
-          if (!response.ok) throw new Error(`Could not cache ${name}.`)
+          if (!response.ok) throw new Error('An offline pack asset could not be downloaded. Reconnect and try installing the pack again.')
           await cache.put(url, response)
         }
         progress(++done, pack.files.length)
       }))
+      const failed = batch.find(result => result.status === 'rejected')
+      if (failed) throw failed.reason
     }
   } catch (error) {
     await caches.delete(packName(id))
@@ -111,6 +114,9 @@ self.addEventListener('message', event => {
         for (const name of [runtimeName, ...UTILITY_BUILD.packs.map(pack => packName(pack.id))]) await caches.delete(name)
       } else if (event.data?.type !== 'status') throw new Error('Unknown offline request.')
       port.postMessage({ type: 'status', value: await status() })
+      if (event.data?.type !== 'status') {
+        for (const client of await self.clients.matchAll({ type: 'window' })) client.postMessage({ type: 'cache-status-changed' })
+      }
     } catch (error) { port.postMessage({ type: 'error', message: error instanceof Error ? error.message : 'Offline cache operation failed.' }) }
     finally { port.close() }
   })())

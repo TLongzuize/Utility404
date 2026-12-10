@@ -1,14 +1,19 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Tool } from '../engine/types'
+import { messageDetail, renderMessage, type MessageValues, type UserMessage } from '../engine/messages'
+import { fileSize } from '../engine/validation'
+import { tools } from '../tools/registry'
 
 type Language = 'en' | 'vi'
 type Locale = {
-  language: Language; setLanguage: (language: Language) => void; t: (label: string) => string;
+  language: Language; setLanguage: (language: Language) => void; t: (label: string | UserMessage, values?: MessageValues) => string;
+  size: (bytes: number) => string; error: (failure: unknown) => string; locale: string;
   name: (tool: Tool) => string; names: Readonly<Record<string, string>>; count: (amount: number) => string;
 }
 const empty: Readonly<Record<string, string>> = {}
 const Context = createContext<Locale | null>(null)
 const key = 'utility404.language'
+const toolNames = new Map(tools.map(tool => [tool.name, tool.id]))
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>(() => {
@@ -27,9 +32,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     try { localStorage.setItem(key, language) } catch { /* Language still works for this tab. */ }
   }, [language])
   const vi = language === 'vi'
+  const languageTag = vi ? 'vi-VN' : 'en-US'
+  const lookup = (label: string) => vi ? dictionary?.strings[label] ?? dictionary?.names[toolNames.get(label) ?? ''] ?? label : label
+  const t: Locale['t'] = (label, values) => renderMessage(typeof label === 'string' ? { key: label, values } : label, lookup, value => value.toLocaleString(languageTag))
   const locale: Locale = {
-    language, setLanguage,
-    t: label => vi ? dictionary?.strings[label] ?? label : label,
+    language, setLanguage, locale: languageTag, t,
+    size: bytes => fileSize(bytes, languageTag),
+    error: failure => t(messageDetail(failure)),
     name: tool => vi ? dictionary?.names[tool.id] ?? tool.name : tool.name,
     names: vi ? dictionary?.names ?? empty : empty,
     count: amount => vi ? `${amount} công cụ` : `${amount} ${amount === 1 ? 'tool' : 'tools'}`,

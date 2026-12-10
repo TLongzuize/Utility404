@@ -35,7 +35,7 @@ export const mediaTools = [
   audio({ id: 'audio-metadata', name: 'Audio Properties', description: 'Inspect decoded duration, channels and sample rate.', icon: 'info', outputFormats: ['Text'], files: { ...audioFile, max: 1 } }),
   audio({ id: 'audio-silence', name: 'Trim Audio Silence', description: 'Remove quiet samples from the start and end.', fields: [numeric('threshold', 'Silence threshold (dBFS)', -48, -100, 0, 'any')] }),
   audio({ id: 'audio-channels', name: 'Mono / Stereo Converter', description: 'Mix channels to mono or duplicate mono as stereo.', fields: [select('channels', 'Output channels', [['mono', 'Mono'], ['stereo', 'Stereo']])] }),
-  video({ id: 'video-metadata', name: 'Video Properties', description: 'Read playback duration, dimensions and browser codec diagnostics.', icon: 'info', outputFormats: ['Text'] }),
+  video({ id: 'video-metadata', name: 'Video Properties', description: 'Read playback duration, dimensions, detected container and declared MIME type.', icon: 'info', outputFormats: ['Text'] }),
   video({ id: 'video-frame', name: 'Extract Video Frame', description: 'Download a frame at a specific playback time.', fields: [time('seconds', 'Frame time (seconds)')] }),
   video({ id: 'video-thumbnails', name: 'Video Thumbnail Sheet', description: 'Capture evenly spaced video frames in a contact sheet.', fields: [numeric('count', 'Thumbnail count', 8, 1), numeric('columns', 'Columns', 4, 1), numeric('width', 'Thumbnail width (pixels)', 240, 1)] }),
 ]

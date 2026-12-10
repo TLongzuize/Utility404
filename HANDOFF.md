@@ -1,6 +1,12 @@
 # Handoff
 
-The current audit branch is `audit-remediation`, with verified checkpoint `audit-a`. The original `v1.0.0` tag remains on `main`.
+The current audit branch is `audit-remediation`, with verified checkpoint `v1.0.1`. The original `v1.0.0` tag remains on `main`.
+
+## v1.0.1 — Audit stabilization
+
+Completed the fifteen checkpoint B findings. The average calculator handles cancellation and range limits. Tool and workflow screens expose the next primary action, supported PDF limits, localized errors, estimated resource bounds and per-tool offline readiness. PDF watermarks support Vietnamese text. Privacy and workspace controls explain and confirm the scope of saved-data removal.
+
+Clean install, lint, strict TypeScript, 105 unit and integration tests, the production build and 160 browser tests passed across four profiles. The shell JavaScript was 101.83 kB gzip. Native memory and physical mobile browser behavior remain outside the measured environments. The local checkpoint is tagged `v1.0.1`. See [all findings and evidence](AUDIT_REMEDIATION.md).
 
 ## Audit checkpoint A — P1 correctness
 

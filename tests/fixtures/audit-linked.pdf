@@ -1,0 +1,62 @@
+%PDF-1.7
+%µ¶
+
+1 0 obj
+<</Type/Catalog/Pages 2 0 R>>
+endobj
+
+2 0 obj
+<</Type/Pages/Count 1/Kids[4 0 R]>>
+endobj
+
+3 0 obj
+<</Font<</helv 5 0 R>>>>
+endobj
+
+4 0 obj
+<</Type/Page/MediaBox[0 0 240 160]/Rotate 0/Resources 3 0 R/Parent 2 0 R/Contents[6 0 R]/Annots[7 0 R]>>
+endobj
+
+5 0 obj
+<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>
+endobj
+
+6 0 obj
+<</Length 68>>
+stream
+
+q
+BT
+1 0 0 1 20 115 Tm
+/helv 11 Tf [<4155444954204c494e4b>]TJ
+ET
+Q
+
+endstream
+endobj
+
+7 0 obj
+<</A<</S/URI/URI(https://example.invalid/)>>/Rect[20 105 90 130]/BS<</W 0>>/Subtype/Link/NM(fitz-L0)>>
+endobj
+
+8 0 obj
+<</Title(Synthetic audit PDF)/Author(Audit)>>
+endobj
+
+xref
+0 9
+0000000000 65535 f 
+0000000016 00000 n 
+0000000062 00000 n 
+0000000114 00000 n 
+0000000155 00000 n 
+0000000276 00000 n 
+0000000365 00000 n 
+0000000482 00000 n 
+0000000601 00000 n 
+
+trailer
+<</Size 9/Info 8 0 R/Root 1 0 R/ID[<C281C2A4C3B5C287C281643F1FC2BDC3><1724E5C7B98913B3933CE73DD264BBF5>]>>
+startxref
+663
+%%EOF

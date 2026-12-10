@@ -1,9 +1,12 @@
 import type { Field, Job, Tool } from './types'
+import { messageDetail, renderMessage, userError } from './messages'
 
 export function number(value: string | undefined, label: string, min: number, max: number, integer = true) {
   const parsed = Number(value)
   if (!value?.trim() || !Number.isFinite(parsed) || parsed < min || parsed > max || (integer && !Number.isInteger(parsed))) {
-    throw new Error(`Enter ${label} between ${min} and ${max}${integer ? ' as a whole number' : ''}.`)
+    throw userError(integer ? 'Enter {label} between {min} and {max} as a whole number.' : 'Enter {label} between {min} and {max}.', {
+      label: { key: label }, min: String(min), max: String(max),
+    })
   }
   return parsed
 }
@@ -25,18 +28,18 @@ export function stem(name: string) {
 
 export function validateJob(tool: Tool, job: Job) {
   if (!tool.files) return
-  if (job.files.length < tool.files.min) throw new Error(`Choose at least ${tool.files.min} file${tool.files.min === 1 ? '' : 's'}.`)
-  if (tool.files.max !== undefined && job.files.length > tool.files.max) throw new Error(`Choose up to ${tool.files.max} files for this operation.`)
+  if (job.files.length < tool.files.min) throw userError(tool.files.min === 1 ? 'Choose at least 1 file.' : 'Choose at least {count} files.', { count: tool.files.min })
+  if (tool.files.max !== undefined && job.files.length > tool.files.max) throw userError('Choose up to {count} files for this operation.', { count: tool.files.max })
   if (!tool.files.empty && job.files.some(file => file.size === 0)) throw new Error('Remove empty files and try again.')
 }
 
 export function message(error: unknown) {
-  return error instanceof Error ? error.message : 'Processing failed. Check your input and available device memory.'
+  return renderMessage(messageDetail(error))
 }
 
-export function fileSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`
+export function fileSize(bytes: number, locale?: string) {
+  if (bytes < 1024) return `${bytes.toLocaleString(locale)} B`
   const units = ['KiB', 'MiB', 'GiB', 'TiB']
   const power = Math.min(units.length, Math.floor(Math.log(bytes) / Math.log(1024)))
-  return `${(bytes / 1024 ** power).toLocaleString(undefined, { maximumFractionDigits: 1 })} ${units[power - 1]}`
+  return `${(bytes / 1024 ** power).toLocaleString(locale, { maximumFractionDigits: 1 })} ${units[power - 1]}`
 }

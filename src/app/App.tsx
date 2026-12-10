@@ -1,5 +1,5 @@
 import { useLanguage } from './LanguageProvider'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
 import { Modal } from '../components/Modal'
 import { activeCategories, findTools, toolsById } from '../tools/registry'
 import { categories } from '../tools/manifests'
@@ -41,10 +41,11 @@ function Sidebar({ route, onNavigate }: { route: string; onNavigate?: () => void
   </div>
 }
 
-function GlobalSearch({ close }: { close: () => void }) {
+function GlobalSearch({ close, trigger }: { close: () => void; trigger: RefObject<HTMLButtonElement | null> }) {
   const { t, name, names } = useLanguage()
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(0)
+  const search = useRef<HTMLInputElement>(null)
   const actions = [
     { id: 'workspace', route: 'workspace', name: 'Local Workspace', badge: 'Files and transfers', icon: 'workspace', tone: 'files' },
     { id: 'queue', route: 'queue', name: 'Processing Queue', badge: 'Background jobs', icon: 'workflow', tone: 'developer' },
@@ -56,9 +57,12 @@ function GlobalSearch({ close }: { close: () => void }) {
   const matchedActions = actions.filter(action => `${action.name} ${t(action.name)} ${action.badge}`.toLowerCase().includes(query.trim().toLowerCase()))
   const results = [...matchedActions, ...matches].slice(0, 9)
   const go = (route: string) => { window.location.hash = `/${route}`; close() }
-  return <Modal title={t('Search tools')} close={close} className="search-modal">
-    <label className="search-field"><Icon name="search" size={20} /><input autoFocus type="search" aria-label={t('Search by tool name or keyword')} placeholder={t('Search by name or keyword…')} value={query}
+  return <Modal title={t('Search tools')} close={close} className="search-modal" initialFocus={search} fallbackFocus={trigger}>
+    <label className="search-field"><Icon name="search" size={20} /><input ref={search} type="search" role="combobox" aria-autocomplete="list" aria-expanded="true"
+      aria-controls="search-results" aria-activedescendant={results.length ? `search-${selected}` : undefined}
+      aria-label={t('Search by tool name or keyword')} placeholder={t('Search by name or keyword…')} value={query}
       onChange={event => { setQuery(event.target.value); setSelected(0) }} onKeyDown={event => {
+        if (event.key === 'Escape' && !event.nativeEvent.isComposing) { event.preventDefault(); close(); return }
         if (!results.length) return
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
           event.preventDefault()
@@ -66,12 +70,13 @@ function GlobalSearch({ close }: { close: () => void }) {
           setSelected(next)
           document.getElementById(`search-${next}`)?.scrollIntoView({ block: 'nearest' })
         }
-        if (event.key === 'Enter') go(results[selected].route)
+        if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); go(results[selected].route) }
       }} /></label>
-    <div className="search-results">{results.length ? results.map((tool, index) => <a key={tool.id} id={`search-${index}`} href={`#/${tool.route}`} onClick={close} className={`search-result ${index === selected ? 'selected' : ''}`}>
+    <div className="search-results" id="search-results" role="listbox" aria-label={t('Search results')}>{results.map((tool, index) => <div role="option" aria-selected={index === selected} key={tool.id} id={`search-${index}`} onMouseDown={event => event.preventDefault()} onClick={() => go(tool.route)} className={`search-result ${index === selected ? 'selected' : ''}`}>
       <span className={`tool-icon tone-${tool.tone}`}><Icon name={tool.icon} size={17} /></span><span><strong>{tool.name}</strong><small>{tool.badge}</small></span><Icon name="arrow" size={16} />
-    </a>) : <p className="search-empty" role="status">{t('No tools match your search.')}</p>}</div>
-    <div className="search-helper"><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>
+    </div>)}</div>
+    {!results.length && <p className="search-empty" role="status">{t('No tools match your search.')}</p>}
+    <div className="search-helper"><span><kbd>↑</kbd> <kbd>↓</kbd> {t('Navigate')}</span><span><kbd>Enter</kbd> {t('Open')}</span><span><kbd>Esc</kbd> {t('Close')}</span></div>
   </Modal>
 }
 
@@ -85,6 +90,7 @@ export function App() {
   const [notice, setNotice] = useState('')
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const main = useRef<HTMLElement>(null)
+  const searchTrigger = useRef<HTMLButtonElement>(null)
   const firstRoute = useRef(route)
   const [section, key] = route.split('/')
   const tool = section === 'tool' ? toolsById.get(key) : undefined
@@ -121,7 +127,7 @@ export function App() {
     return () => { removeEventListener('online', update); removeEventListener('offline', update); removeEventListener('keydown', shortcut); clearTimeout(timer.current) }
   }, [])
 
-  const toast = (text: string) => { setNotice(text); clearTimeout(timer.current); timer.current = setTimeout(() => setNotice(''), 3600) }
+  const toast = (text: string) => { setNotice(t(text)); clearTimeout(timer.current); timer.current = setTimeout(() => setNotice(''), 3600) }
   const toggleFavorite = (id: string) => {
     const starred = settings.favorites.includes(id)
     setSettings(state => ({ ...state, favorites: starred ? state.favorites.filter(item => item !== id) : [...state.favorites, id] }))
@@ -140,7 +146,7 @@ export function App() {
         <button className="icon-button nav-trigger" aria-label={t('Open navigation')} onClick={() => setDialog('navigation')}><Icon name="menu" /></button>
         <nav className="breadcrumbs" aria-label={t('Breadcrumb')}><a href="#/home">{t('Workspace')}</a><Icon name="chevron" size={14} />{tool && <><a className="crumb-category" href={`#/category/${tool.category}`}>{t(categories[tool.category].name)}</a><span className="crumb-category"><Icon name="chevron" size={14} /></span></>}<span aria-current="page">{crumb}</span></nav>
         <div className="top-actions">
-          <button className="top-search" onClick={() => setDialog('search')} aria-label={t('Search all tools')}><Icon name="search" size={18} /><span>{t('Search tools…')}</span><kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd></button>
+          <button ref={searchTrigger} className="top-search" onClick={() => setDialog('search')} aria-label={t('Search all tools')}><Icon name="search" size={18} /><span>{t('Search tools…')}</span><kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd></button>
           <span className="top-divider" /><button className="icon-button theme-trigger" aria-label={t('Toggle color theme')} title="Toggle color theme" onClick={themeToggle}><Icon name="moon" size={19} /><Icon name="sun" size={19} /></button>
         </div>
       </header>
@@ -151,16 +157,16 @@ export function App() {
           route === 'tools' || category || route === 'favorites' || route === 'recent' ? <Catalog key={route} category={category} view={route === 'recent' || route === 'favorites' ? route : 'tools'} settings={settings} {...favorite} /> :
           route === 'settings' ? <Preferences {...preferences} /> :
           route === 'privacy' ? <Privacy {...preferences} /> :
-          route === 'workflows' ? <Suspense fallback={<p className="loading" role="status">Loading workflows…</p>}><WorkflowPage toast={toast} /></Suspense> :
+          route === 'workflows' ? <Suspense fallback={<p className="loading" role="status">{t('Loading workflows…')}</p>}><WorkflowPage toast={toast} /></Suspense> :
           route === 'workspace' || route === 'queue' || route === 'history' ?
-            <Suspense fallback={<p className="loading" role="status">Loading workspace…</p>}><WorkspacePage key={route} view={route} toast={toast} /></Suspense> :
+            <Suspense fallback={<p className="loading" role="status">{t('Loading workspace…')}</p>}><WorkspacePage key={route} view={route} toast={toast} /></Suspense> :
           tool ? <Suspense fallback={<p className="loading" role="status">{t('Loading tool…')}</p>}><ToolPage key={tool.id} tool={tool} {...favorite} toast={toast} preset={settings.presets[tool.id]} savePreset={options => setSettings(state => ({ ...state, presets: { ...state.presets, [tool.id]: options } }))} /></Suspense> :
           <Empty title={t('Page not found')} text="Browse the catalog to find a tool." icon="compass" action={<a href="#/tools" className="button primary">{t('Explore tools')}</a>} />}
       </main>
       <footer className="footer"><span>Utility404 <span className="footer-line">/</span> FORGE404 STUDIOS™</span><span><a href="#/privacy">{t('Privacy')}</a><span className="footer-line">·</span> MIT licensed</span></footer>
     </div>
-    {dialog === 'search' && <GlobalSearch close={close} />}
+    {dialog === 'search' && <GlobalSearch close={close} trigger={searchTrigger} />}
     {dialog === 'navigation' && <Modal title={t('Navigation')} close={close} className="mobile-nav"><Sidebar route={route} onNavigate={close} /></Modal>}
-    <div className="toast-area" role="status" aria-live="polite">{notice && <div className="toast"><Icon name="check" size={18} />{notice}<button className="icon-button" aria-label="Dismiss notification" onClick={() => setNotice('')}><Icon name="close" size={16} /></button></div>}</div>
+    <div className="toast-area" role="status" aria-live="polite">{notice && <div className="toast"><Icon name="check" size={18} />{notice}<button className="icon-button" aria-label={t('Dismiss notification')} onClick={() => setNotice('')}><Icon name="close" size={16} /></button></div>}</div>
   </div>
 }

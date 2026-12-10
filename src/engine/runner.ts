@@ -1,9 +1,12 @@
 import type { Job, JobResult, Report, Tool, WorkerRequest, WorkerResponse } from './types'
 import { validateJob } from './validation'
+import { UserError } from './messages'
+import { checkMemory, estimateJobMemory } from './memory'
 
 export async function runTool(tool: Tool, job: Job, signal: AbortSignal, report: Report): Promise<JobResult> {
   validateJob(tool, job)
   signal.throwIfAborted()
+  checkMemory(estimateJobMemory(tool, job))
   if (tool.engine === 'video') {
     const { process } = await import('../tools/video')
     return process(tool.id, job, report, signal)
@@ -34,11 +37,11 @@ export async function runTool(tool: Tool, job: Job, signal: AbortSignal, report:
       }
       clean()
       if (data.kind === 'result') resolve(data.result)
-      else reject(new Error(data.message))
+      else reject(new UserError(data.detail))
     }
     worker.onerror = () => {
       clean()
-      reject(new Error('The processing engine stopped. Check your browser compatibility and available memory.'))
+      reject(new Error('The processing engine stopped. Try fewer or smaller files. You can also reopen the tool to release this tab’s resources.'))
     }
     worker.onmessageerror = () => {
       clean()

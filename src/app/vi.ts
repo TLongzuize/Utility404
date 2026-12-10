@@ -1,3 +1,5 @@
+import { auditStrings } from './vi-audit'
+
 export const names: Record<string, string> = {
   'json-formatter': 'Định dạng JSON', 'json-validator': 'Kiểm tra JSON', 'json-minifier': 'Rút gọn JSON',
   base64: 'Mã hóa và giải mã Base64', 'url-encoder': 'Mã hóa và giải mã URL', 'unix-timestamp': 'Chuyển đổi dấu thời gian Unix', 'uuid-generator': 'Tạo UUID',
@@ -38,6 +40,7 @@ export const names: Record<string, string> = {
 }
 
 export const strings: Record<string, string> = {
+  ...auditStrings,
   'Workspace': 'Không gian làm việc', 'WORKSPACE': 'KHÔNG GIAN LÀM VIỆC', 'CATEGORIES': 'DANH MỤC',
   'Overview': 'Tổng quan', 'All tools': 'Tất cả công cụ', 'Favorites': 'Yêu thích', 'Recently used': 'Đã dùng gần đây',
   'Local files': 'Tệp trên thiết bị', 'Workflows': 'Quy trình', 'Workflow Builder': 'Trình tạo quy trình', 'Local Workspace': 'Không gian tệp cục bộ',

@@ -3,6 +3,7 @@ import { canvas2d, decodeRaster } from '../engine/raster'
 import { pdfBytes, pdfPages } from '../engine/pdf-pages'
 import type { JobResult, Options, Processor, Report } from '../engine/types'
 import { number, safeName, stem } from '../engine/validation'
+import { messageDetail, userError } from '../engine/messages'
 
 const pdfMime = 'application/pdf'
 const range = (options: Options, document: PDFDocument, required = false) => pdfPages(options.pages ?? '', document.getPageCount(), required)
@@ -13,8 +14,8 @@ async function open(file: File) {
     const document = await PDFDocument.load(bytes, { updateMetadata: false, throwOnInvalidObject: true })
     if (!document.getPageCount()) throw new Error('No pages')
     return document
-  } catch (error) {
-    throw new Error(`${file.name} could not be read. Choose a valid PDF without encryption.`, { cause: error })
+  } catch {
+    throw userError('{file} could not be read. Choose a valid PDF without encryption.', { file: file.name })
   }
 }
 
@@ -31,6 +32,17 @@ function checkAssembly(document: PDFDocument) {
   if (complexKeys.some(key => document.catalog.has(PDFName.of(key))) || document.getPages().some(page => (page.node.Annots()?.size() ?? 0) > 0)) {
     throw new Error('This PDF contains interactive or structured content that page assembly cannot safely preserve.')
   }
+}
+
+async function openForAssembly(file: File) {
+  const document = await open(file)
+  try {
+    checkEditable(document)
+    checkAssembly(document)
+  } catch (error) {
+    throw userError('{file}: {reason}', { file: file.name, reason: messageDetail(error) })
+  }
+  return document
 }
 
 async function save(document: PDFDocument, name: string) {
@@ -62,15 +74,11 @@ async function imagePdf(files: File[], options: Options, report: Report) {
 }
 
 async function assemble(id: string, files: File[], options: Options, report: Report): Promise<File[]> {
-  const source = await open(files[0])
-  checkEditable(source)
-  checkAssembly(source)
+  const source = await openForAssembly(files[0])
   if (id === 'merge-pdf') {
     const result = await PDFDocument.create()
     for (const [index, file] of files.entries()) {
-      const input = index === 0 ? source : await open(file)
-      checkEditable(input)
-      checkAssembly(input)
+      const input = index === 0 ? source : await openForAssembly(file)
       for (const page of await result.copyPages(input, input.getPageIndices())) result.addPage(page)
       report(index + 1, files.length)
     }
@@ -164,14 +172,30 @@ function visibleBottom(page: PDFPage, offset: number) {
 async function overlay(id: string, doc: PDFDocument, options: Options, report: Report) {
   const watermark = id === 'pdf-watermark'
   const selection = watermark ? range(options, doc) : doc.getPageIndices()
-  const font = await doc.embedFont(StandardFonts.Helvetica)
+  const text = watermark ? options.watermark.trim().normalize('NFC') : ''
+  if (watermark && !text) throw new Error('Enter watermark text.')
+  const codePoints = Array.from(text, character => character.codePointAt(0)!)
+  let font = await doc.embedFont(StandardFonts.Helvetica)
+  const standard = new Set(font.getCharacterSet())
+  if (codePoints.some(code => !standard.has(code))) {
+    try {
+      const { embedWatermarkFont } = await import('./pdf-watermark-font')
+      font = await embedWatermarkFont(doc)
+    } catch {
+      throw new Error('The watermark font could not load. Install the PDF offline pack or reconnect and retry.')
+    }
+    const supported = new Set(font.getCharacterSet())
+    const missing = codePoints.find(code => !supported.has(code))
+    if (missing !== undefined) {
+      throw userError('The watermark font cannot display {code}. Remove that character and try again.', { code: `U+${missing.toString(16).toUpperCase().padStart(4, '0')}` })
+    }
+  }
   const requested = number(options.size, 'font size', 1, 500, false)
   const opacity = watermark ? number(options.opacity, 'opacity', 1, 100) / 100 : 1
   const start = watermark ? 0 : number(options.start, 'a starting number', 0, Number.MAX_SAFE_INTEGER - selection.length + 1)
-  if (watermark && !options.watermark.trim()) throw new Error('Enter watermark text.')
   for (const [index, pageIndex] of selection.entries()) {
     const page = doc.getPage(pageIndex)
-    const label = watermark ? options.watermark.trim() : String(start + index)
+    const label = watermark ? text : String(start + index)
     const crop = page.getCropBox()
     const base = visibleBottom(page, watermark ? Math.min(crop.width, crop.height) / 2 : Math.min(20, crop.height / 5))
     const size = Math.min(requested, base.full * .9 / font.widthOfTextAtSize(label, 1))

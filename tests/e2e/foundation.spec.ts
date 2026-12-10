@@ -15,7 +15,7 @@ test('responsive overview, keyboard search, worker output and downloads stay loc
   await expect(page.getByRole('heading', { name: 'Everything you need. Nothing to pay.' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
   await page.keyboard.press('Control+k')
-  const search = page.getByRole('searchbox', { name: 'Search by tool name or keyword' })
+  const search = page.getByRole('combobox', { name: 'Search by tool name or keyword' })
   await search.fill('json formatter')
   await search.press('Enter')
   await expect(page.getByRole('heading', { name: 'JSON Formatter', exact: true })).toBeVisible()

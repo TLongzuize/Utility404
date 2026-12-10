@@ -1,5 +1,6 @@
 import { toolsById } from '../tools/registry'
 import { runTool } from './runner'
+import { messageDetail, renderMessage, userError, UserError, type UserMessage } from './messages'
 import type { Field, Options } from './types'
 import { initialOptions, number, validateJob } from './validation'
 import { supportsFile } from './workspace'
@@ -136,14 +137,19 @@ export function inspectWorkflow(work: Workflow, fileCount?: number): WorkflowIss
   }
 }
 
+export function workflowIssueMessage(issue: WorkflowIssue): UserMessage {
+  if (issue.kind === 'empty') return { key: 'Add at least one step to run this workflow.' }
+  const step = { index: issue.index + 1, tool: { key: toolsById.get(issue.tool)!.name } }
+  if (issue.kind === 'format') return { key: 'Step {index} ({tool}) cannot accept the output of {previous}.', values: { ...step, previous: { key: toolsById.get(issue.previous)!.name } } }
+  if (issue.kind === 'many') return { key: 'Step {index} ({tool}) accepts up to {required} files. Reduce the number of files it receives.', values: { ...step, required: issue.required } }
+  const key = issue.index === 0
+    ? 'Step {index} ({tool}) needs at least {required} files and can receive only {possible}. Select more input files.'
+    : 'Step {index} ({tool}) needs at least {required} files and can receive only {possible}. Change the preceding step to produce more files, or remove this step.'
+  return { key, values: { ...step, required: issue.required, possible: issue.possible } }
+}
+
 export function describeWorkflowIssue(issue: WorkflowIssue) {
-  if (issue.kind === 'empty') return 'Add at least one step to run this workflow.'
-  const title = toolsById.get(issue.tool)!.name
-  const step = `Step ${issue.index + 1} (${title})`
-  if (issue.kind === 'format') return `${step} cannot accept the output of ${toolsById.get(issue.previous)!.name}.`
-  if (issue.kind === 'many') return `${step} accepts up to ${issue.required} files. Reduce the number of files it receives.`
-  const next = issue.index === 0 ? 'Select more input files.' : 'Change the preceding step to produce more files, or remove this step.'
-  return `${step} needs at least ${issue.required} files and can receive only ${issue.possible}. ${next}`
+  return renderMessage(workflowIssueMessage(issue))
 }
 
 export function inspect(work: Workflow) {
@@ -154,7 +160,7 @@ export function inspect(work: Workflow) {
 export async function executeWorkflow(work: Workflow, input: WorkflowInput, signal: AbortSignal, report: (value: Progress) => void = () => {}, execute = runTool) {
   const validated = parseWorkflow(work)
   const incompatible = inspectWorkflow(validated, input.kind === 'files' ? input.files.length : undefined)
-  if (incompatible) throw new Error(describeWorkflowIssue(incompatible))
+  if (incompatible) throw new UserError(workflowIssueMessage(incompatible))
   let current = input
   for (const [index, entry] of validated.steps.entries()) {
     signal.throwIfAborted()
@@ -164,7 +170,7 @@ export async function executeWorkflow(work: Workflow, input: WorkflowInput, sign
     if (current.kind === 'files' && tool.files) {
       const count = current.files.length
       const issue = fileCountIssue(tool, { min: count, max: count }, index)
-      if (issue) throw new Error(describeWorkflowIssue(issue))
+      if (issue) throw new UserError(workflowIssueMessage(issue))
     }
     progress()
     try {
@@ -190,7 +196,7 @@ export async function executeWorkflow(work: Workflow, input: WorkflowInput, sign
       } else throw new Error('Provide the expected input type.')
     } catch (error) {
       signal.throwIfAborted()
-      throw new Error(`Step ${index + 1} (${tool.name}): ${error instanceof Error ? error.message : 'Processing failed.'}`, { cause: error })
+      throw userError('Step {index} ({tool}): {reason}', { index: index + 1, tool: { key: tool.name }, reason: messageDetail(error) })
     }
   }
   signal.throwIfAborted()

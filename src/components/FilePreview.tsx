@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { sniffRaster } from '../engine/raster'
+import { checkedRasterType } from '../engine/raster'
+import { useLanguage } from '../app/LanguageProvider'
 
 const images = new Set(['image/png', 'image/jpeg', 'image/webp'])
 const videos = new Set(['video/mp4', 'video/webm', 'video/quicktime'])
 const audio = new Set(['audio/wav', 'audio/wave', 'audio/x-wav', 'audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/flac', 'audio/aac'])
 
 export function FilePreview({ file }: { file?: File }) {
+  const { t } = useLanguage()
   const [url, setUrl] = useState<{ file: File; value: string }>()
   const [incompatible, setIncompatible] = useState<File>()
   useEffect(() => {
@@ -15,7 +17,7 @@ export function FilePreview({ file }: { file?: File }) {
     let active = true
     let value: string | undefined
     const prepare = async () => {
-      const source = images.has(file.type) ? file.slice(0, file.size, await sniffRaster(file)) : file
+      const source = images.has(file.type) ? file.slice(0, file.size, await checkedRasterType(file)) : file
       if (!active) return
       value = URL.createObjectURL(source)
       setUrl({ file, value })
@@ -24,7 +26,7 @@ export function FilePreview({ file }: { file?: File }) {
     return () => { active = false; if (value) URL.revokeObjectURL(value) }
   }, [file])
   if (!file || url?.file !== file || incompatible === file) return null
-  const label = `Preview of ${file.name}`
+  const label = t('Preview of {file}', { file: file.name })
   const onError = () => setIncompatible(file)
   return <figure className="file-preview">
     {images.has(file.type) ? <img src={url.value} alt={label} loading="lazy" onError={onError} /> :

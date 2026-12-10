@@ -1,3 +1,5 @@
+import { userError } from './messages'
+
 function pageRanges(input: string, count: number) {
   return input.split(',').map(piece => {
     const match = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(piece.trim())
@@ -5,7 +7,7 @@ function pageRanges(input: string, count: number) {
     const first = Number(match[1])
     const last = Number(match[2] ?? match[1])
     if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) || first < 1 || first > last || last > count) {
-      throw new Error(`Choose pages within 1–${count}, with ranges in ascending order.`)
+      throw userError('Choose pages within 1–{count}, with ranges in ascending order.', { count })
     }
     return { first, last }
   })
@@ -27,7 +29,7 @@ export function pdfPages(input: string, count: number, required = false) {
   const indices = new Set<number>()
   for (const { first, last } of pageRanges(input, count)) {
     for (let index = first - 1; index < last; index++) {
-      if (indices.has(index)) throw new Error(`Page ${index + 1} appears more than once.`)
+      if (indices.has(index)) throw userError('Page {page} appears more than once.', { page: index + 1 })
       indices.add(index)
     }
   }

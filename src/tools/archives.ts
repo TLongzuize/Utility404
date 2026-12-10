@@ -2,8 +2,10 @@ import { BlobReader, BlobWriter, ZipReader, ZipWriter, type FileEntry } from '@z
 import type { Processor, Report } from '../engine/types'
 import { inferredType } from '../engine/file-types'
 import { fileSize, safeName, stem } from '../engine/validation'
+import { checkMemory } from '../engine/memory'
 
 export async function zipFiles(files: File[], report: Report) {
+  checkMemory(files.reduce((sum, file) => sum + file.size + 256, 0))
   const writer = new ZipWriter(new BlobWriter('application/zip'))
   const names = new Set<string>()
   for (const [index, file] of files.entries()) {
@@ -74,6 +76,7 @@ export const archiveOperation: Processor = async (id, { files, options }, report
     for (const entry of entries) archivePath(entry.filename)
     for (const entry of regular) verifyEntry(entry, files[0].size, allowed)
     if (!regular.length) return { text: 'This archive contains no files.' }
+    checkMemory(total + regular.reduce((largest, item) => Math.max(largest, item.uncompressedSize), 0))
     const output: File[] = []
     const names = new Set<string>()
     for (const [index, entry] of regular.entries()) {

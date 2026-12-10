@@ -51,3 +51,19 @@ test('U404-002 CSV keeps numeric tokens, key order, Unicode, empty cells and for
   expect(output.text).toBe(`1,2,v,q,t,n,"'-cell"\r\n0.123456789012345678901,9007199254740993,1e-400,"'-7.0","đ, ""x""",,\r\n10,,-0.1250,001,"first\nsecond",,"'=1+2"`)
   await expect(invoke('json-to-csv', { text: '[{"unsupported":{"child":1}}]' })).rejects.toThrow('scalar')
 })
+
+test('U404-004 mean is correctly rounded even when large values cancel', async () => {
+  for (const text of [
+    '-10000000000000000 1 10000000000000000', '10000000000000000 -10000000000000000 1', '1 10000000000000000 -10000000000000000',
+    '1 -10000000000000000 10000000000000000', '-10000000000000000 10000000000000000 1', '10000000000000000 1 -10000000000000000',
+    `${-Number.MAX_VALUE} 1 ${Number.MAX_VALUE}`,
+  ]) expect((await invoke('average', { text })).facts).toContainEqual(['Mean', String(1 / 3)])
+  expect((await invoke('average', { text: '1; 4, 7' })).facts).toContainEqual(['Mean', '4'])
+  expect((await invoke('average', { text: `${Number.MAX_VALUE} ${Number.MAX_VALUE}` })).facts).toContainEqual(['Median', String(Number.MAX_VALUE)])
+  expect((await invoke('average', { text: '0 0 1e-320 -1e-320' })).facts).toContainEqual(['Mean', '0'])
+  expect((await invoke('average', { text: '5e-324 5e-324' })).facts).toContainEqual(['Mean', '5e-324'])
+  await expect(invoke('average', { text: '5e-324 0' })).rejects.toThrow('too close to zero')
+  await expect(invoke('average', { text: '1e-400' })).rejects.toThrow('too close to zero')
+  await expect(invoke('average', { text: ' ' })).rejects.toThrow('at least one number')
+  await expect(invoke('average', { text: 'NaN' })).rejects.toThrow('Enter a number')
+})

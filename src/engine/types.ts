@@ -1,3 +1,5 @@
+import type { UserMessage } from './messages'
+
 export type Category = 'pdf' | 'image' | 'audio' | 'video' | 'files' | 'developer' | 'text' | 'security' | 'design' | 'calculators'
 export type Pack = 'foundation' | 'image' | 'pdf' | 'audio' | 'video' | 'files' | 'extras'
 
@@ -29,6 +31,7 @@ export type Tool = {
   accessibility: string
   validation: string
   limitations: string
+  notice?: string
   version: string
   status: 'stable' | 'experimental'
   fields: readonly Field[]
@@ -51,4 +54,4 @@ export type WorkerRequest = { id: string; pack: Pack; job: Job }
 export type WorkerResponse =
   | { kind: 'result'; result: JobResult }
   | { kind: 'progress'; completed: number; total: number }
-  | { kind: 'error'; message: string }
+  | { kind: 'error'; detail: UserMessage }
