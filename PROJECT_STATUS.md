@@ -1,5 +1,11 @@
 # Project status
 
+## v1.1.0 candidate — Audit checkpoint C
+
+Added task discovery before the hero, ranked search with grouped results, ordered batch review and sample inputs for documented workflow presets. Mixed image batches expose each failed input and offer downloads and transfers for the successful files.
+
+Clean install, lint, strict TypeScript, 105 unit and integration cases, the production build and 176 browser cases passed. The independent Chromium sweep passed 140 checks across 10 viewports. The nominal Vite shell JavaScript size was 102.68 kB gzip. The local tag is `audit-c`. Checkpoint D covers package provenance, release verification and self-hosting.
+
 ## v1.0.1 — Audit stabilization
 
 Completed the fifteen checkpoint B findings. The average calculator handles cancellation and range limits. Tool and workflow screens expose the next primary action, supported PDF limits, localized errors, estimated resource bounds and per-tool offline readiness. PDF watermarks support Vietnamese text. Privacy and workspace controls explain and confirm the scope of saved-data removal.

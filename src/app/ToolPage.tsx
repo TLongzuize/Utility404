@@ -4,7 +4,7 @@ import { PickWorkspaceFiles, SendFiles } from '../components/WorkspaceTransfer'
 import { useWorkspace } from './WorkspaceProvider'
 import type { Options } from '../engine/types'
 import { FieldControl } from '../components/FieldControl'
-import { FilePreview } from '../components/FilePreview'
+import { FilePreview, hasFilePreview } from '../components/FilePreview'
 import { bundleFiles } from '../engine/export'
 import { download } from '../components/download'
 import { runTool } from '../engine/runner'
@@ -29,6 +29,7 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
   const [files, setFiles] = useState<File[]>(() => workspace.receive(tool.id))
   const [transfer, setTransfer] = useState<'pick' | 'send' | null>(null)
   const [result, setResult] = useState<JobResult>()
+  const [previewIndex, setPreviewIndex] = useState(0)
   const [error, setError] = useState<UserMessage>()
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState<[number, number]>()
@@ -68,15 +69,18 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
     if (controller.current || needsFiles || resourceIssue) return
     followAction.current = document.activeElement === nextAction.current
     setResult(undefined)
+    setPreviewIndex(0)
     setError(undefined)
     setProgress(undefined)
     setRunning(true)
     const guard = new AbortController()
     controller.current = guard
     try {
-      const next = await runTool(tool, { options, files }, guard.signal, (done, total) => setProgress([done, total]))
+      const reviewBatch = files.length > 1 && tool.workflowFiles === 'per-input' && tool.engine === 'image'
+      const next = await runTool(tool, { options, files, reviewBatch }, guard.signal, (done, total) => setProgress([done, total]))
       setResult(next)
-      workspace.record(tool, 'Completed', files.length)
+      const status = next.items?.some(item => 'error' in item) ? next.files?.length ? 'Completed with errors' : 'Failed' : 'Completed'
+      workspace.record(tool, status, files.length)
     } catch (failure) {
       if (guard.signal.aborted) toast('Processing canceled.')
       else setError(messageDetail(failure))
@@ -144,7 +148,8 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
     toast('Saved options applied.')
   }
   const resultBytes = result?.files?.reduce((sum, file) => sum + file.size, 0)
-  const inputBytes = files.reduce((sum, file) => sum + file.size, 0)
+  const inputBytes = result?.items ? result.items.reduce((sum, item) => 'output' in item ? sum + files[item.input].size : sum, 0) :
+    files.reduce((sum, file) => sum + file.size, 0)
   const needsFiles = !!tool.files && files.length < tool.files.min
   const resourceIssue = memoryIssue(estimateJobMemory(tool, { options, files }))
   const hasFileResults = !!result?.files?.length
@@ -153,6 +158,8 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
   const compression = tool.id === 'image-compress' && inputBytes > 0 && resultBytes !== undefined
   const change = compression ? resultBytes - inputBytes : 0
   const output = renamedFiles()
+  const failures = result?.items?.filter(item => 'error' in item).length ?? 0
+  const rows = result?.items ?? output.map((_, index) => ({ input: index, output: index }))
   const packName = tool.engine === 'pdf' ? 'PDF offline pack' : 'All tool engines'
   const packReady = offline.status?.packs.some(pack => pack.installed && (pack.id === 'all' || (pack.id === 'pdf' && tool.engine === 'pdf')))
   const offlineReady = offline.status?.shell && (tool.engine === 'foundation' || packReady)
@@ -203,12 +210,13 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
       <section className="panel tool-panel" aria-label={t('Tool output')}>
         <div className="panel-heading"><h2>{t('Output')}</h2>{result?.text !== undefined && <button className="quiet-button" type="button" onClick={copy}><Icon name="copy" size={16} /> {t('Copy result')}</button>}</div>
         {result ? <div className="output-content">
-          <p className="sr-only" role="status">{t('Processing complete.')}</p>
+          {result.items ? <p className="batch-summary" role="status">{t('Batch review: {done} succeeded · {failed} failed', { done: output.length, failed: failures })}</p> :
+            <p className="sr-only" role="status">{t('Processing complete.')}</p>}
           {hasFileResults && <div className="workspace-actions">
             {output.length === 1 ? <button ref={nextAction} className="button primary" aria-label={t('Download {file}', { file: output[0].name })} onClick={() => download(output[0], output[0].name)}>
               <Icon name="download" size={17} /> {t('Download')}
             </button> : <button ref={!exporting ? nextAction : undefined} className={`button ${exporting ? 'secondary' : 'primary'}`} disabled={exporting} onClick={exportAll}>
-              <Icon name="archive" size={17} /> {t(exporting ? 'Creating ZIP…' : 'Download all as ZIP')}
+              <Icon name="archive" size={17} /> {t(exporting ? 'Creating ZIP…' : failures ? 'Download successful files as ZIP' : 'Download all as ZIP')}
             </button>}
           </div>}
           {result.facts && <dl className="facts">{result.facts.map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{tool.id === 'video-metadata' ? t(value) : value}</dd></div>)}</dl>}
@@ -227,11 +235,28 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
                 <button className="quiet-button" onClick={() => controls.current?.querySelector('select')?.focus()}>{t('Adjust compression')}</button>
               </div>}
             </div>}
-            <FilePreview file={output[0]} />
+            <div id="result-preview"><FilePreview file={output[previewIndex]} /></div>
             <label className="control"><span>{t('Output filename')}</span><input placeholder={t('Keep generated names')} value={outputName} onChange={event => setOutputName(event.target.value)} /></label>
-            <ul className="file-list result-files">{output.map((file, index) => <li key={`${file.name}-${index}`}><Icon name="file" size={19} /><span className="file-description"><strong>{file.name}</strong><small>{size(file.size)} · {file.type || t('Unknown format')}</small></span>{output.length > 1 && <button className="icon-button" aria-label={t('Download {file}', { file: file.name })} onClick={() => download(file, file.name)}><Icon name="download" size={18} /></button>}</li>)}</ul>
-            <div className="workspace-actions"><button className="button secondary" onClick={() => { workspace.add(renamedFiles()); toast('Files added to the local workspace.') }}><Icon name="workspace" size={16} /> {t('Save to workspace')}</button><button className="button secondary" onClick={() => setTransfer('send')}>{t('Send to tool')} <Icon name="arrow" size={16} /></button></div>
           </>}
+          {rows.length > 0 && <ol className="file-list result-files" aria-label={t('File results')}>{rows.map((item, index) => {
+            if ('error' in item) return <li className="result-row-failed" key={index}>
+              <Icon name="info" size={18} /><span className="file-description"><strong>{files[item.input].name}</strong><small>{t('Failed')} · {t(item.error)}</small></span>
+            </li>
+            const file = output[item.output]
+            return <li key={index}><Icon name="file" size={19} /><span className="file-description">
+              {result.items && <small>{files[item.input].name} · {t('Completed')}</small>}
+              <strong>{file.name}</strong><small>{size(file.size)} · {file.type || t('Unknown format')}</small>
+            </span>
+              {output.length > 1 && <>
+                {hasFilePreview(file) && <button className="icon-button" aria-pressed={previewIndex === item.output} aria-controls="result-preview" aria-label={t('Preview {file}', { file: file.name })} onClick={() => setPreviewIndex(item.output)}><Icon name="image" size={18} /></button>}
+                <button className="icon-button" aria-label={t('Download {file}', { file: file.name })} onClick={() => download(file, file.name)}><Icon name="download" size={18} /></button>
+              </>}
+            </li>
+          })}</ol>}
+          {hasFileResults && <div className="workspace-actions">
+            <button className="button secondary" onClick={() => { workspace.add(output); toast('Files added to the local workspace.') }}><Icon name="workspace" size={16} /> {t(failures ? 'Save successful files to workspace' : 'Save to workspace')}</button>
+            <button className="button secondary" onClick={() => setTransfer('send')}>{t(failures ? 'Send successful files to tool' : 'Send to tool')} <Icon name="arrow" size={16} /></button>
+          </div>}
           {hasTextResult && <div className="text-download"><label className="control"><span>{t('Output filename')}</span><input placeholder={t('output')} value={outputName} onChange={event => setOutputName(event.target.value)} /></label><button ref={!hasFileResults ? nextAction : undefined} className={`button ${hasFileResults ? 'secondary' : 'primary'}`} onClick={() => download(new Blob([result.text!], { type: 'text/plain;charset=utf-8' }), `${outputName.trim() || 'output'}.${result.extension ?? tool.outputExtension ?? 'txt'}`)}><Icon name="download" size={17} />{t('Download')}</button></div>}
         </div> : <div className="output-empty"><span className="tool-icon"><Icon name="file" /></span><p>{t(running ? 'Waiting for processing to finish.' : 'Your result will appear here.')}</p></div>}
       </section>

@@ -1,4 +1,4 @@
-import { userError, type UserMessage } from './messages'
+import { UserError, type UserMessage } from './messages'
 import type { Job, Tool } from './types'
 
 const MiB = 1024 ** 2
@@ -14,9 +14,11 @@ export function memoryIssue(bytes: number, budget = memoryBudget()): UserMessage
   }
 }
 
+export class MemoryLimitError extends UserError {}
+
 export function checkMemory(bytes: number) {
   const issue = memoryIssue(bytes)
-  if (issue) throw userError(issue.key, issue.values)
+  if (issue) throw new MemoryLimitError(issue)
 }
 
 export function estimateJobMemory(tool: Pick<Tool, 'id' | 'engine'>, { files, options }: Job) {

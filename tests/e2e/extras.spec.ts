@@ -51,7 +51,7 @@ test('U404-002 exact CSV bytes in the standalone tool and after JSON formatting 
   await page.getByRole('button', { name: 'Download', exact: true }).click()
   expect(await readFile((await (await download).path())!, 'utf8')).toBe(expected)
   await page.goto('/#/workflows')
-  await page.getByRole('button', { name: 'Format JSON and export CSV' }).click()
+  await page.getByRole('button', { name: 'Format JSON and export CSV', exact: true }).click()
   await page.getByLabel('Workflow input text').fill(input)
   await page.getByRole('button', { name: 'Run workflow', exact: true }).click()
   download = page.waitForEvent('download')

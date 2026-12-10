@@ -1,7 +1,9 @@
-import type { JobResult, Options, Processor } from '../engine/types'
+import type { JobResult, Options, Processor, ResultItem } from '../engine/types'
 import { canvas2d, decodeRaster, drawFitted, type RasterMime } from '../engine/raster'
 import { number, safeName, stem } from '../engine/validation'
 import { base64ToBytes, bytesToBase64 } from './foundation'
+import { messageDetail, userError } from '../engine/messages'
+import { checkMemory, MemoryLimitError } from '../engine/memory'
 
 const extension = (mime: RasterMime) => mime === 'image/jpeg' ? 'jpg' : mime.slice(6)
 const max = Number.MAX_SAFE_INTEGER
@@ -21,7 +23,7 @@ async function encoded(canvas: OffscreenCanvas, mime: RasterMime, quality: numbe
   } catch {
     throw new Error('The browser could not encode the result. Try smaller dimensions or a different format.')
   }
-  if (data.type !== mime) throw new Error(`Your browser cannot encode ${extension(mime).toUpperCase()}. Select another output format.`)
+  if (data.type !== mime) throw userError('Your browser cannot encode {format}. Select another output format.', { format: mime.slice(6).toUpperCase() })
   return new File([data], safeName(name), { type: mime })
 }
 
@@ -218,7 +220,7 @@ async function favicon(file: File): Promise<JobResult> {
   } finally { image.close() }
 }
 
-export const process: Processor = async (id, { files, options }, report) => {
+export const process: Processor = async (id, { files, options, reviewBatch }, report) => {
   const file = files[0]
   switch (id) {
     case 'image-metadata': return metadata(file)
@@ -247,13 +249,24 @@ export const process: Processor = async (id, { files, options }, report) => {
     case 'image-watermark':
     case 'image-filter': {
       const results: File[] = []
+      const items: ResultItem[] = []
+      let outputBytes = 0
       for (const [index, input] of files.entries()) {
-        try { results.push(await transform(id, input, options)) } catch (error) {
-          throw new Error(`${input.name}: ${error instanceof Error ? error.message : 'Image processing failed.'}`, { cause: error })
+        try {
+          if (!input.size) throw new Error('Remove empty files and try again.')
+          const output = await transform(id, input, options)
+          outputBytes += output.size
+          checkMemory(outputBytes + output.size * 2)
+          if (reviewBatch) items.push({ input: index, output: results.length })
+          results.push(output)
+        } catch (error) {
+          const reason = messageDetail(error)
+          if (!reviewBatch || error instanceof MemoryLimitError) throw userError('{file}: {reason}', { file: input.name, reason })
+          items.push({ input: index, error: reason })
         }
         report(index + 1, files.length)
       }
-      return { files: results }
+      return { files: results, ...(reviewBatch && { items }) }
     }
     default: throw new Error('Unknown image utility.')
   }

@@ -18,8 +18,8 @@ Before editing, the Chromium replay exported a stale red pixel for one of three 
 | U404-010 | B | FIXED | `pdf-manifests.ts` surfaces page-assembly limits near the picker. Browser tests reject the linked PDF with its filename in Merge, Reorder and Extract and verify a supported three-page merged PDF. |
 | U404-011 | B | FIXED | `pdf-watermark-font.ts` lazily subsets the existing OFL Liberation Sans with fontkit. Browser tests extract Đà Nẵng from the produced PDF, verify the same-origin font request and check an actionable VI error for an unsupported glyph. |
 | U404-012 | B | FIXED | `ToolPage.tsx` assigns the primary action to the current stage. Playwright checks Choose, Run, keyboard focus on Download, real output, worker cancellation, retry and malformed input. |
-| U404-013 | C | OPEN | First-screen task discovery. |
-| U404-014 | C | OPEN | Search ranking and result details. |
+| U404-013 | C | FIXED | `Catalog.tsx` puts search and four working tasks ahead of the hero. The browser suite verifies the first view at 320, 390 and 1440 px. Before and after screenshots cover these widths. |
+| U404-014 | C | FIXED | `registry.ts` ranks exact names, prefixes, keywords, formats, categories and descriptions. The palette groups commands and tools and opens the full relevant catalog. Browser tests cover ambiguous searches, keyboard selection, VI and dark contrast. |
 | U404-015 | B | FIXED | `OfflineProvider.tsx` tracks verified shell and optional pack state. Playwright checks cold offline processing, PDF pack use, cache clearing, recovery after HTTP failure and two worker updates under a subdirectory. |
 | U404-016 | B | FIXED | `memory.ts` derives an estimated budget and guards buffer-heavy jobs, ZIP expansion, audio and canvas geometry. Unit tests check just below and above an estimated 32 MiB boundary. Browser tests reject oversized PNG dimensions before decoding and successfully retry. Physical limits and native memory are not measured. |
 | U404-017 | D | OPEN | Package provenance and packed-build tests. |
@@ -31,8 +31,8 @@ Before editing, the Chromium replay exported a stale red pixel for one of three 
 | U404-023 | A | FIXED | `tests/e2e/media.spec.ts` exercises real pixels at start, end and repeated timestamps across browser profiles. |
 | U404-024 | D | OPEN | Maintainer catalog and quick verification lanes. |
 | U404-025 | D | OPEN | Name collision evidence and owner decision. |
-| U404-026 | C | OPEN | Batch per-item review and partial errors. |
-| U404-027 | C | OPEN | Preset jobs, inputs, outputs and compatibility. |
+| U404-026 | C | FIXED | `image.ts` and `ToolPage.tsx` review batch outputs in input order with individual errors, types, sizes and previews. The Playwright test reads the ZIP entries and PNG bytes, then transfers the successful images to Image to PDF. |
+| U404-027 | C | FIXED | `WorkflowPage.tsx` presents each existing preset with its job, inputs, outputs and steps. Browser tests run sample PDF, ZIP and CSV outputs and verify import and v1 workflow regression coverage. |
 | U404-028 | D | OPEN | Repeatable cold and warm benchmarks and device checklist. |
 
 ## Checkpoint A verification
@@ -42,3 +42,7 @@ A clean npm install, lint, strict TypeScript, 103 unit and integration cases, th
 ## Checkpoint B verification
 
 A clean npm install, lint, strict TypeScript, 105 unit and integration cases, the production build and all 160 Playwright cases passed. The browser suite covered the four existing profiles and verified synthetic outputs, narrowly scoped deletion, local processing and offline recovery. The built shell JavaScript was 101.83 kB gzip. The build included 43 installed package notices. The local tag is `v1.0.1`.
+
+## Checkpoint C verification
+
+Clean install, lint, strict TypeScript, 105 unit and integration cases, the production build and all 176 Playwright cases passed across the four profiles. The initial full run caught a 320 px search overflow and ambiguous test selectors after adding sample buttons. The rerun passed with the sizing fix and exact preset selectors. The layout sweep checked 140 combinations across 10 viewports. It retained matching audit screenshots and captured current US English and Vietnamese screens, including a mixed-success batch. The tested checkpoint is tagged `audit-c` pending distribution verification.

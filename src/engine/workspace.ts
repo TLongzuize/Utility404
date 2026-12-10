@@ -6,7 +6,7 @@ import { messageDetail, type UserMessage } from './messages'
 import { checkMemory } from './memory'
 
 export type WorkspaceFile = { id: string; file: File; created: number; saved: boolean }
-type Status = 'Queued' | 'Running' | 'Completed' | 'Canceled' | 'Failed'
+type Status = 'Queued' | 'Running' | 'Completed' | 'Completed with errors' | 'Canceled' | 'Failed'
 export type QueueItem = { id: string; tool: string; status: Status; count: number; progress?: [number, number]; error?: UserMessage; text?: string }
 type HistoryItem = { id: string; tool: string; status: Status; count: number; at: number }
 type Snapshot = {

@@ -27,7 +27,7 @@ test('imports a declared workflow, runs its file steps and downloads a valid PDF
 
 test('workflow order is validated, and text presets run after correction', async ({ page }) => {
   await page.goto('/#/workflows')
-  await page.getByRole('button', { name: 'Format JSON and export CSV' }).click()
+  await page.getByRole('button', { name: 'Format JSON and export CSV', exact: true }).click()
   await page.getByRole('button', { name: 'Move step 2 up' }).click()
   await expect(page.getByRole('button', { name: 'Run workflow', exact: true })).toBeDisabled()
   await expect(page.getByText(/cannot accept the output/)).toBeVisible()

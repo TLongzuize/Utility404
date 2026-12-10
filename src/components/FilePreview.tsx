@@ -5,6 +5,7 @@ import { useLanguage } from '../app/LanguageProvider'
 const images = new Set(['image/png', 'image/jpeg', 'image/webp'])
 const videos = new Set(['video/mp4', 'video/webm', 'video/quicktime'])
 const audio = new Set(['audio/wav', 'audio/wave', 'audio/x-wav', 'audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/flac', 'audio/aac'])
+export const hasFilePreview = (file: File) => images.has(file.type) || videos.has(file.type) || audio.has(file.type)
 
 export function FilePreview({ file }: { file?: File }) {
   const { t } = useLanguage()
@@ -13,7 +14,7 @@ export function FilePreview({ file }: { file?: File }) {
   useEffect(() => {
     setUrl(undefined)
     setIncompatible(undefined)
-    if (!file || !(images.has(file.type) || videos.has(file.type) || audio.has(file.type))) return
+    if (!file || !hasFilePreview(file)) return
     let active = true
     let value: string | undefined
     const prepare = async () => {

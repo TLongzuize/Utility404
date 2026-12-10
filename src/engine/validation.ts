@@ -30,7 +30,8 @@ export function validateJob(tool: Tool, job: Job) {
   if (!tool.files) return
   if (job.files.length < tool.files.min) throw userError(tool.files.min === 1 ? 'Choose at least 1 file.' : 'Choose at least {count} files.', { count: tool.files.min })
   if (tool.files.max !== undefined && job.files.length > tool.files.max) throw userError('Choose up to {count} files for this operation.', { count: tool.files.max })
-  if (!tool.files.empty && job.files.some(file => file.size === 0)) throw new Error('Remove empty files and try again.')
+  const reviewsImages = job.reviewBatch && tool.engine === 'image' && tool.workflowFiles === 'per-input'
+  if (!reviewsImages && !tool.files.empty && job.files.some(file => file.size === 0)) throw new Error('Remove empty files and try again.')
 }
 
 export function message(error: unknown) {

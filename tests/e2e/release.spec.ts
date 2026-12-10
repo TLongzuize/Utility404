@@ -20,7 +20,7 @@ test('manifest icons, responsive shell and workflow navigation are deployable', 
     await expect(page.getByRole('heading', { name: /Everything you need/ })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await page.goto('/#/workflows')
-    await page.getByRole('button', { name: 'Resize images and make a PDF' }).click()
+    await page.getByRole('button', { name: 'Resize images and make a PDF', exact: true }).click()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   }
 })

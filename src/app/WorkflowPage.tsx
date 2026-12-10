@@ -13,6 +13,8 @@ import { useWorkspace } from './WorkspaceProvider'
 
 import { readWorkflowStorage, workflowStorageKey } from '../engine/workflow-storage'
 import { messageDetail, type UserMessage } from '../engine/messages'
+import { supportsFile } from '../engine/workspace'
+import { presetDetails, workflowExample } from './workflow-examples'
 
 function loadSaved(): Workflow[] {
   try {
@@ -41,8 +43,9 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
   useEffect(() => () => controller.current?.abort(), [])
 
   const issue = inspectWorkflow(definition, files.length || undefined)
-  const structure = issue ? t(workflowIssueMessage(issue)) : ''
   const first = toolsById.get(definition.steps[0]?.tool)
+  const rejected = first?.files && files.find(file => !supportsFile(first, file))
+  const structure = issue ? t(workflowIssueMessage(issue)) : rejected ? t('{file} is incompatible with the first step. Choose a supported input format.', { file: rejected.name }) : ''
   const update = (transform: (value: Workflow) => Workflow) => {
     setDefinition(transform)
     setResult(undefined)
@@ -87,7 +90,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
     } catch (failure) { setError(messageDetail(failure)) }
   }
   const run = async () => {
-    if (!first || issue || controller.current) return
+    if (!first || structure || controller.current) return
     const guard = new AbortController()
     controller.current = guard
     setBusy(true)
@@ -117,6 +120,16 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
     finally { controller.current = null; setBusy(false) }
   }
   const outputFileCount = result?.kind === 'files' ? result.files.length : 0
+  const useSample = async (preset: Workflow, kind: 'image' | 'archive' | 'text') => {
+    try {
+      const sample = await workflowExample(kind)
+      choose(preset)
+      setFiles(sample.files)
+      setText(sample.text)
+      actionPanel.current?.focus()
+    } catch (failure) { setError(messageDetail(failure)) }
+  }
+  const actionPanel = useRef<HTMLElement>(null)
   const runControls = <div className="workspace-actions workflow-run-actions">
     {first?.files && <><button className="button secondary" disabled={busy} onClick={() => filePicker.current?.click()}><Icon name="upload" size={17} /> {t('Choose files')}</button>{state.files.length > 0 && <button className="button secondary" disabled={busy} onClick={() => setDialog('pick')}>{t('From workspace')}</button>}</>}
     {busy ? <button className="button secondary" onClick={() => controller.current?.abort()}>{t('Cancel workflow')}</button> :
@@ -126,7 +139,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
   return <>
     <div className="page-heading"><h1>{t('Workflow Builder')}</h1><p>{t('Chain compatible tools and process a batch in one run.')}</p></div>
     <div className="workflow-layout">
-      <section className="panel workflow-input">
+      <section className="panel workflow-input" ref={actionPanel} tabIndex={-1} aria-label={t('Workflow actions')}>
         <div className="panel-heading"><h2>{t('Run workflow')}</h2><Icon name="shield" size={19} /></div>
         {(!first || first.files) && runControls}
         <p id="workflow-validation" className={structure && definition.steps.length ? 'error' : 'workflow-note'} role="status">
@@ -160,7 +173,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                 const options = { ...initialOptions(tool.fields), ...entry.options }
                 const invalid = issue?.index === index
                 return <article className={`workflow-step${invalid ? ' workflow-step-invalid' : ''}`} aria-describedby={invalid ? 'workflow-validation' : undefined} key={`${entry.tool}-${index}`}>
-                  <div className="workflow-step-head"><span className="step-index">{index + 1}</span><div><h3>{name(tool)}</h3><p>{tool.inputFormats.join(' / ')} <Icon name="arrow" size={13} /> {tool.outputFormats.join(' / ')}</p></div>
+                  <div className="workflow-step-head"><span className="step-index">{index + 1}</span><div><h3>{name(tool)}</h3><p>{tool.inputFormats.map(format => t(format)).join(' / ')} <Icon name="arrow" size={13} /> {tool.outputFormats.map(format => t(format)).join(' / ')}</p></div>
                     <div className="workflow-step-actions">
                       <button className="icon-button" aria-label={t('Move step {index} up', { index: index + 1 })} disabled={index === 0} onClick={() => move(index, -1)}><Icon name="up" size={17} /></button>
                       <button className="icon-button" aria-label={t('Move step {index} down', { index: index + 1 })} disabled={index === definition.steps.length - 1} onClick={() => move(index, 1)}><Icon name="down" size={17} /></button>
@@ -188,7 +201,19 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
           </fieldset>
         </section>
         <section className="panel workflow-presets">
-          <h2>{t('Presets')}</h2><div className="workflow-preset-list">{workflowPresets.map(preset => <button className="button secondary" disabled={busy} key={preset.name} onClick={() => choose(preset)}>{t(preset.name)}</button>)}</div>
+          <h2>{t('Presets')}</h2><div className="workflow-preset-list">{workflowPresets.map((preset, index) => {
+            const details = presetDetails[index]
+            const example = 'example' in details ? details.example : undefined
+            return <article key={preset.name} className="workflow-preset">
+              <h3><button className="quiet-button workflow-preset-name" disabled={busy} onClick={() => { choose(preset); actionPanel.current?.focus() }}>{t(preset.name)}</button></h3>
+              <dl>
+                <div><dt>{t('Input')}</dt><dd>{t(details.input)}</dd></div>
+                <div><dt>{t('Output')}</dt><dd>{t(details.output)}</dd></div>
+              </dl>
+              <ol>{preset.steps.map(step => <li key={step.tool}>{name(toolsById.get(step.tool)!)}</li>)}</ol>
+              {example && <button aria-label={t('Use sample inputs for {preset}', { preset: t(preset.name) })} className="button secondary" disabled={busy} onClick={() => void useSample(preset, example)}>{t('Use sample inputs')}</button>}
+            </article>
+          })}</div>
           {saved.length > 0 && <><h2>{t('Saved workflows')}</h2><ul className="file-list">{saved.map(item => <li key={item.name}><button className="quiet-button" onClick={() => choose(item)} disabled={busy}>{item.name}</button><button className="icon-button" aria-label={t('Delete workflow {name}', { name: item.name })} disabled={busy} onClick={() => { try { store(saved.filter(other => other.name !== item.name)) } catch (failure) { setError(messageDetail(failure)) } }}><Icon name="trash" size={17} /></button></li>)}</ul></>}
         </section>
     </div>

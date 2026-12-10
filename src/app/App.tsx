@@ -1,10 +1,10 @@
 import { useLanguage } from './LanguageProvider'
 import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
 import { Modal } from '../components/Modal'
-import { activeCategories, findTools, toolsById } from '../tools/registry'
+import { activeCategories, findTools, normalizeSearch, toolsById } from '../tools/registry'
 import { categories } from '../tools/manifests'
 import type { Category } from '../engine/types'
-import { Catalog, Empty, Home } from './Catalog'
+import { Catalog, catalogRoute, Empty, Home } from './Catalog'
 import { Icon } from './icons'
 import { Preferences, Privacy } from './Preferences'
 import { useOffline } from './OfflineProvider'
@@ -53,10 +53,23 @@ function GlobalSearch({ close, trigger }: { close: () => void; trigger: RefObjec
     { id: 'history', route: 'history', name: 'Processing History', badge: 'Session history', icon: 'clock', tone: 'text' },
     { id: 'privacy', route: 'privacy', name: 'Privacy Center', badge: 'Local data controls', icon: 'shield', tone: 'security' },
   ]
-  const matches = findTools(query, undefined, names).map(tool => ({ id: tool.id, route: `tool/${tool.id}`, name: name(tool), badge: t(categories[tool.category].name), icon: tool.icon, tone: tool.category }))
-  const matchedActions = actions.filter(action => `${action.name} ${t(action.name)} ${action.badge}`.toLowerCase().includes(query.trim().toLowerCase()))
-  const results = [...matchedActions, ...matches].slice(0, 9)
+  const matches = findTools(query, undefined, names).map(tool => ({
+    id: tool.id, route: `tool/${tool.id}`, name: name(tool), icon: tool.icon, tone: tool.category,
+    badge: `${t(categories[tool.category].name)} · ${t(tool.status)} · ${tool.inputFormats.map(format => t(format)).join('/')} → ${tool.outputFormats.map(format => t(format)).join('/')}`,
+  }))
+  const matchedActions = actions.filter(action => normalizeSearch(`${action.name} ${t(action.name)} ${action.badge} ${t(action.badge)}`).includes(normalizeSearch(query)))
+    .map(action => ({ ...action, name: t(action.name), badge: t(action.badge) }))
+  const shortlist = matches.slice(0, 8)
+  if (matches.length > shortlist.length) shortlist.push({
+    id: 'all-results', route: catalogRoute(query), name: t('View all {count} matching tools', { count: matches.length }),
+    badge: t('Open the filtered catalog'), icon: 'grid', tone: 'developer',
+  })
+  const results = [...matchedActions, ...shortlist]
   const go = (route: string) => { window.location.hash = `/${route}`; close() }
+  const groups = [
+    { label: 'Commands', entries: matchedActions, start: 0 },
+    { label: 'Tools', entries: shortlist, start: matchedActions.length },
+  ]
   return <Modal title={t('Search tools')} close={close} className="search-modal" initialFocus={search} fallbackFocus={trigger}>
     <label className="search-field"><Icon name="search" size={20} /><input ref={search} type="search" role="combobox" aria-autocomplete="list" aria-expanded="true"
       aria-controls="search-results" aria-activedescendant={results.length ? `search-${selected}` : undefined}
@@ -72,16 +85,25 @@ function GlobalSearch({ close, trigger }: { close: () => void; trigger: RefObjec
         }
         if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); go(results[selected].route) }
       }} /></label>
-    <div className="search-results" id="search-results" role="listbox" aria-label={t('Search results')}>{results.map((tool, index) => <div role="option" aria-selected={index === selected} key={tool.id} id={`search-${index}`} onMouseDown={event => event.preventDefault()} onClick={() => go(tool.route)} className={`search-result ${index === selected ? 'selected' : ''}`}>
-      <span className={`tool-icon tone-${tool.tone}`}><Icon name={tool.icon} size={17} /></span><span><strong>{tool.name}</strong><small>{tool.badge}</small></span><Icon name="arrow" size={16} />
-    </div>)}</div>
+    <div className="search-results" id="search-results" role="listbox" aria-label={t('Search results')} hidden={!results.length}>
+      {groups.filter(group => group.entries.length > 0).map(({ label, entries, start }) => <div role="group" aria-label={t(label)} key={label}>
+        <p className="search-group-label" aria-hidden="true">{t(label)}</p>
+        {entries.map((tool, offset) => {
+          const index = start + offset
+          return <div role="option" aria-selected={index === selected} key={tool.id} id={`search-${index}`} onMouseDown={event => event.preventDefault()} onClick={() => go(tool.route)} className={`search-result ${index === selected ? 'selected' : ''}`}>
+            <span className={`tool-icon tone-${tool.tone}`}><Icon name={tool.icon} size={17} /></span><span><strong>{tool.name}</strong><small>{tool.badge}</small></span><Icon name="arrow" size={16} />
+          </div>
+        })}
+      </div>)}
+    </div>
     {!results.length && <p className="search-empty" role="status">{t('No tools match your search.')}</p>}
     <div className="search-helper"><span><kbd>↑</kbd> <kbd>↓</kbd> {t('Navigate')}</span><span><kbd>Enter</kbd> {t('Open')}</span><span><kbd>Esc</kbd> {t('Close')}</span></div>
   </Modal>
 }
 
 export function App() {
-  const route = useRoute()
+  const routeWithQuery = useRoute()
+  const [route, searchParams] = routeWithQuery.split('?', 2)
   const offline = useOffline()
   const { t, name } = useLanguage()
   const [settings, setSettings] = useSettings()
@@ -91,20 +113,20 @@ export function App() {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const main = useRef<HTMLElement>(null)
   const searchTrigger = useRef<HTMLButtonElement>(null)
-  const firstRoute = useRef(route)
+  const firstRoute = useRef(routeWithQuery)
   const [section, key] = route.split('/')
   const tool = section === 'tool' ? toolsById.get(key) : undefined
   const category = section === 'category' && activeCategories.includes(key as Category) ? key as Category : undefined
   const crumb = tool ? name(tool) : t(route === 'queue' ? 'Processing Queue' : route === 'history' ? 'Processing History' : category ? categories[category].name : [...nav, ...secondary].find(item => item.route === route)?.label ?? 'Page not found')
 
   useEffect(() => {
-    if (route !== firstRoute.current) {
+    if (routeWithQuery !== firstRoute.current) {
       window.scrollTo(0, 0)
       main.current?.focus({ preventScroll: true })
-      firstRoute.current = route
+      firstRoute.current = routeWithQuery
     }
     document.title = route === 'home' ? 'Utility404 — Everything you need. Nothing to pay.' : `${crumb} · Utility404`
-  }, [route, crumb])
+  }, [route, routeWithQuery, crumb])
 
   useEffect(() => {
     if (tool) setSettings(state => !state.rememberRecent || state.recent[0] === tool.id ? state : ({
@@ -144,6 +166,7 @@ export function App() {
     <div className="shell-main">
       <header className="topbar">
         <button className="icon-button nav-trigger" aria-label={t('Open navigation')} onClick={() => setDialog('navigation')}><Icon name="menu" /></button>
+        <a href="#/home" className="mobile-brand"><img src={`${import.meta.env.BASE_URL}assets/mark.svg`} width="27" height="27" alt="" /><span>Utility<span className="brand-number">404</span></span></a>
         <nav className="breadcrumbs" aria-label={t('Breadcrumb')}><a href="#/home">{t('Workspace')}</a><Icon name="chevron" size={14} />{tool && <><a className="crumb-category" href={`#/category/${tool.category}`}>{t(categories[tool.category].name)}</a><span className="crumb-category"><Icon name="chevron" size={14} /></span></>}<span aria-current="page">{crumb}</span></nav>
         <div className="top-actions">
           <button ref={searchTrigger} className="top-search" onClick={() => setDialog('search')} aria-label={t('Search all tools')}><Icon name="search" size={18} /><span>{t('Search tools…')}</span><kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd></button>
@@ -154,7 +177,7 @@ export function App() {
       {online && offline.update && <div className="offline-banner update-banner"><Icon name="info" size={17} /><span>{t('A new version is ready.')}</span><a href="#/privacy" className="text-link">{t('Review update')} <Icon name="arrow" size={16} /></a></div>}
       <main ref={main} id="main-content" className="content" tabIndex={-1}>
         {route === 'home' ? <Home {...favorite} /> :
-          route === 'tools' || category || route === 'favorites' || route === 'recent' ? <Catalog key={route} category={category} view={route === 'recent' || route === 'favorites' ? route : 'tools'} settings={settings} {...favorite} /> :
+          route === 'tools' || category || route === 'favorites' || route === 'recent' ? <Catalog key={routeWithQuery} initialQuery={new URLSearchParams(searchParams).get('q') ?? ''} category={category} view={route === 'recent' || route === 'favorites' ? route : 'tools'} settings={settings} {...favorite} /> :
           route === 'settings' ? <Preferences {...preferences} /> :
           route === 'privacy' ? <Privacy {...preferences} /> :
           route === 'workflows' ? <Suspense fallback={<p className="loading" role="status">{t('Loading workflows…')}</p>}><WorkflowPage toast={toast} /></Suspense> :

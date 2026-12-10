@@ -51,6 +51,7 @@ kbd { display: inline-flex; align-items: center; min-height: 21px; padding: 1px 
 .theme-trigger svg:last-child, [data-theme='dark'] .theme-trigger svg:first-child { display: none; }
 [data-theme='dark'] .theme-trigger svg:last-child { display: block; }
 .nav-trigger { display: none; }
+.mobile-brand { display: none; }
 .skip-link { position: fixed; z-index: 20; top: 10px; left: 10px; transform: translateY(-160%); background: var(--surface); padding: 9px 13px; border-radius: 8px; }
 .skip-link:focus { transform: translateY(0); }
 .offline-banner { display: flex; gap: 8px; align-items: center; padding: 9px var(--content-pad); background: var(--accent-soft); color: var(--ink); }
@@ -59,6 +60,11 @@ kbd { display: inline-flex; align-items: center; min-height: 21px; padding: 1px 
 .footer-line { margin-inline: 6px; color: var(--faint); }
 
 .hero { border-radius: 15px; min-height: 350px; position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; border: 1px solid #b7c4ff48; background: var(--hero); color: var(--hero-ink); }
+.home-discovery { margin-bottom: 15px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+.home-discovery form { display: flex; min-width: 0; gap: 8px; }
+.home-discovery .search-field { flex: 1; min-width: 0; }
+.home-task-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.home-task-links .button { justify-content: flex-start; white-space: normal; text-align: left; }
 .hero-content { position: relative; padding: 32px 14px 34px clamp(25px, 4vw, 56px); width: 66%; }
 .hero-art { position: absolute; inset: 0 0 0 auto; width: 52%; z-index: -1; background: var(--hero-art); mask-image: linear-gradient(90deg, transparent, black 21%); }
 .hero-art img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
@@ -103,7 +109,9 @@ kbd { display: inline-flex; align-items: center; min-height: 21px; padding: 1px 
 [data-theme='dark'] .tool-icon { background: color-mix(in srgb, var(--tone, var(--accent)) 27%, var(--surface)); color: color-mix(in srgb, var(--tint, var(--accent)) 86%, white); }
 .tool-card h3 { margin-top: 12px; font-size: 17px; }
 .tool-card p { margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.card-category { display: flex; margin-top: auto; padding-top: 12px; justify-content: space-between; width: 100%; color: var(--faint); font-size: 11px; font-weight: 650; }
+.card-details { width: 100%; margin-top: auto; padding-top: 10px; display: grid; gap: 4px; }
+.card-format { color: var(--ink); font-size: 11px; overflow-wrap: anywhere; }
+.card-category { display: flex; justify-content: space-between; align-items: center; gap: 4px; color: var(--faint); font-size: 11px; font-weight: 650; }
 .card-category svg { color: var(--accent); }
 .card-star { position: absolute; top: 10px; right: 10px; }
 .starred svg { fill: #ffe097; color: #916006; }
@@ -180,6 +188,10 @@ progress { accent-color: var(--accent); max-width: 50%; }
 .file-description strong { display: block; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 .file-description small { font-size: 11px; }
 .result-files { margin-top: 0; }
+.result-files small { overflow-wrap: anywhere; }
+.result-row-failed { color: var(--error) !important; }
+.batch-summary { color: var(--ink); font-weight: 675; }
+.result-files button[aria-pressed='true'] { color: var(--accent); background: var(--accent-soft); }
 .preference-panel { max-width: 860px; padding-block: 2px; }
 .preference-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; }
 .preference-row + .preference-row { border-top: 1px solid var(--border); }
@@ -192,7 +204,9 @@ progress { accent-color: var(--accent); max-width: 50%; }
 .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
 .modal-header h2 { font-size: 20px; }
 .search-results { display: grid; gap: 2px; margin-block: 8px; max-height: min(46dvh, 440px); overflow: auto; }
-.search-result { display: flex; align-items: center; gap: 8px; padding: 5px; border-radius: 7px; }
+.search-results[hidden] { display: none; }
+.search-group-label { color: var(--muted); font-size: 11px; font-weight: 680; padding: 4px 5px; }
+.search-result { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px; border-radius: 7px; cursor: pointer; }
 .search-result:hover, .search-result.selected { background: var(--surface-alt); }
 .search-result .tool-icon { width: 32px; height: 32px; }
 .search-result small { display: block; color: var(--muted); font-size: 10px; }
@@ -221,6 +235,10 @@ progress { accent-color: var(--accent); max-width: 50%; }
   .hero h1 { font-size: clamp(33px, 6vw, 59px); }
 }
 @media (max-width: 650px) {
+  .mobile-brand { display: inline-flex; align-items: center; margin-right: auto; gap: 5px; padding-block: 6px; color: var(--ink); font: 700 16px/1 var(--display); letter-spacing: -.045em; }
+  .breadcrumbs { display: none; }
+  .home-task-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-task-links .button { font-size: 12px; padding-inline: 8px; }
   :root { --content-pad: 15px; --topbar: 55px; }
   .content { padding-top: 16px; }
   .topbar { gap: 8px; }
@@ -328,8 +346,16 @@ progress { accent-color: var(--accent); max-width: 50%; }
 .workflow-file-actions { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 11px; }
 .workflow-presets h2 { font-size: 20px; }
 .workflow-presets h2:not(:first-child) { margin-top: 16px; }
-.workflow-preset-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.workflow-preset-list { display: grid; gap: 9px; margin-top: 10px; }
 .workflow-preset-list .button { white-space: normal; text-align: left; }
+.workflow-preset { padding: 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--canvas); overflow-wrap: anywhere; }
+.workflow-preset h3 { font-size: 17px; }
+.workflow-preset-name { font: inherit; }
+.workflow-preset dl { margin-block: 8px; font-size: 12px; }
+.workflow-preset dl div { display: grid; grid-template-columns: minmax(42px, 28%) 1fr; gap: 6px; }
+.workflow-preset dt { font-weight: 680; }
+.workflow-preset dd { margin: 0; color: var(--muted); }
+.workflow-preset ol { padding-inline-start: 19px; margin-block: 7px; color: var(--muted); font-size: 12px; }
 .workflow-result { display: grid; gap: 9px; border-top: 1px solid var(--border); margin-top: 15px; padding-top: 12px; }
 .workflow-result h2 { font-size: 20px; }
 @media (max-width: 760px) {
