@@ -2,7 +2,7 @@
 
 Audit remediation is on `audit-remediation`. The original `v1.0.0` tag points to `b5b70611587bf22cf5bc666e12666ec56d24f141`. Check the current revision with `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD`. The [audit report](AUDIT_REMEDIATION.md) has the issue-level checks and release status.
 
-The web shell and all 121 tool manifests display `1.0.0` from `src/version.ts`. Package metadata retains `1.1.0` for audit release provenance. Lint, type checking, 105 unit and integration tests, the production build and 180 browser tests passed. The local checkpoint is tagged `display-v1.0.0`.
+Utility404 and its 121 tools all take version `1.0.0` from the package metadata. The numbered Git tag `v1.0.0-r2` identifies this rebuild and its separately verified archives in `release/v1.0.0-r2/`. Lint, type checking, 105 unit and integration tests, the production build and 180 browser tests passed.
 
 ## Verification
 
@@ -37,7 +37,7 @@ Check manifest formats, browser support and limits before adding a catalog entry
 
 ## Release and offline checks
 
-From a clean, tested version tag, run `npm run release:packages`. The script installs from the Git source ZIP, builds, verifies the archive contents and smokes the extracted root and subdirectory in headless Chromium. The output directory contains the ZIPs, SHA-256 manifest, build and Git provenance, and package verification. Run `node scripts/verify-artifacts.mjs release/v1.1.0` to replay directly. See [self-hosting](SELF_HOSTING.md) for the local server and deployment response headers.
+From a clean, tested version tag, run `npm run release:packages -- v1.0.0-r2` for this checkpoint. The script installs from the Git source ZIP, builds, verifies the archive contents and smokes the extracted root and subdirectory in headless Chromium. The output directory contains the ZIPs, SHA-256 manifest, build and Git provenance, and package verification. Run `node scripts/verify-artifacts.mjs release/v1.0.0-r2` to replay directly. See [self-hosting](SELF_HOSTING.md) for the local server and deployment response headers.
 
 In the app, confirm offline shell availability, install the PDF pack, and reload offline into JSON Formatter and PDF Page Preview. Check cache deletion and verify the shell stays available. The Playwright offline suite exercises interrupted installation, retry and consecutive updates. Run `node scripts/audit-layout.mjs` for the 10-viewport comparison. Run `node scripts/benchmark.mjs` for machine-readable timing and memory observations.
 

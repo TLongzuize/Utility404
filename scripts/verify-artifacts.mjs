@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright'
-import { fileDigest, inventory, safeMember, writeJson } from './release-integrity.mjs'
+import { fileDigest, inventory, matchesReleaseTag, safeMember, writeJson } from './release-integrity.mjs'
 import { startStatic } from './serve-static.mjs'
 
 const input = process.argv[2]
@@ -13,13 +13,16 @@ const directory = resolve(input)
 const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
 const release = await readJson(join(directory, 'RELEASE.json'))
 assert.match(release.commit, /^[a-f\d]{40,64}$/)
-assert.equal(release.tag, `v${release.version}`)
+assert(matchesReleaseTag(release.version, release.tag))
+const versionName = `v${release.version}`
 assert.deepEqual(release.packages.map(file => file.kind).sort(), ['offline-all', 'offline-pdf', 'self-hosted', 'source', 'web-pwa'])
 const temp = await mkdtemp(join(tmpdir(), 'utility404-verify-'))
 const checks = []
 
 async function checkSite(site) {
   const manifest = await readJson(join(site, 'RELEASE.json'))
+  assert.equal(manifest.version, release.version)
+  assert.equal(manifest.tag, release.tag)
   assert.equal(manifest.commit, release.commit)
   assert.deepEqual(manifest.files, release.files)
   assert.deepEqual((await inventory(site)).filter(file => file.path !== 'RELEASE.json'), release.files)
@@ -39,7 +42,7 @@ try {
   const expectedSums = release.packages.map(file => `${file.sha256}  ${file.name}\n`).join('')
   assert.equal(await readFile(join(directory, 'SHA256SUMS'), 'utf8'), expectedSums)
   for (const file of release.packages) {
-    assert.equal(file.name, `utility404-${file.kind}-${release.tag}.zip`)
+    assert.equal(file.name, `utility404-${file.kind}-${versionName}.zip`)
     const path = join(directory, file.name)
     assert.deepEqual(await fileDigest(path), { bytes: file.bytes, sha256: file.sha256 })
     execFileSync('unzip', ['-tq', path], { stdio: 'ignore' })
@@ -55,15 +58,18 @@ try {
       await checkSite(web ? destination : join(destination, 'site'))
       if (!web) assert(files.some(file => file.path === 'serve.mjs'))
     } else if (file.kind === 'source') {
-      const prefix = `utility404-${release.tag}/`
+      const prefix = `utility404-${versionName}/`
       assert(names.every(name => name.startsWith(prefix)))
       const required = ['LICENSE', 'README.md', 'package-lock.json', 'src/app/App.tsx', 'AUDIT_REMEDIATION.md', 'tests/e2e/stabilization.spec.ts']
       for (const name of required) assert(names.includes(prefix + name), `Missing source file ${name}`)
+      assert.equal((await readJson(join(destination, prefix, 'package.json'))).version, release.version)
       assert.deepEqual(await fileDigest(join(destination, prefix, 'package-lock.json')), release.packageLock)
       const archiveComment = execFileSync('unzip', ['-z', path], { encoding: 'utf8' }).trimEnd().split('\n').at(-1)
       assert.equal(archiveComment, release.commit)
     } else {
       const pack = await readJson(join(destination, 'PACK.json'))
+      assert.equal(pack.version, release.version)
+      assert.equal(pack.tag, release.tag)
       assert.equal(pack.commit, release.commit)
       assert.equal(pack.build, release.entrypoint.sha256)
       assert.equal(file.kind, `offline-${pack.pack}`)

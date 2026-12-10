@@ -38,6 +38,6 @@ The settings page offers English and Vietnamese for navigation, the catalog and 
 
 ## Distribution
 
-Build the static bundle with `npm ci` and `npm run build`. The complete bundle is in `dist/`. At a clean, tagged release, run `npm run release:packages` with Git, ZIP, UnZip and Playwright Chromium available. It installs and builds from the exact source archive, verifies the five ZIPs and runs offline smoke checks against the packed sites. It writes the ZIPs, `SHA256SUMS`, `RELEASE.json` and `VERIFICATION.json` to `release/v<version>/`.
+Build the static bundle with `npm ci` and `npm run build`. The complete bundle is in `dist/`. At a clean, tagged release, run `npm run release:packages` with Git, ZIP, UnZip and Playwright Chromium available. It installs and builds from the exact source archive, verifies the five ZIPs and runs offline smoke checks against the packed sites. It writes the ZIPs, `SHA256SUMS`, `RELEASE.json` and `VERIFICATION.json` to `release/<tag>/`. For a rebuild of an existing version, use a numbered tag and pass it explicitly, for example `npm run release:packages -- v1.0.0-r2`. The archive names use the package version and the provenance names the exact rebuild tag and commit.
 
 See [Self-hosting](SELF_HOSTING.md), [Workflow definitions](WORKFLOWS.md), and the [v1.0.0 release assessment](RELEASE_READINESS.md).

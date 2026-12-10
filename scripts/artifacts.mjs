@@ -3,13 +3,15 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { fileDigest, inventory, safeMember, writeJson } from './release-integrity.mjs'
+import { fileDigest, inventory, matchesReleaseTag, safeMember, writeJson } from './release-integrity.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const path = name => join(root, name)
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
 const { version } = JSON.parse(await readFile(path('package.json'), 'utf8'))
-const tag = `v${version}`
+const versionName = `v${version}`
+const tag = process.argv[2] ?? versionName
+if (!matchesReleaseTag(version, tag)) throw new Error(`Choose ${versionName} or a numbered rebuild tag such as ${versionName}-r2.`)
 const commit = git('rev-parse', 'HEAD')
 if (git('rev-parse', `refs/tags/${tag}^{commit}`) !== commit || git('status', '--porcelain', '--untracked-files=no')) {
   throw new Error(`Check out the clean ${tag} release commit before packaging.`)
@@ -18,7 +20,7 @@ if (git('rev-parse', `refs/tags/${tag}^{commit}`) !== commit || git('status', '-
 const release = path(`release/${tag}`)
 const temp = await mkdtemp(join(tmpdir(), 'utility404-release-'))
 const outputs = []
-const filename = kind => `utility404-${kind}-${tag}.zip`
+const filename = kind => `utility404-${kind}-${versionName}.zip`
 
 function zip(kind, directory) {
   const name = filename(kind)
@@ -29,9 +31,9 @@ function zip(kind, directory) {
 try {
   const source = filename('source')
   const extraction = join(temp, 'source-checkout')
-  const checkout = join(extraction, `utility404-${tag}`)
+  const checkout = join(extraction, `utility404-${versionName}`)
   await mkdir(extraction)
-  execFileSync('git', ['archive', '--format=zip', `--prefix=utility404-${tag}/`, '-o', join(temp, source), commit], { cwd: root })
+  execFileSync('git', ['archive', '--format=zip', `--prefix=utility404-${versionName}/`, '-o', join(temp, source), commit], { cwd: root })
   execFileSync('unzip', ['-q', join(temp, source), '-d', extraction])
   execFileSync('npm', ['ci'], { cwd: checkout, stdio: 'inherit' })
   execFileSync('npm', ['run', 'build'], { cwd: checkout, stdio: 'inherit' })
@@ -72,7 +74,7 @@ try {
     }
     await cp(join(dist, 'licenses'), join(directory, 'site', 'licenses'), { recursive: true })
     await writeFile(join(directory, 'PACK.json'), writeJson({ version, tag, commit, build: build.entrypoint.sha256, pack: pack.id, files }))
-    await writeFile(join(directory, 'README.txt'), `Utility404 ${tag} offline resources\n\nCopy site/ into the static assets of the matching Utility404 build.\nPACK.json identifies the build and resource hashes. Choose the corresponding\npack in Utility404's Privacy Center to cache it in your browser.\n`)
+    await writeFile(join(directory, 'README.txt'), `Utility404 ${versionName} offline resources\n\nCopy site/ into the static assets of the matching Utility404 build.\nPACK.json identifies the build and resource hashes. Choose the corresponding\npack in Utility404's Privacy Center to cache it in your browser.\n`)
     zip(`offline-${pack.id}`, directory)
   }
 

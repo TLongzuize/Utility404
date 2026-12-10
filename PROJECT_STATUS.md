@@ -1,8 +1,8 @@
 # Project status
 
-## Display version
+## v1.0.0 — Version alignment
 
-The web shell and all 121 tool manifests display `1.0.0` from `src/version.ts`. Package metadata retains `1.1.0` for audit release provenance. Lint, type checking, 105 unit and integration tests, the production build and 180 browser tests passed. The local checkpoint is tagged `display-v1.0.0`.
+Utility404 and its 121 tools all take version `1.0.0` from the package metadata. The numbered Git tag `v1.0.0-r2` identifies this rebuild and its separately verified archives in `release/v1.0.0-r2/`. Lint, type checking, 105 unit and integration tests, the production build and 180 browser tests passed.
 
 ## v1.1.0 — Audit release
 
