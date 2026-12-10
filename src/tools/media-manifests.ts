@@ -5,7 +5,7 @@ const audioFormats = ['PCM WAV', 'Browser-decodable MP3, AAC or Ogg']
 const audioFile = { accept: 'audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac', min: 1, batch: true }
 const time = (id: string, label: string, initial = 0) => numeric(id, label, initial, 0, undefined, 'any')
 const audio = (details: Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool>) => packTool('audio', '0.4.0', {
-  category: 'audio', icon: 'audio', inputFormats: audioFormats, outputFormats: ['PCM16 WAV'], files: audioFile,
+  category: 'audio', workflowFiles: 'per-input', icon: 'audio', inputFormats: audioFormats, outputFormats: ['PCM16 WAV'], files: audioFile,
   validation: 'Rejects invalid WAV structures and codecs the browser cannot decode.',
   browser: 'PCM runs in a module worker. Other formats depend on Web Audio codec support.',
   limitations: 'Decoded samples are held in memory. Output is PCM16 WAV with no original tags. Non-WAV streams use the browser audio context sample rate.',
@@ -25,7 +25,7 @@ const video = (details: Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool
 export const mediaTools = [
   audio({ id: 'audio-convert', name: 'Audio to WAV', description: 'Decode supported recordings and export PCM WAV.' }),
   audio({ id: 'audio-cut', name: 'Audio Cutter', description: 'Keep an exact time range from each recording.', fields: [time('start', 'Start (seconds)'), time('end', 'End (seconds)', 1)] }),
-  audio({ id: 'audio-merge', name: 'Audio Merger', description: 'Join recordings with matching sample rates and channels.', files: { ...audioFile, min: 2, batch: false } }),
+  audio({ id: 'audio-merge', workflowFiles: 'one', name: 'Audio Merger', description: 'Join recordings with matching sample rates and channels.', files: { ...audioFile, min: 2, batch: false } }),
   audio({ id: 'audio-compress', name: 'Reduce WAV Size', description: 'Downsample audio and optionally mix it to mono for a smaller PCM file.', fields: [select('rate', 'Maximum sample rate', ['8000', '12000', '16000', '22050', '32000', '44100'], '22050'), select('channels', 'Channels', [['keep', 'Keep existing'], ['mono', 'Mix to mono']])], limitations: 'Lower sample rates reduce frequency detail. PCM output can be larger than an already compressed source such as MP3.' }),
   audio({ id: 'audio-volume', name: 'Audio Volume', description: 'Increase or decrease audio gain in decibels.', fields: [numeric('gain', 'Gain (dB)', 0, -60, 30, 'any')], limitations: 'Positive gain can clip peaks. Use Peak Normalization to fit a target peak.' }),
   audio({ id: 'audio-fade', name: 'Audio Fade', description: 'Apply linear fade-in and fade-out envelopes.', fields: [time('in', 'Fade in (seconds)', .1), time('out', 'Fade out (seconds)', .1)] }),

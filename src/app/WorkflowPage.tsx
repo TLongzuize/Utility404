@@ -5,7 +5,7 @@ import { FieldControl } from '../components/FieldControl'
 import { PickWorkspaceFiles, SendFiles } from '../components/WorkspaceTransfer'
 import { bundleFiles } from '../engine/export'
 import { fileSize, initialOptions, message, safeName } from '../engine/validation'
-import { configFields, executeWorkflow, inspect, parseWorkflow, workflow, workflowPresets, workflowTools, type Workflow, type WorkflowInput } from '../engine/workflow'
+import { configFields, describeWorkflowIssue, executeWorkflow, inspectWorkflow, parseWorkflow, workflow, workflowPresets, workflowTools, type Workflow, type WorkflowInput } from '../engine/workflow'
 import { toolsById } from '../tools/registry'
 import { categories } from '../tools/manifests'
 import { Icon } from './icons'
@@ -38,7 +38,8 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
   const filePicker = useRef<HTMLInputElement>(null)
   useEffect(() => () => controller.current?.abort(), [])
 
-  const structure = inspect(definition)
+  const issue = inspectWorkflow(definition, files.length || undefined)
+  const structure = issue ? describeWorkflowIssue(issue) : ''
   const first = toolsById.get(definition.steps[0]?.tool)
   const update = (transform: (value: Workflow) => Workflow) => {
     setDefinition(transform)
@@ -84,7 +85,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
     } catch (failure) { setError(message(failure)) }
   }
   const run = async () => {
-    if (!first || controller.current) return
+    if (!first || issue || controller.current) return
     const guard = new AbortController()
     controller.current = guard
     setBusy(true)
@@ -127,7 +128,8 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
               {definition.steps.map((entry, index) => {
                 const tool = toolsById.get(entry.tool)!
                 const options = { ...initialOptions(tool.fields), ...entry.options }
-                return <article className="workflow-step" key={`${entry.tool}-${index}`}>
+                const invalid = issue?.index === index
+                return <article className={`workflow-step${invalid ? ' workflow-step-invalid' : ''}`} aria-describedby={invalid ? 'workflow-validation' : undefined} key={`${entry.tool}-${index}`}>
                   <div className="workflow-step-head"><span className="step-index">{index + 1}</span><div><h3>{tool.name}</h3><p>{tool.inputFormats.join(' / ')} <Icon name="arrow" size={13} /> {tool.outputFormats.join(' / ')}</p></div>
                     <div className="workflow-step-actions">
                       <button className="icon-button" aria-label={`Move step ${index + 1} up`} disabled={index === 0} onClick={() => move(index, -1)}><Icon name="up" size={17} /></button>
@@ -147,7 +149,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                 return matches.length ? <optgroup key={category} label={group.name}>{matches.map(tool => <option key={tool.id} value={tool.id}>{tool.name}</option>)}</optgroup> : null
               })}
             </select></label><button className="button primary" disabled={!selection} onClick={add}><Icon name="plus" size={17} /> {t('Add step')}</button></div>
-            <p className={structure && definition.steps.length ? 'error' : 'workflow-note'} role="status">{structure || 'The selected steps can run in this order.'}</p>
+            <p id="workflow-validation" className={structure && definition.steps.length ? 'error' : 'workflow-note'} role="status">{structure || 'The selected steps can run in this order.'}</p>
             <div className="workspace-actions workflow-file-actions">
               <input ref={importPicker} type="file" className="file-input" tabIndex={-1} accept=".json,application/json" aria-label="Import workflow file" onChange={event => { void importFile(event.target.files?.[0]); event.target.value = '' }} />
               <button className="button secondary" onClick={() => importPicker.current?.click()}><Icon name="upload" size={16} /> Import JSON</button>

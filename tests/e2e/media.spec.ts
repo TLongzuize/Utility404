@@ -100,3 +100,89 @@ test('cancel releases an active worker and allows the same job to retry', async 
   await page.getByRole('button', { name: 'Run tool' }).click()
   await expect(page.getByRole('button', { name: 'Download tone-convert.wav' })).toBeVisible()
 })
+
+async function readVideoPng(page: import('@playwright/test').Page, name: string, points: number[][]) {
+  const pending = page.waitForEvent('download')
+  await page.getByRole('button', { name: `Download ${name}`, exact: true }).click()
+  const bytes = await readFile((await (await pending).path())!)
+  expect(bytes.subarray(0, 8)).toEqual(png.subarray(0, 8))
+  return page.evaluate(async ({ bytes, points }) => {
+    const image = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
+    const canvas = new OffscreenCanvas(image.width, image.height)
+    const ctx = canvas.getContext('2d')!
+    ctx.drawImage(image, 0, 0)
+    image.close()
+    return { width: canvas.width, height: canvas.height, pixels: points.map(([x, y]) => Array.from(ctx.getImageData(x, y, 1, 1).data)) }
+  }, { bytes: Array.from(bytes), points })
+}
+
+function expectVideoColor(pixel: number[], color: 'red' | 'blue') {
+  const [r, g, b, a] = pixel
+  expect(a).toBe(255)
+  expect(g).toBeLessThan(55)
+  expect(color === 'red' ? r : b).toBeGreaterThan(210)
+  expect(color === 'red' ? b : r).toBeLessThan(45)
+}
+
+test('U404-001 U404-023 WebM: exact PNG pixels across repeated seeks, boundaries and sheet tiles', async ({ page }) => {
+  test.setTimeout(55_000)
+  const file = { name: 'audit-red-blue.webm', mimeType: 'video/webm', buffer: await readFile(new URL('../fixtures/audit-red-blue.webm', import.meta.url)) }
+  await page.goto('/#/tool/video-frame')
+  await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
+  for (const [time, color] of [['0', 'red'], ['0.5', 'red'], ['1.4', 'blue'], ['1.8', 'blue'], ['1.4', 'blue'], ['0.5', 'red'], ['2', 'blue']] as const) {
+    await page.getByLabel('Frame time (seconds)').fill(time)
+    await page.getByRole('button', { name: 'Run tool' }).click()
+    const output = await readVideoPng(page, 'audit-red-blue-frame.png', [[32, 24], [12, 12]])
+    expect([output.width, output.height]).toEqual([64, 48])
+    output.pixels.forEach(pixel => expectVideoColor(pixel, color))
+    await expect(page.locator('.frame-decoder')).toHaveCount(0)
+  }
+  await page.goto('/#/tool/video-thumbnails')
+  await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
+  for (const [label, value] of [['Thumbnail count', '2'], ['Columns', '2'], ['Thumbnail width (pixels)', '64']]) await page.getByLabel(label, { exact: true }).fill(value)
+  await page.getByRole('button', { name: 'Run tool' }).click()
+  const sheet = await readVideoPng(page, 'audit-red-blue-thumbnails.png', [[32, 24], [96, 24]])
+  expect([sheet.width, sheet.height]).toEqual([128, 48])
+  expectVideoColor(sheet.pixels[0], 'red')
+  expectVideoColor(sheet.pixels[1], 'blue')
+})
+
+test('U404-001 H.264 pixels when available and bounded fallback without frame callbacks', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(HTMLVideoElement.prototype, 'requestVideoFrameCallback', { configurable: true, value: undefined })
+  })
+  await page.goto('/#/tool/video-frame')
+  const mp4 = await page.evaluate(() => !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42C01E"'))
+  const extension = mp4 ? 'mp4' : 'webm'
+  test.info().annotations.push({ type: 'codec', description: mp4 ? 'H.264 Baseline via seek/paint fallback' : 'VP9 fallback because H.264 is unavailable' })
+  const name = `audit-red-blue.${extension}`
+  await page.getByLabel('Choose files', { exact: true }).setInputFiles({ name, mimeType: `video/${extension}`, buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)) })
+  await page.getByLabel('Frame time (seconds)').fill('1.4')
+  await page.getByRole('button', { name: 'Run tool' }).click()
+  expectVideoColor((await readVideoPng(page, 'audit-red-blue-frame.png', [[32, 24]])).pixels[0], 'blue')
+})
+
+test('U404-001 unconfirmed video seek fails with recovery and cancel removes decoder and object URL', async ({ page }) => {
+  await page.addInitScript(() => {
+    const revoke = URL.revokeObjectURL
+    URL.revokeObjectURL = url => {
+      if (url === document.documentElement.dataset.auditDecoder) document.documentElement.dataset.auditRevoked = 'yes'
+      revoke(url)
+    }
+    HTMLVideoElement.prototype.requestVideoFrameCallback = function () {
+      document.documentElement.dataset.auditDecoder = this.src
+      return 18
+    }
+  })
+  await page.goto('/#/tool/video-frame')
+  await page.getByLabel('Choose files', { exact: true }).setInputFiles({ name: 'audit-red-blue.webm', mimeType: 'video/webm', buffer: await readFile(new URL('../fixtures/audit-red-blue.webm', import.meta.url)) })
+  await page.getByLabel('Frame time (seconds)').fill('1.4')
+  await page.getByRole('button', { name: 'Run tool' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-audit-decoder', /blob:/)
+  await page.getByRole('button', { name: 'Cancel processing', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-audit-revoked', 'yes')
+  await expect(page.locator('.frame-decoder')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Run tool' }).click()
+  await expect(page.getByRole('alert')).toContainText('could not confirm a frame')
+  await expect(page.getByRole('button', { name: 'Download audit-red-blue-frame.png' })).toHaveCount(0)
+})

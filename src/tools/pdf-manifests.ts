@@ -9,7 +9,7 @@ const portable = 'Page assembly supports PDFs without forms, annotations, bookma
 const watermark = 'Uses built-in PDF fonts, which support Western Latin characters. Digitally signed files are rejected.'
 
 const pdf = (details: Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool>) => packTool('pdf', '0.3.0', {
-  category: 'pdf', icon: 'pdf', inputFormats: ['PDF'], outputFormats: ['PDF'], files: one,
+  category: 'pdf', workflowFiles: 'one', icon: 'pdf', inputFormats: ['PDF'], outputFormats: ['PDF'], files: one,
   validation: 'Checks the PDF signature and rejects unreadable or encrypted PDFs.',
   limitations: 'PDFs are held in memory. Changes are saved in a new file. Digitally signed PDFs are rejected by editing tools.',
   ...details,
@@ -18,13 +18,13 @@ const render = { browser: 'Module workers, OffscreenCanvas and current PDF.js br
 
 export const pdfTools = [
   pdf({ id: 'merge-pdf', name: 'Merge PDF', description: 'Combine PDF documents in the order you choose.', files: { ...one, min: 2, max: undefined }, keywords: ['combine', 'join'], limitations: portable }),
-  pdf({ id: 'split-pdf', name: 'Split PDF', description: 'Save each page as its own PDF file.', fields: [pages], limitations: portable }),
+  pdf({ id: 'split-pdf', workflowFiles: 'per-page', name: 'Split PDF', description: 'Save each page as its own PDF file.', fields: [pages], limitations: portable }),
   pdf({ id: 'extract-pdf-pages', name: 'Extract PDF Pages', description: 'Copy a selection of pages into a new PDF.', fields: [requiredPages], limitations: portable }),
   pdf({ id: 'remove-pdf-pages', name: 'Remove PDF Pages', description: 'Delete selected pages from a new copy of a PDF.', fields: [requiredPages], limitations: portable }),
   pdf({ id: 'reorder-pdf-pages', name: 'Reorder PDF Pages', description: 'Arrange every page in a new order.', fields: [field('pages', 'New page order', '', 'text', 'Enter every page exactly once, such as 3, 1, 2.')], limitations: portable }),
   pdf({ id: 'rotate-pdf', name: 'Rotate PDF Pages', description: 'Rotate selected pages in right-angle increments.', fields: [pages, select('rotation', 'Rotation', [['90', '90° clockwise'], ['180', '180°'], ['270', '90° counterclockwise']])] }),
   pdf({ id: 'preview-pdf', name: 'PDF Page Preview', description: 'Render a selected page as a previewable PNG.', fields: [numeric('page', 'Page number', 1, 1)], outputFormats: ['PNG'], ...render }),
-  pdf({ id: 'pdf-to-image', name: 'PDF to Image', description: 'Export selected pages as separate PNG files.', fields: [pages, select('dpi', 'Resolution', [['96', '96 dpi'], ['144', '144 dpi'], ['216', '216 dpi'], ['288', '288 dpi']])], outputFormats: ['PNG'], ...render, limitations: 'Renders visible pixels. Exported images contain no searchable text or active links. Complex fonts, color profiles and newer codecs can vary by browser.' }),
+  pdf({ id: 'pdf-to-image', workflowFiles: 'per-page', name: 'PDF to Image', description: 'Export selected pages as separate PNG files.', fields: [pages, select('dpi', 'Resolution', [['96', '96 dpi'], ['144', '144 dpi'], ['216', '216 dpi'], ['288', '288 dpi']])], outputFormats: ['PNG'], ...render, limitations: 'Renders visible pixels. Exported images contain no searchable text or active links. Complex fonts, color profiles and newer codecs can vary by browser.' }),
   pdf({ id: 'image-to-pdf', name: 'Image to PDF', description: 'Place each JPEG, PNG or WebP image on a PDF page.', icon: 'image', inputFormats: ['JPEG', 'PNG', 'WebP'], files: { accept: 'image/jpeg,image/png,image/webp', min: 1 }, fields: [select('paper', 'Page size', [['a4', 'A4'], ['letter', 'US Letter'], ['image', 'Match image']]), numeric('margin', 'Margin (points)', 18, 0, 200, 'any')], validation: 'Checks the image signature, rejects animated inputs, and validates the decoded dimensions.' }),
   pdf({ id: 'pdf-to-text', name: 'PDF to Text', description: 'Extract the searchable text layer from PDF pages.', icon: 'text', fields: [pages], outputFormats: ['Text'], ...render, limitations: 'Text order follows the document. Scanned pages require OCR, which this tool does not perform.' }),
   pdf({ id: 'pdf-page-numbers', name: 'Add PDF Page Numbers', description: 'Place sequential page numbers at the bottom of each page.', fields: [numeric('start', 'Start numbering at', 1), { ...size, initial: '12' }], limitations: 'Numbering follows page order and preserves the existing PDF objects. Digitally signed PDFs are rejected.' }),

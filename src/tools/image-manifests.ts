@@ -12,7 +12,7 @@ const height = numeric('height', 'Height (pixels)', 600, 1)
 const banner = { ...textInput, label: 'Base64 image data', placeholder: 'Paste Base64 or an image data URL…' }
 
 const image = (details: Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool>) => packTool('image', '0.2.0', {
-  category: 'image', icon: 'image', inputFormats: formats, outputFormats: formats, files: batch,
+  category: 'image', workflowFiles: 'per-input', icon: 'image', inputFormats: formats, outputFormats: formats, files: batch,
   browser: 'Module workers with image decoding and OffscreenCanvas. WebP encoding varies by browser.',
   validation: 'Checks file signatures, animation and decoded dimensions before processing.',
   limitations: 'Static raster images only. Re-encoded outputs have new pixel data and drop original EXIF, ICC and other source metadata. JPEG uses a white background for transparency.',

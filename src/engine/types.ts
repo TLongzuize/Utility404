@@ -33,6 +33,7 @@ export type Tool = {
   status: 'stable' | 'experimental'
   fields: readonly Field[]
   files?: { accept?: string; min: number; max?: number; batch?: boolean; empty?: boolean }
+  workflowFiles?: 'one' | 'per-input' | 'per-page' | 'variable'
   sample?: Readonly<Record<string, string>>
   outputExtension?: string
   sensitive?: boolean

@@ -44,3 +44,10 @@ test('design and calculator operations honor exact constants and calendar rules'
   expect((await invoke('age-calculator', { start: '2000-02-29', end: '2026-02-28' })).facts).toEqual([['Years', '26'], ['Months', '0'], ['Days', '0']])
   await expect(invoke('unit-converter', { from: 'm', to: 'lb' })).rejects.toThrow('same measurement group')
 })
+
+test('U404-002 CSV keeps numeric tokens, key order, Unicode, empty cells and formula protection', async () => {
+  const input = '[{"2":9007199254740993,"1":0.123456789012345678901,"v":1e-400,"q":"-7.0","t":"đ, \\"x\\"","n":null},{"v":-0.1250,"q":"001","t":"first\\nsecond","-cell":"=1+2","1":10}]'
+  const output = await invoke('json-to-csv', { text: input })
+  expect(output.text).toBe(`1,2,v,q,t,n,"'-cell"\r\n0.123456789012345678901,9007199254740993,1e-400,"'-7.0","đ, ""x""",,\r\n10,,-0.1250,001,"first\nsecond",,"'=1+2"`)
+  await expect(invoke('json-to-csv', { text: '[{"unsupported":{"child":1}}]' })).rejects.toThrow('scalar')
+})

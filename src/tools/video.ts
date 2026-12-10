@@ -22,10 +22,84 @@ function waitFor(video: HTMLVideoElement, event: 'loadedmetadata' | 'loadeddata'
 }
 
 async function drawFrame(video: HTMLVideoElement, time: number, signal: AbortSignal, context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
-  if (Math.abs(video.currentTime - time) > .0001) await waitFor(video, 'seeked', signal, () => { video.currentTime = time })
-  if (video.readyState < 2) await waitFor(video, 'loadeddata', signal)
+  if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) await waitFor(video, 'loadeddata', signal)
+  let confirmed = false
+  if (Math.abs(video.currentTime - time) > .0001) {
+    if (typeof video.requestVideoFrameCallback === 'function') {
+      await presentSeek(video, time, signal)
+      confirmed = true
+    }
+    else {
+      await waitFor(video, 'seeked', signal, () => { video.currentTime = time })
+      if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) await waitFor(video, 'loadeddata', signal)
+      // Allow browsers without a presentation callback to paint the completed seek.
+      await paintFrames(signal)
+    }
+  } else await paintFrames(signal)
   signal.throwIfAborted()
+  if (video.seeking || Math.abs(video.currentTime - time) > .01) throw ambiguousFrame(time)
+  context.clearRect(x, y, width, height)
   context.drawImage(video, x, y, width, height)
+  if (!confirmed && context.getImageData(x + Math.floor(width / 2), y + Math.floor(height / 2), 1, 1).data[3] === 0) {
+    throw ambiguousFrame(time)
+  }
+}
+
+const ambiguousFrame = (time: number) => new Error(`The browser could not confirm a frame near ${time.toFixed(3)} seconds. Keep this tab visible and try a nearby time or a different video encoding.`)
+
+function presentSeek(video: HTMLVideoElement, time: number, signal: AbortSignal) {
+  signal.throwIfAborted()
+  return new Promise<void>((resolve, reject) => {
+    const started = performance.now()
+    let frame = 0
+    let presented = false
+    const clean = () => {
+      clearTimeout(timeout)
+      video.cancelVideoFrameCallback(frame)
+      video.removeEventListener('error', fail)
+      video.removeEventListener('seeked', finish)
+      signal.removeEventListener('abort', abort)
+    }
+    const fail = () => { clean(); reject(ambiguousFrame(time)) }
+    const abort = () => { clean(); reject(signal.reason) }
+    const finish = () => {
+      if (!presented || video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || Math.abs(video.currentTime - time) > .01) return
+      clean()
+      resolve()
+    }
+    const observe: VideoFrameRequestCallback = (_, metadata) => {
+      presented = metadata.presentationTime >= started && metadata.mediaTime >= time - .25 && metadata.mediaTime <= time + .01
+      frame = video.requestVideoFrameCallback(observe)
+      finish()
+    }
+    const timeout = window.setTimeout(fail, 4000)
+    video.addEventListener('error', fail, { once: true })
+    video.addEventListener('seeked', finish, { once: true })
+    signal.addEventListener('abort', abort, { once: true })
+    try {
+      frame = video.requestVideoFrameCallback(observe)
+      video.currentTime = time
+    } catch { fail() }
+  })
+}
+
+function paintFrames(signal: AbortSignal) {
+  signal.throwIfAborted()
+  return new Promise<void>((resolve, reject) => {
+    let frame = 0
+    const clean = () => {
+      clearTimeout(timeout)
+      cancelAnimationFrame(frame)
+      signal.removeEventListener('abort', abort)
+    }
+    const abort = () => { clean(); reject(signal.reason) }
+    const timeout = window.setTimeout(() => {
+      clean()
+      reject(new Error('Keep this tab visible so the browser can render the video frame, then retry.'))
+    }, 2000)
+    signal.addEventListener('abort', abort, { once: true })
+    frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => { clean(); resolve() }) })
+  })
 }
 
 export const process: Processor = async (id, { files, options }, report, signal) => {
@@ -35,6 +109,13 @@ export const process: Processor = async (id, { files, options }, report, signal)
   video.muted = true
   video.playsInline = true
   video.preload = id === 'video-metadata' ? 'metadata' : 'auto'
+  if (id !== 'video-metadata') {
+    // A video participating in layout can deliver presentation callbacks while paused.
+    video.className = 'frame-decoder'
+    video.setAttribute('aria-hidden', 'true')
+    document.body.append(video)
+  }
+  let canvas: HTMLCanvasElement | undefined
   const url = URL.createObjectURL(file)
   try {
     await waitFor(video, 'loadedmetadata', cancellation, () => { video.src = url })
@@ -54,7 +135,7 @@ export const process: Processor = async (id, { files, options }, report, signal)
     const columns = sheet ? Math.min(count, number(options.columns, 'a column count', 1, Number.MAX_SAFE_INTEGER)) : 1
     const width = sheet ? number(options.width, 'a thumbnail width', 1, Number.MAX_SAFE_INTEGER) : videoWidth
     const height = Math.max(1, Math.round(width * videoHeight / videoWidth))
-    const canvas = document.createElement('canvas')
+    canvas = document.createElement('canvas')
     const expectedWidth = columns * width
     const expectedHeight = Math.ceil(count / columns) * height
     canvas.width = expectedWidth
@@ -69,13 +150,18 @@ export const process: Processor = async (id, { files, options }, report, signal)
       const position = Math.min(time, Math.max(0, duration - .001))
       await drawFrame(video, position, cancellation, context, (index % columns) * width, Math.floor(index / columns) * height, width, height)
       report(index + 1, count)
+      // Let the compositor finish this frame before requesting the next seek.
+      if (index + 1 < count) await paintFrames(cancellation)
     }
-    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not export the video frames. Try smaller dimensions.')), 'image/png'))
+    const rendered = canvas
+    const blob = await new Promise<Blob>((resolve, reject) => rendered.toBlob(value => value ? resolve(value) : reject(new Error('Could not export the video frames. Try smaller dimensions.')), 'image/png'))
     cancellation.throwIfAborted()
     return { files: [new File([blob], safeName(`${stem(file.name)}-${sheet ? 'thumbnails' : 'frame'}.png`), { type: 'image/png' })] }
   } finally {
+    if (canvas) canvas.width = canvas.height = 0
     video.removeAttribute('src')
     video.load()
+    video.remove()
     URL.revokeObjectURL(url)
   }
 }

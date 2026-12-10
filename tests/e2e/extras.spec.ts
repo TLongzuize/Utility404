@@ -40,3 +40,21 @@ test('JSON tree expands with keyboard access and preserves exact numeric data', 
   await object.press('Enter')
   await expect(page.getByText('9007199254740993', { exact: true })).toBeVisible()
 })
+
+test('U404-002 exact CSV bytes in the standalone tool and after JSON formatting in a workflow', async ({ page }) => {
+  const input = '[{"n":0.123456789012345678901},{"n":1e-400},{"n":-12.3400},{"n":9007199254740993},{"n":"0001"},{"n":18}]'
+  const expected = 'n\r\n0.123456789012345678901\r\n1e-400\r\n-12.3400\r\n9007199254740993\r\n0001\r\n18'
+  await page.goto('/#/tool/json-to-csv')
+  await page.getByLabel('JSON input').fill(input)
+  await page.getByRole('button', { name: 'Run tool' }).click()
+  let download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download', exact: true }).click()
+  expect(await readFile((await (await download).path())!, 'utf8')).toBe(expected)
+  await page.goto('/#/workflows')
+  await page.getByRole('button', { name: 'Format JSON and export CSV' }).click()
+  await page.getByLabel('Workflow input text').fill(input)
+  await page.getByRole('button', { name: 'Run workflow', exact: true }).click()
+  download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download result' }).click()
+  expect(await readFile((await (await download).path())!, 'utf8')).toBe(expected)
+})

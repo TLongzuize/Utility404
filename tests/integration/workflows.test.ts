@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { loadProcessor } from '../../src/engine/packs'
-import { executeWorkflow, inspect, parseWorkflow, workflow, workflowPresets } from '../../src/engine/workflow'
+import { executeWorkflow, inspect, inspectWorkflow, parseWorkflow, workflow, workflowPresets } from '../../src/engine/workflow'
 
 test('presets are valid and incompatible kinds and formats are rejected', () => {
   for (const preset of workflowPresets) {
@@ -38,4 +38,24 @@ test('abort stops the next step and returns no partial result', async () => {
     return { text: '[]' }
   })).rejects.toMatchObject({ name: 'AbortError' })
   expect(called).toBe(1)
+})
+
+test('U404-003 workflow analysis handles single, per-input, explicit page fan-out and unknown counts', async () => {
+  const merge = { tool: 'merge-pdf', options: {} }
+  const files = { kind: 'files' as const, files: [new File(['x'], 'fixture.pdf', { type: 'application/pdf' })] }
+  const guard = new AbortController()
+  const known = workflow('Audit PDF', [{ tool: 'image-to-pdf', options: {} }, merge])
+  expect(inspectWorkflow(known)).toMatchObject({ kind: 'few', index: 1, required: 2, possible: 1 })
+  expect(inspectWorkflow(workflow('Selected', [{ tool: 'split-pdf', options: { pages: '1' } }, merge]), 1)).toMatchObject({ index: 1 })
+  expect(inspectWorkflow(workflow('Selected', [{ tool: 'split-pdf', options: { pages: '1-2' } }, merge]), 1)).toBeUndefined()
+  expect(inspectWorkflow(workflow('Selected', [{ tool: 'rotate-pdf', options: {} }, merge]), 2)).toBeUndefined()
+  expect(inspectWorkflow(workflow('Missing', [merge]), 0)).toMatchObject({ kind: 'few', index: 0, possible: 0 })
+  const dynamic = workflow('Unknown', [{ tool: 'split-pdf', options: {} }, merge])
+  expect(inspectWorkflow(dynamic, 1)).toBeUndefined()
+  const calls: string[] = []
+  await expect(executeWorkflow(dynamic, files, guard.signal, () => {}, async (tool) => {
+    calls.push(tool.id)
+    return { files: files.files }
+  })).rejects.toThrow('Step 2 (Merge PDF) needs at least 2 files')
+  expect(calls).toEqual(['split-pdf'])
 })

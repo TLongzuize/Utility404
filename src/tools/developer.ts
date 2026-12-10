@@ -51,21 +51,30 @@ function jwt(text: string): JobResult {
   return { facts: [['Signature', 'Unverified'], ['Algorithm claim', typeof header.alg === 'string' ? header.alg : 'Missing']], text: JSON.stringify({ header, payload }, null, 2) }
 }
 
-function toScalar(value: unknown) {
-  if (value === undefined || value === null || typeof value === 'string' || typeof value === 'boolean') return value ?? ''
-  if (typeof value === 'number' && Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value))) return value
-  throw new Error('CSV conversion supports scalar values and JavaScript-safe numbers. Preserve large numbers as strings.')
-}
-
 async function csv(id: string, source: string, escape: boolean) {
   const { default: papa } = await import('papaparse')
   if (id === 'json-to-csv') {
-    const data: unknown = JSON.parse(source)
-    if (!Array.isArray(data) || !data.length || data.some(row => !row || typeof row !== 'object' || Array.isArray(row))) throw new Error('Enter a nonempty JSON array of objects.')
-    const fields = [...new Set(data.flatMap((row: object) => Object.keys(row)))]
+    const data = jsonTree(source)
+    if (!('type' in data) || data.type !== 'array' || !data.children.length) throw new Error('Enter a nonempty JSON array of objects.')
+    const rows = data.children.map(([, row]) => {
+      if (!('type' in row) || row.type !== 'object') throw new Error('Enter a nonempty JSON array of objects.')
+      // Retain JSON.parse's property ordering and last-value behavior for duplicate keys.
+      return Object.fromEntries(row.children)
+    })
+    const fields = [...new Set(rows.flatMap(row => Object.keys(row)))]
     if (!fields.length || fields.some(name => !name.trim())) throw new Error('Use nonempty field names.')
-    const cells = data.map((row: Record<string, unknown>) => fields.map(key => toScalar(Object.hasOwn(row, key) ? row[key] : undefined)))
-    return papa.unparse({ fields, data: cells }, { escapeFormulae: escape })
+    // Protect textual cells and headers. A validated numeric token is safe to emit verbatim,
+    // even when it begins with "-" or is outside the range of JavaScript Number.
+    const protectText = (value: string) => escape && /^[=+\-@\t\r].*$/.test(value)
+      ? { toString: () => "'" + value }
+      : value
+    const cells = rows.map(row => fields.map(key => {
+      const node = Object.hasOwn(row, key) ? row[key] : undefined
+      if (!node || ('value' in node && node.value === 'null')) return ''
+      if (!('value' in node)) throw new Error('CSV conversion supports only scalar values.')
+      return node.value.startsWith('"') ? protectText(JSON.parse(node.value) as string) : node.value
+    }))
+    return papa.unparse([fields.map(protectText), ...cells], { quotes: value => typeof value === 'object' })
   }
   const parsed = papa.parse<string[]>(source, { delimiter: ',', skipEmptyLines: true })
   if (parsed.errors.length) throw new Error(parsed.errors[0].message)

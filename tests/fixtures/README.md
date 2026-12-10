@@ -1,1 +1,5 @@
 The tiny test videos and audio are synthetic and may be redistributed under MIT. They use the FFmpeg `testsrc2=duration=1:size=64x48:rate=8` video and `sine=frequency=440:duration=0.5` audio sources. The binaries are test fixtures only.
+
+`audit-red-blue.webm` is the synthetic audit fixture (VP9, 10 fps, 64 × 48 pixels, two seconds). The first second is red and the second is blue. The audit identifies its fixtures as synthetic. `audit-red-blue.mp4` is a local H.264 Baseline transcode of the same fixture. Only the media files are used in tests.
+
+`audit-red-alpha.png`, `audit-green.webp` and `audit-tone.wav` are synthetic assets from the audit bundle. The workflow tests check ZIP entries, format signatures, PCM geometry and audio peak.

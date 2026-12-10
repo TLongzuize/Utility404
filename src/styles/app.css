@@ -337,3 +337,6 @@ progress { accent-color: var(--accent); max-width: 50%; }
 @media (max-width: 650px) {
   .preference-row .button, .workspace-storage .button { white-space: normal; max-width: 100%; text-align: left; }
 }
+
+.workflow-step-invalid { border-color: var(--error); }
+.frame-decoder { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: .001; pointer-events: none; }

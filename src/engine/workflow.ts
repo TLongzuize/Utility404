@@ -3,6 +3,7 @@ import { runTool } from './runner'
 import type { Field, Options } from './types'
 import { initialOptions, number, validateJob } from './validation'
 import { supportsFile } from './workspace'
+import { selectedPageCount } from './pdf-pages'
 
 export type Step = { tool: string; options: Options }
 export type Workflow = { type: 'utility404-workflow'; version: 1; name: string; steps: Step[] }
@@ -82,8 +83,24 @@ function formats(values: readonly string[]) {
   })
 }
 
-export function inspect(work: Workflow) {
-  if (!work.steps.length) return 'Add at least one step to run this workflow.'
+type Count = { min: number; max: number }
+export type WorkflowIssue =
+  | { kind: 'empty'; index: -1 }
+  | { kind: 'format'; index: number; tool: string; previous: string }
+  | { kind: 'few' | 'many'; index: number; tool: string; required: number; possible: number }
+
+function fileCountIssue(tool: NonNullable<ReturnType<typeof toolsById.get>>, count: Count, index: number): WorkflowIssue | undefined {
+  if (!tool.files) return
+  if (count.max < tool.files.min) return { kind: 'few', index, tool: tool.id, required: tool.files.min, possible: count.max }
+  // The workflow runs single-file tools once per file.
+  if (tool.files.max && tool.files.max > 1 && count.min > tool.files.max) {
+    return { kind: 'many', index, tool: tool.id, required: tool.files.max, possible: count.min }
+  }
+}
+
+export function inspectWorkflow(work: Workflow, fileCount?: number): WorkflowIssue | undefined {
+  if (!work.steps.length) return { kind: 'empty', index: -1 }
+  let count: Count = fileCount === undefined ? { min: 1, max: Infinity } : { min: fileCount, max: fileCount }
   let output: string[] = []
   let lastFiles: boolean | undefined
   for (const [index, entry] of work.steps.entries()) {
@@ -92,8 +109,24 @@ export function inspect(work: Workflow) {
     const accepts = formats(tool.inputFormats)
     if (lastFiles !== undefined && (lastFiles !== files || (!accepts.includes(files ? 'any file' : 'text') &&
       !output.includes(files ? 'file' : 'text') && output.some(value => !accepts.includes(value))))) {
-      const previous = toolsById.get(work.steps[index - 1].tool)!.name
-      return `Step ${index + 1} (${tool.name}) cannot accept the output of ${previous}.`
+      return { kind: 'format', index, tool: tool.id, previous: work.steps[index - 1].tool }
+    }
+    if (files) {
+      const mismatch = fileCountIssue(tool, count, index)
+      if (mismatch) return mismatch
+      count = { min: Math.max(count.min, tool.files!.min), max: count.max }
+      const calls = tool.files!.max === 1 ? count : { min: 1, max: 1 }
+      switch (tool.workflowFiles) {
+        case 'one': count = calls; break
+        case 'per-input': break
+        case 'per-page': {
+          let pages: number | undefined
+          try { pages = selectedPageCount(entry.options.pages ?? '') } catch { /* The processor will validate the selection. */ }
+          count = pages === undefined ? { min: calls.min, max: Infinity } : { min: calls.min * pages, max: calls.max * pages }
+          break
+        }
+        default: count = { min: calls.min, max: Infinity }
+      }
     }
     const configured = entry.options.format ?? initialOptions(tool.fields).format
     const provided = formats(tool.outputFormats)
@@ -101,19 +134,38 @@ export function inspect(work: Workflow) {
     else if (entry.tool !== 'file-rename' || !output.length) output = provided
     lastFiles = files
   }
-  return ''
+}
+
+export function describeWorkflowIssue(issue: WorkflowIssue) {
+  if (issue.kind === 'empty') return 'Add at least one step to run this workflow.'
+  const title = toolsById.get(issue.tool)!.name
+  const step = `Step ${issue.index + 1} (${title})`
+  if (issue.kind === 'format') return `${step} cannot accept the output of ${toolsById.get(issue.previous)!.name}.`
+  if (issue.kind === 'many') return `${step} accepts up to ${issue.required} files. Reduce the number of files it receives.`
+  const next = issue.index === 0 ? 'Select more input files.' : 'Change the preceding step to produce more files, or remove this step.'
+  return `${step} needs at least ${issue.required} files and can receive only ${issue.possible}. ${next}`
+}
+
+export function inspect(work: Workflow) {
+  const issue = inspectWorkflow(work)
+  return issue ? describeWorkflowIssue(issue) : ''
 }
 
 export async function executeWorkflow(work: Workflow, input: WorkflowInput, signal: AbortSignal, report: (value: Progress) => void = () => {}, execute = runTool) {
   const validated = parseWorkflow(work)
-  const incompatible = inspect(validated)
-  if (incompatible) throw new Error(incompatible)
+  const incompatible = inspectWorkflow(validated, input.kind === 'files' ? input.files.length : undefined)
+  if (incompatible) throw new Error(describeWorkflowIssue(incompatible))
   let current = input
   for (const [index, entry] of validated.steps.entries()) {
     signal.throwIfAborted()
     const tool = toolsById.get(entry.tool)!
     const options = { ...initialOptions(tool.fields), ...entry.options }
     const progress = (units?: [number, number]) => report({ step: index + 1, total: validated.steps.length, units })
+    if (current.kind === 'files' && tool.files) {
+      const count = current.files.length
+      const issue = fileCountIssue(tool, { min: count, max: count }, index)
+      if (issue) throw new Error(describeWorkflowIssue(issue))
+    }
     progress()
     try {
       if (current.kind === 'text' && !tool.files) {
