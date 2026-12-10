@@ -9,7 +9,7 @@ const portable = 'Page assembly supports PDFs without forms, annotations, bookma
 const watermark = 'Supports Latin text, including Vietnamese. Some characters, including emoji, are unavailable. Digitally signed files are rejected.'
 const infoMetadata = 'Edits the PDF Info dictionary. Embedded XMP metadata is preserved, so a viewer that prefers XMP can still display the original values.'
 
-const pdf = (details: Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool>) => packTool('pdf', '0.3.0', {
+const pdf = (details: Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool>) => packTool('pdf', {
   category: 'pdf', workflowFiles: 'one', icon: 'pdf', inputFormats: ['PDF'], outputFormats: ['PDF'], files: one,
   validation: 'Checks the PDF signature and rejects unreadable or encrypted PDFs.',
   limitations: 'PDFs are held in memory. Changes are saved in a new file. Digitally signed PDFs are rejected by editing tools.',

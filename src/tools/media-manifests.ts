@@ -4,7 +4,7 @@ import { numeric, packTool, select } from './manifests'
 const audioFormats = ['PCM WAV', 'Browser-decodable MP3, AAC or Ogg']
 const audioFile = { accept: 'audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac', min: 1, batch: true }
 const time = (id: string, label: string, initial = 0) => numeric(id, label, initial, 0, undefined, 'any')
-const audio = (details: Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool>) => packTool('audio', '0.4.0', {
+const audio = (details: Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool>) => packTool('audio', {
   category: 'audio', workflowFiles: 'per-input', icon: 'audio', inputFormats: audioFormats, outputFormats: ['PCM16 WAV'], files: audioFile,
   validation: 'Rejects invalid WAV structures and codecs the browser cannot decode.',
   browser: 'PCM runs in a module worker. Other formats depend on Web Audio codec support.',
@@ -14,7 +14,7 @@ const audio = (details: Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool
 
 const videoFormat = ['Browser-decodable MP4', 'WebM']
 const videoFile = { accept: 'video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov', min: 1, max: 1 }
-const video = (details: Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool>) => packTool('video', '0.4.0', {
+const video = (details: Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool>) => packTool('video', {
   category: 'video', icon: 'video', inputFormats: videoFormat, outputFormats: ['PNG'], files: videoFile,
   validation: 'Validates the file using the browser’s local video decoder.',
   browser: 'Requires a browser that can decode the selected video and draw it to canvas.',

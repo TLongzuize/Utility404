@@ -9,7 +9,7 @@ import { Icon } from './icons'
 import { Preferences, Privacy } from './Preferences'
 import { useOffline } from './OfflineProvider'
 import { useRoute, useSettings } from './state'
-import appPackage from '../../package.json'
+import { displayVersion } from '../version'
 
 const WorkflowPage = lazy(() => import('./WorkflowPage'))
 const WorkspacePage = lazy(() => import('./WorkspacePage'))
@@ -36,7 +36,7 @@ function Sidebar({ route, onNavigate }: { route: string; onNavigate?: () => void
     <nav className="nav-block category-nav" aria-label={t('Tool categories')}><div className="nav-label">{t('CATEGORIES')}</div>{activeCategories.map(key => link({ route: `category/${key}`, label: categories[key].name, icon: categories[key].icon }))}</nav>
     <div className="sidebar-bottom">
       <nav aria-label={t('Preferences')}>{secondary.map(link)}</nav>
-      <div className="rail-foot"><span className="online-dot" /> <span>{t('Local workspace')}</span><span className="version">v{appPackage.version}</span></div>
+      <div className="rail-foot"><span className="online-dot" /> <span>{t('Local workspace')}</span><span className="version">v{displayVersion}</span></div>
     </div>
   </div>
 }

@@ -2,7 +2,7 @@ import type { Category, Tool } from '../engine/types'
 import { field, numeric, packTool, select, textInput } from './manifests'
 
 type Details = Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool>
-const tool = (category: Category, icon: string) => (details: Details) => packTool('extras', '0.6.0', { category, icon, ...details })
+const tool = (category: Category, icon: string) => (details: Details) => packTool('extras', { category, icon, ...details })
 const dev = tool('developer', 'code')
 const text = tool('text', 'text')
 const design = tool('design', 'design')

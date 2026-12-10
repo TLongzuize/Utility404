@@ -2,6 +2,8 @@
 
 Audit remediation is on `audit-remediation`. The original `v1.0.0` tag points to `b5b70611587bf22cf5bc666e12666ec56d24f141`. Check the current revision with `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD`. The [audit report](AUDIT_REMEDIATION.md) has the issue-level checks and release status.
 
+The web shell and all 121 tool manifests display `1.0.0` from `src/version.ts`. Package metadata retains `1.1.0` for audit release provenance. Lint, type checking, 105 unit and integration tests, the production build and 180 browser tests passed. The local checkpoint is tagged `display-v1.0.0`.
+
 ## Verification
 
 Run a focused lane while editing. Run the full lane at a checkpoint.

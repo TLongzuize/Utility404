@@ -1,5 +1,9 @@
 # Project status
 
+## Display version
+
+The web shell and all 121 tool manifests display `1.0.0` from `src/version.ts`. Package metadata retains `1.1.0` for audit release provenance. Lint, type checking, 105 unit and integration tests, the production build and 180 browser tests passed. The local checkpoint is tagged `display-v1.0.0`.
+
 ## v1.1.0 — Audit release
 
 Completed the local engineering and verification scope for 26 of the 28 audit findings. The verified 121-tool build includes exact video and CSV output fixes, preflight workflow validation, localized audit paths, local data controls, ranked discovery and ordered batch review. Local packages include the exact Git source, web/PWA build, self-hosted server and two optional offline packs.

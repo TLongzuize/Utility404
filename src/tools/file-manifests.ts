@@ -6,7 +6,7 @@ const many = { min: 1, empty: true, batch: true }
 const zip = { ...file, accept: '.zip,application/zip', empty: false }
 const hash = select('algorithm', 'Hash algorithm', ['SHA-256', 'SHA-512'])
 const password = field('password', 'Passphrase', '', 'password')
-const tool = (details: Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool>) => packTool('files', '0.5.0', {
+const tool = (details: Pick<Tool, 'id' | 'name' | 'description'> & Partial<Tool>) => packTool('files', {
   category: 'files', icon: 'files', inputFormats: ['Any file'], outputFormats: ['File'], files: file, ...details,
 })
 

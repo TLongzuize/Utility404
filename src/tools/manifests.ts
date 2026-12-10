@@ -1,4 +1,5 @@
 import type { Category, Field, Pack, Tool } from '../engine/types'
+import { displayVersion } from '../version'
 
 export const categories: Record<Category, { name: string; icon: string; description: string }> = {
   pdf: { name: 'PDF Tools', icon: 'pdf', description: 'Organize and transform PDF documents.' },
@@ -26,10 +27,10 @@ export function define(details: Details): Tool {
     accessibility: 'Keyboard-accessible inputs and announced processing results.',
     validation: 'Rejects malformed input with an error message.',
     limitations: 'Input and output are held in device memory.',
-    version: '0.1.0',
     status: 'stable',
     fields: [],
     ...details,
+    version: displayVersion,
   }
 }
 
@@ -40,7 +41,7 @@ export const field = (id: string, label: string, initial = '', type: Field['type
   ({ id, label, type, initial, help })
 export const numeric = (id: string, label: string, initial: number, min = 0, max?: number, step = '1'): Field =>
   ({ id, label, type: 'number', initial: String(initial), min, max, step })
-export const packTool = (engine: Pack, version: string, details: Details) => define({ ...details, engine, version })
+export const packTool = (engine: Pack, details: Details) => define({ ...details, engine })
 
 const json = { ...textInput, label: 'JSON input', placeholder: '{ "key": "value" }' }
 const jsonSample = { text: '{"project":"Utility404","local":true,"tools":["text","developer"]}' }
