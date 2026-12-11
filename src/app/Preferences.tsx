@@ -1,5 +1,5 @@
 import { useLanguage } from './LanguageProvider'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 import { download } from '../components/download'
 import { useWorkspace } from './WorkspaceProvider'
@@ -33,6 +33,7 @@ export function Privacy({ settings, setSettings, toast }: PreferenceProps) {
   const [storage, setStorage] = useState<StorageEstimate>()
   const [workflows, setWorkflows] = useState(workflowStorageSummary)
   const [confirmation, confirm] = useState<Confirmation>()
+  const reviewWorkflows = useRef<HTMLAnchorElement>(null)
   const saved = state.files.filter(item => item.saved).length
   const workflowCounts = { workflows: workflows.workflows, textWorkflows: workflows.textWorkflows, textOptions: workflows.textOptions }
   useEffect(() => subscribeToWorkflows(() => setWorkflows(workflowStorageSummary())), [])
@@ -50,10 +51,11 @@ export function Privacy({ settings, setSettings, toast }: PreferenceProps) {
       <div className="preference-row"><div><h2>{t('Processing history')}</h2><p>{t('{count} job outcomes stored in this tab.', { count: state.history.length })}</p></div><button className="button secondary" disabled={!state.history.length} onClick={() => { workspace.clearHistory(); toast('Processing history cleared.') }}>{t('Clear processing history')}</button></div>
       <div className="preference-row"><div><h2>{t('Saved workflows')}</h2><p>{t(workflows.unreadable ? 'Saved workflow counts are unavailable.' : 'Saved definitions ({workflows}) · With text options ({textWorkflows}) · Text fields ({textOptions})', workflowCounts)}</p>
         <p>{t('Saved definitions can include text you entered in step options, such as a filename or watermark. Workflow input and results stay in the open workflow unless you save or export them.')}</p></div>
-        <div className="workspace-actions"><a className="text-link" href="#/workflows">{t('Review workflows')} <Icon name="arrow" size={16} /></a>
+        <div className="workspace-actions"><a ref={reviewWorkflows} className="text-link" href="#/workflows">{t('Review workflows')} <Icon name="arrow" size={16} /></a>
           <button className="button secondary" disabled={!workflows.exists} onClick={() => confirm({
             title: t('Delete saved workflows'),
             detail: t(workflows.unreadable ? 'Remove all stored workflow definitions from this browser.' : 'Remove the saved workflow definitions ({workflows}) and their text options ({textOptions}) from this browser. Settings and files have separate controls.', workflowCounts),
+            focusAfterConfirm: reviewWorkflows,
             action: async () => { await clearSavedWorkflows(); setWorkflows(workflowStorageSummary()); toast('Saved workflows deleted.') },
           })}>{t('Delete saved workflows')}</button></div>
       </div>

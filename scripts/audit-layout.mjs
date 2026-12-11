@@ -26,24 +26,24 @@ try {
     await page.evaluate(() => document.fonts.ready)
   }
   const shot = name => page.screenshot({ path: join(output, `${name}.png`), animations: 'disabled' })
+  const measureLayout = () => page.evaluate(() => {
+    const visible = [...document.querySelectorAll('main button, main select, main input:not([type=file]), main a')].filter(element => element.getClientRects().length > 0)
+    const cuts = visible.filter(element => {
+      const rect = element.getBoundingClientRect()
+      return rect.left < -1 || rect.right > innerWidth + 1
+    }).map(element => element.getAttribute('aria-label') ?? element.textContent.trim())
+    const bounds = selector => {
+      const rect = document.querySelector(selector)?.getBoundingClientRect()
+      return rect && { x: rect.x, y: rect.y, width: rect.width, height: rect.height, firstView: rect.y >= 0 && rect.bottom <= innerHeight }
+    }
+    return { windowWidth: innerWidth, pageWidth: document.documentElement.scrollWidth, cuts,
+      ...(location.hash.endsWith('/home') && { search: bounds('.home-discovery input'), tasks: bounds('.home-task-links') }) }
+  })
   for (const [width, height] of viewports) {
     await page.setViewportSize({ width, height })
     for (const route of routes) {
       await goto(route)
-      const layout = await page.evaluate(() => {
-        const visible = [...document.querySelectorAll('main button, main select, main input:not([type=file]), main a')].filter(element => element.getClientRects().length > 0)
-        const cuts = visible.filter(element => {
-          const rect = element.getBoundingClientRect()
-          return rect.left < -1 || rect.right > innerWidth + 1
-        }).map(element => element.getAttribute('aria-label') ?? element.textContent.trim())
-        const bounds = selector => {
-          const rect = document.querySelector(selector)?.getBoundingClientRect()
-          return rect && { x: rect.x, y: rect.y, width: rect.width, height: rect.height, firstView: rect.y >= 0 && rect.bottom <= innerHeight }
-        }
-        return { windowWidth: innerWidth, pageWidth: document.documentElement.scrollWidth, cuts,
-          ...(location.hash.endsWith('/home') && { search: bounds('.home-discovery input'), tasks: bounds('.home-task-links') }) }
-      })
-      observations.push({ width, height, route, ...layout })
+      observations.push({ width, height, route, locale: 'en', theme: 'light', ...await measureLayout() })
       if ([320, 390, 1440].includes(width) && ['home', 'tool/merge-pdf', 'workflows'].includes(route)) await shot(`${width}-${route.replaceAll('/', '-')}`)
     }
   }
@@ -72,12 +72,24 @@ try {
   await goto('settings')
   await page.getByLabel('Language', { exact: true }).selectOption('vi')
   await page.getByRole('heading', { name: 'Cài đặt', exact: true }).waitFor()
-  for (const [route, name, heading] of [
+  const localizedRoutes = [
     ['home', 'home', /Mọi thứ bạn cần/], ['tool/merge-pdf', 'merge', 'Gộp PDF'], ['workflows', 'workflow', 'Trình tạo quy trình'],
     ['workspace', 'workspace', 'Không gian tệp cục bộ'], ['privacy', 'privacy', 'Trung tâm quyền riêng tư'],
-  ]) {
+  ]
+  for (const [route, name, heading] of localizedRoutes) {
     await goto(route, heading)
     await shot(`390-vi-${name}`)
+  }
+  await goto('settings', 'Cài đặt')
+  await page.getByLabel('Chủ đề màu', { exact: true }).selectOption('dark')
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
+  for (const [width, height] of viewports.filter(([width]) => [320, 390, 768, 1440].includes(width))) {
+    await page.setViewportSize({ width, height })
+    for (const [route, name, heading] of localizedRoutes) {
+      await goto(route, heading)
+      observations.push({ width, height, route, locale: 'vi', theme: 'dark', ...await measureLayout() })
+      if (width === 390) await shot(`390-vi-dark-${name}`)
+    }
   }
   await writeFile(join(output, 'layout.json'), JSON.stringify({ browser: browser.version(), observations }, null, 2) + '\n')
   const failures = observations.filter(item => item.cuts.length > 0 || item.pageWidth > item.windowWidth ||

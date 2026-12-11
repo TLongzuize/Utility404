@@ -1,12 +1,13 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useLanguage } from '../app/LanguageProvider'
 import { Modal } from './Modal'
 
-export type Confirmation = { title: string; detail: ReactNode; action: () => void | Promise<void> }
+export type Confirmation = { title: string; detail: ReactNode; action: () => void | Promise<void>; focusAfterConfirm?: RefObject<HTMLElement | null> }
 
 export function ConfirmDialog({ confirmation, close }: { confirmation: Confirmation; close: () => void }) {
   const { t, error } = useLanguage()
   const cancel = useRef<HTMLButtonElement>(null)
+  const returnFocus = useRef<HTMLElement | null>(null)
   const ongoing = useRef(false)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
@@ -15,11 +16,15 @@ export function ConfirmDialog({ confirmation, close }: { confirmation: Confirmat
     ongoing.current = true
     setBusy(true)
     setFailure('')
-    try { await confirmation.action(); close() }
+    try {
+      await confirmation.action()
+      returnFocus.current = confirmation.focusAfterConfirm?.current ?? null
+      close()
+    }
     catch (cause) { setFailure(error(cause)) }
     finally { ongoing.current = false; setBusy(false) }
   }
-  return <Modal title={confirmation.title} close={() => { if (!ongoing.current) close() }} initialFocus={cancel}>
+  return <Modal title={confirmation.title} close={() => { if (!ongoing.current) close() }} initialFocus={cancel} returnFocus={returnFocus}>
     <p className="modal-description">{confirmation.detail}</p>
     {failure && <p role="alert" className="error">{failure}</p>}
     <div className="panel-actions">

@@ -117,6 +117,59 @@ test('U404-007 and U404-019 Vietnamese audited paths stay readable at 320 and 39
   await expect(page.getByRole('alert')).not.toContainText('{code}')
 })
 
+test('R4 UI keeps Vietnamese controls and keyboard focus through mobile deletion and video errors', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/settings')
+  await page.getByLabel('Language', { exact: true }).selectOption('vi')
+  await expect(page.getByRole('heading', { name: 'Cài đặt' })).toBeVisible()
+  await page.getByLabel('Chủ đề màu', { exact: true }).selectOption('dark')
+  await page.goto('/#/home')
+  const theme = page.getByRole('button', { name: 'Đổi giao diện màu' })
+  await expect(theme).toHaveAttribute('title', 'Đổi giao diện màu')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await theme.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+
+  await page.goto('/#/tool/video-frame')
+  await expect(page.getByLabel('Thời điểm lấy khung hình (giây)')).toBeVisible()
+  await choose(page, 'Chọn tệp').setInputFiles({
+    name: 'bad.webm', mimeType: 'video/webm', buffer: Buffer.from('Synthetic malformed video'),
+  })
+  await run(page, 'Chạy công cụ').click()
+  await expect(page.getByRole('alert')).toContainText('Trình duyệt không thể giải mã hoặc tua video này.')
+
+  await page.goto('/#/workflows')
+  const preset = 'Đổi kích thước ảnh và tạo PDF'
+  await page.getByRole('button', { name: preset, exact: true }).click()
+  await expect(page.getByLabel('Tên quy trình')).toHaveValue(preset)
+  await expect(page.getByRole('region', { name: 'Thao tác quy trình' })).toBeFocused()
+  await page.getByRole('button', { name: 'Lưu quy trình trên thiết bị', exact: true }).click()
+  await expect(page.locator('.file-list').getByRole('button', { name: preset, exact: true })).toBeVisible()
+
+  const confirmRemoval = async (trigger: Locator, next: Locator) => {
+    await expect(trigger).toBeEnabled()
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByRole('button', { name: 'Hủy', exact: true })).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(dialog.getByRole('button', { name: 'Xác nhận', exact: true })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(dialog).toHaveCount(0)
+    await expect(next).toBeFocused()
+  }
+  await page.goto('/#/workspace')
+  await choose(page, 'Thêm tệp từ thiết bị').setInputFiles(raster())
+  await expect(page.getByText('gradient.png', { exact: true })).toBeVisible()
+  await confirmRemoval(page.getByRole('button', { name: 'Xóa tất cả tệp' }), page.getByRole('button', { name: 'Thêm tệp', exact: true }))
+  await expect(page.getByText('gradient.png', { exact: true })).toHaveCount(0)
+
+  await page.goto('/#/privacy')
+  await confirmRemoval(page.getByRole('button', { name: 'Xóa quy trình đã lưu' }), page.getByRole('link', { name: 'Xem quy trình' }))
+  await expect(page.getByRole('button', { name: 'Xóa quy trình đã lưu' })).toBeDisabled()
+})
+
 test('U404-008 saved workflow text counts, cancel, exact deletion and settings isolation', async ({ page }) => {
   const key = 'utility404.workflows'
   const marker = 'Synthetic review watermark'

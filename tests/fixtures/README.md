@@ -2,7 +2,7 @@ The tiny test videos and audio are synthetic and may be redistributed under MIT.
 
 `audit-red-blue.webm` is the synthetic audit fixture (VP9, 10 fps, 64 × 48 pixels, two seconds). The first second is red and the second is blue. The audit identifies its fixtures as synthetic. `audit-red-blue.mp4` is a local H.264 Baseline transcode of the same fixture. Only the media files are used in tests.
 
-`red-blue-1fps.webm` is a locally generated R2 regression fixture (VP9, 64 × 48, two seconds). Two FFmpeg color frames at 0 and 1 s provide red and blue. `red-blue-vfr.mp4` is a synthetic H.264 Baseline transcode of four frames from `audit-red-blue.webm`, with timestamps at 0, 0.2, 1 and 1.9 s and explicit sample durations in the MP4 track.
+`red-blue-1fps.webm` is the original synthetic R2 reaudit fixture (VP9, 64 × 48, two seconds). R4 restores the exact bytes from the audit bundle, SHA-256 `c8a0b8089ded0fc6b33b2e09e9c49f9f37cef1046422c21fd70b7a79241b01e9`. The red frame starts at 0 and the blue frame starts at 1 s. `red-blue-vfr.mp4` is a synthetic H.264 Baseline transcode of four frames from `audit-red-blue.webm`, with timestamps at 0, 0.2, 1 and 1.9 s and explicit sample durations in the MP4 track.
 
 `audit-red-alpha.png`, `audit-green.webp` and `audit-tone.wav` are synthetic assets from the audit bundle. The workflow tests check ZIP entries, format signatures, PCM geometry and audio peak.
 

@@ -1,5 +1,21 @@
 # Project status
 
+## v1.0.0-r4 — Release closeout candidate
+
+R4 starts from `002868b5ec5a65faae766f82c633c7c4605c4b71` on `audit-remediation`. The application, tool metadata and package filenames remain at version `1.0.0` with 121 stable tools. The R3 tag and packages are retained.
+
+| Item | Evidence |
+| --- | --- |
+| R3-01 | The audit's 0.75 s PNG contains a blue center pixel even though the red MP4 sample covers 0.20–1.00 s. The unchanged R3 failed 4 of 6 serial WebKit runs, including at 0.75 s. Local instrumentation correlated a late first-presentation callback with the wrong draw. R4 records the initial presentation and requires a newer frame count for each completed seek. On R4, 20 serial WebKit runs passed. Every 0.75 s PNG center was RGBA `[253, 0, 0, 255]`. |
+| R2-01 | R4 restores the byte-identical original 1 fps WebM from the R2 and R3 audit bundle. Its SHA-256 is `c8a0b8089ded0fc6b33b2e09e9c49f9f37cef1046422c21fd70b7a79241b01e9`. The same tests verify frame boundaries, older audit videos, repeated seeks and contact sheets. |
+| R2-02 and R2-03 | The browser suite checks cross-tab deletion and saves, exact standalone and workflow CSV downloads, and multiline text protection. |
+| UI and accessibility | Vietnamese video labels and errors, localized workflow presets, the Home theme tooltip, and focus after confirmed deletion are covered by a mobile keyboard regression. The layout sweep includes 20 Vietnamese dark-mode checks across four viewport sizes. |
+| R2-04 and packaging | The five archived R2 and R3 packages match their SHA-256 manifests and pass the archive verifier. Both source ZIPs also match their Git tag archives byte for byte. Upgrade tests use the original Web/PWA ZIPs. Candidate provenance and checks are generated in `release/v1.0.0-r4/`. |
+
+Clean install, lint, strict TypeScript, 106 unit and integration tests, and the production build passed. Full E2E passed 200 tests, 50 each on Chromium, Pixel 7 emulation, Firefox and WebKit, with no failures or skips. The 40 focused checks, 20 sequential WebKit VFR runs, and 160 layout checks passed. R2-to-R3 packed upgrades and the R3-to-R4 production build preflight each passed on all four profiles with saved workflows and workspace files. npm reported zero known dependency advisories. The release directory records the packed upgrade and archive checks.
+
+Public release remains pending owner approval and a naming decision. The selected HTTPS origin, physical iOS and Android devices, and screen readers also require verification. Historical records below describe the evidence available at each checkpoint.
+
 ## v1.0.0-r3 — Reaudit candidate
 
 This rebuild starts from `v1.0.0-r2` at `2bfe895a60ff65d5dde57985e07110efee6200d4`. Utility404's displayed and package version stays `1.0.0`, with 121 stable tools. Git identifies the candidate as `v1.0.0-r3` on `audit-remediation`.

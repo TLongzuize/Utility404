@@ -170,7 +170,7 @@ export function App() {
         <nav className="breadcrumbs" aria-label={t('Breadcrumb')}><a href="#/home">{t('Workspace')}</a><Icon name="chevron" size={14} />{tool && <><a className="crumb-category" href={`#/category/${tool.category}`}>{t(categories[tool.category].name)}</a><span className="crumb-category"><Icon name="chevron" size={14} /></span></>}<span aria-current="page">{crumb}</span></nav>
         <div className="top-actions">
           <button ref={searchTrigger} className="top-search" onClick={() => setDialog('search')} aria-label={t('Search all tools')}><Icon name="search" size={18} /><span>{t('Search tools…')}</span><kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd></button>
-          <span className="top-divider" /><button className="icon-button theme-trigger" aria-label={t('Toggle color theme')} title="Toggle color theme" onClick={themeToggle}><Icon name="moon" size={19} /><Icon name="sun" size={19} /></button>
+          <span className="top-divider" /><button className="icon-button theme-trigger" aria-label={t('Toggle color theme')} title={t('Toggle color theme')} onClick={themeToggle}><Icon name="moon" size={19} /><Icon name="sun" size={19} /></button>
         </div>
       </header>
       {!online && <div className="offline-banner" role="status"><Icon name="offline" size={17} /> {t('You’re offline. Cached tools are available.')}</div>}

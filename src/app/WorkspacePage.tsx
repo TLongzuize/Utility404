@@ -20,6 +20,7 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
   const [exporting, setExporting] = useState(false)
   const [confirmation, confirm] = useState<Confirmation>()
   const picker = useRef<HTMLInputElement>(null)
+  const addFiles = useRef<HTMLButtonElement>(null)
   const zipController = useRef<AbortController | null>(null)
   useEffect(() => () => zipController.current?.abort(), [])
   const selected = state.files.filter(item => checked.includes(item.id))
@@ -38,6 +39,7 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
       detail: t(all
         ? 'Remove {temp} temporary files and {saved} saved copies shown here. This also clears the previous undo and any pending transfer. Queue inputs and results already open in a tool stay in this tab.'
         : 'Remove {temp} temporary files and {saved} saved copies shown here. Undo is available for the temporary files only.', { temp: chosen.length - stored, saved: stored }),
+      focusAfterConfirm: addFiles,
       action: async () => { await remove(); toast(success) },
     })
   }
@@ -70,7 +72,7 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
         workspace.add(Array.from(event.target.files ?? [])); event.target.value = ''
       }} />
       <div className="panel workspace-panel">
-        <div className="section-heading"><div><h2>{t('Workspace files')}</h2><p>{t('{count} files · {size}', { count: state.files.length, size: size(total) })}</p></div><button className="button primary" onClick={() => picker.current?.click()}><Icon name="plus" size={17} /> {t('Add files')}</button></div>
+        <div className="section-heading"><div><h2>{t('Workspace files')}</h2><p>{t('{count} files · {size}', { count: state.files.length, size: size(total) })}</p></div><button ref={addFiles} className="button primary" onClick={() => picker.current?.click()}><Icon name="plus" size={17} /> {t('Add files')}</button></div>
         {state.files.length ? <>
           <div className="workspace-actions">
             <button className="button secondary" disabled={!selected.length} onClick={() => setSending(true)}><Icon name="arrow" size={17} /> {t('Send to tool')}</button>

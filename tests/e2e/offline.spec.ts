@@ -93,11 +93,11 @@ test('serves a project subdirectory and activates an available worker update on 
   } finally { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())) }
 })
 
-// Point to the extracted, verified R2 package to replay the real release transition.
-const baseline = process.env.UTILITY404_R2_SITE
-if (baseline) test('R2-04 upgrades the real R2 package with saved workflows and offline processing', async ({ page, context }, info) => {
+// Point to extracted, verified packages to replay a real release transition.
+const baseline = process.env.UTILITY404_UPGRADE_FROM ?? process.env.UTILITY404_R2_SITE
+if (baseline) test('Packed PWA upgrade preserves saved workflows and offline processing', async ({ page, context }, info) => {
   test.setTimeout(90_000)
-  const candidate = process.env.UTILITY404_R3_SITE ?? 'dist'
+  const candidate = process.env.UTILITY404_UPGRADE_TO ?? process.env.UTILITY404_R3_SITE ?? 'dist'
   const build = async (directory: string) => {
     const source = await readFile(join(directory, 'sw.js'), 'utf8')
     const identifier = /"identifier":"([a-f0-9]+)"/.exec(source)?.[1]
@@ -129,7 +129,7 @@ if (baseline) test('R2-04 upgrades the real R2 package with saved workflows and 
     })
     const privacy = await context.newPage()
     const definition = {
-      type: 'utility404-workflow', version: 1, name: 'Saved on R2',
+      type: 'utility404-workflow', version: 1, name: 'Saved before upgrade',
       steps: [{ tool: 'json-formatter', options: {} }],
     }
     const saved = page.getByRole('button', { name: definition.name, exact: true })
@@ -140,6 +140,14 @@ if (baseline) test('R2-04 upgrades the real R2 package with saved workflows and 
     await expect(page.getByLabel('Workflow name')).toHaveValue(definition.name)
     await page.getByRole('button', { name: 'Save workflow locally' }).click()
     await expect(saved).toBeVisible()
+    const workspaceName = 'saved-before-upgrade.txt'
+    const workspaceBytes = Buffer.from('Utility404 saved workspace bytes')
+    await privacy.goto(`${app}#/workspace`)
+    await privacy.getByLabel('Add files from device').setInputFiles({ name: workspaceName, mimeType: 'text/plain', buffer: workspaceBytes })
+    await privacy.getByRole('button', { name: 'Enable file saving' }).click()
+    await privacy.getByRole('checkbox', { name: `Select ${workspaceName}` }).check()
+    await privacy.getByRole('button', { name: 'Save selected locally' }).click()
+    await expect(privacy.getByText(/Saved locally/)).toBeVisible()
     await privacy.goto(`${app}#/privacy`)
     await expect(privacy.getByText(/foundation tools are ready offline/)).toBeVisible()
     await privacy.getByRole('button', { name: 'Install PDF pack' }).click()
@@ -171,6 +179,12 @@ if (baseline) test('R2-04 upgrades the real R2 package with saved workflows and 
     await page.getByRole('button', { name: 'Run workflow', exact: true }).click()
     await expect(page.getByLabel('Workflow result text')).toHaveValue('{\n  "upgraded": true\n}')
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('utility404.workflows')!))).toEqual([definition])
+    await page.goto(`${app}#/workspace`)
+    await expect(page.getByText(workspaceName, { exact: true })).toBeVisible()
+    const [workspaceDownload] = await Promise.all([
+      page.waitForEvent('download'), page.getByRole('button', { name: `Download ${workspaceName}` }).click(),
+    ])
+    expect(await readFile((await workspaceDownload.path())!)).toEqual(workspaceBytes)
 
     await context.setOffline(false)
     await privacy.getByRole('button', { name: 'Install PDF pack' }).click()
@@ -185,6 +199,6 @@ if (baseline) test('R2-04 upgrades the real R2 package with saved workflows and 
     await page.getByRole('button', { name: 'Run tool', exact: true }).click()
     await expect(page.getByAltText('Preview of upgrade-page-1.png')).toBeVisible({ timeout: 9_000 })
     expect(external).toEqual([])
-    await info.attach('upgrade-builds', { body: JSON.stringify({ before, after, definition, external }), contentType: 'application/json' })
+    await info.attach('upgrade-builds', { body: JSON.stringify({ before, after, definition, savedFile: workspaceName, external }), contentType: 'application/json' })
   } finally { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())) }
 })

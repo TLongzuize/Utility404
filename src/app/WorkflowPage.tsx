@@ -55,6 +55,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
   const choose = (next: Workflow) => {
     update(() => ({ ...next, steps: next.steps.map(step => ({ ...step, options: { ...step.options } })) }))
   }
+  const choosePreset = (preset: Workflow) => choose({ ...preset, name: t(preset.name) })
   const move = (index: number, direction: number) => update(current => {
     const steps = [...current.steps]
     const other = index + direction
@@ -127,7 +128,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
   const useSample = async (preset: Workflow, kind: 'image' | 'archive' | 'text') => {
     try {
       const sample = await workflowExample(kind)
-      choose(preset)
+      choosePreset(preset)
       setFiles(sample.files)
       setText(sample.text)
       actionPanel.current?.focus()
@@ -209,7 +210,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
             const details = presetDetails[index]
             const example = 'example' in details ? details.example : undefined
             return <article key={preset.name} className="workflow-preset">
-              <h3><button className="quiet-button workflow-preset-name" disabled={busy} onClick={() => { choose(preset); actionPanel.current?.focus() }}>{t(preset.name)}</button></h3>
+              <h3><button className="quiet-button workflow-preset-name" disabled={busy} onClick={() => { choosePreset(preset); actionPanel.current?.focus() }}>{t(preset.name)}</button></h3>
               <dl>
                 <div><dt>{t('Input')}</dt><dd>{t(details.input)}</dd></div>
                 <div><dt>{t('Output')}</dt><dd>{t(details.output)}</dd></div>

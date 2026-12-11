@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.0-r4 — Release closeout candidate
+
+- Confirm the first video presentation before seeking and require a newer compositor frame for each completed seek. This prevents a delayed WebKit callback from approving a different frame in variable-frame-rate MP4s.
+- Restore the exact R2 1 fps WebM audit fixture. Check the PNG downloads, timestamp boundary, contact sheets and decoder cancellation.
+- Complete Vietnamese controls and decode messages on the audited video path, use localized workflow preset names, and restore keyboard focus after clearing workspace files or saved workflows.
+- Replay updates from the original packages with saved workflows and workspace files. See [project status](PROJECT_STATUS.md) for the release gates and evidence.
+
 ## v1.0.0-r3 — Reaudit candidate
 
 - Synchronize saved workflow definitions across tabs and apply writes to the latest saved list. Open drafts remain in their own tab. The storage key and Workflow JSON v1 format are unchanged.
