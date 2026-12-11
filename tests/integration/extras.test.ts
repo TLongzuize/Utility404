@@ -52,6 +52,12 @@ test('U404-002 CSV keeps numeric tokens, key order, Unicode, empty cells and for
   await expect(invoke('json-to-csv', { text: '[{"unsupported":{"child":1}}]' })).rejects.toThrow('scalar')
 })
 
+test('R2-03 CSV quotes multiline text with and without text-field protection', async () => {
+  const text = JSON.stringify([{ '\nleading LF': '\rleading CR', plain: 'first\nsecond' }])
+  expect((await invoke('json-to-csv', { text })).text).toBe(`"'\nleading LF",plain\r\n"'\rleading CR","first\nsecond"`)
+  expect((await invoke('json-to-csv', { text, spreadsheet: 'false' })).text).toBe(`"\nleading LF",plain\r\n"\rleading CR","first\nsecond"`)
+})
+
 test('U404-004 mean is correctly rounded even when large values cancel', async () => {
   for (const text of [
     '-10000000000000000 1 10000000000000000', '10000000000000000 -10000000000000000 1', '1 10000000000000000 -10000000000000000',

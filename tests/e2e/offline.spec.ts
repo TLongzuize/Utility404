@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
-import { extname } from 'node:path'
+import { extname, join } from 'node:path'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
 import { expect, test } from '@playwright/test'
 
@@ -90,5 +90,101 @@ test('serves a project subdirectory and activates an available worker update on 
         return current.some(cache => previous.includes(cache))
       }).toBe(false)
     }
+  } finally { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())) }
+})
+
+// Point to the extracted, verified R2 package to replay the real release transition.
+const baseline = process.env.UTILITY404_R2_SITE
+if (baseline) test('R2-04 upgrades the real R2 package with saved workflows and offline processing', async ({ page, context }, info) => {
+  test.setTimeout(90_000)
+  const candidate = process.env.UTILITY404_R3_SITE ?? 'dist'
+  const build = async (directory: string) => {
+    const source = await readFile(join(directory, 'sw.js'), 'utf8')
+    const identifier = /"identifier":"([a-f0-9]+)"/.exec(source)?.[1]
+    if (!identifier) throw new Error(`Missing build identifier in ${directory}`)
+    return identifier
+  }
+  const before = await build(baseline)
+  const after = await build(candidate)
+  expect(after).not.toBe(before)
+  let site = baseline
+  const server = createServer(async (request, response) => {
+    const member = /^\/utility404\/([a-zA-Z0-9_./-]*)$/.exec(new URL(request.url ?? '/', 'http://localhost').pathname)?.[1]
+    if (member === undefined || member.split('/').includes('..')) { response.writeHead(404).end(); return }
+    const route = member || 'index.html'
+    try {
+      const data = await readFile(join(site, route))
+      response.writeHead(200, { 'Content-Type': mime[extname(route)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' }).end(data)
+    } catch { response.writeHead(404).end() }
+  })
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+  try {
+    const address = server.address()
+    if (!address || typeof address === 'string') throw new Error('Missing upgrade fixture server port')
+    const origin = `http://127.0.0.1:${address.port}`
+    const app = `${origin}/utility404/`
+    const external: string[] = []
+    context.on('request', request => {
+      if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== origin) external.push(request.url())
+    })
+    const privacy = await context.newPage()
+    const definition = {
+      type: 'utility404-workflow', version: 1, name: 'Saved on R2',
+      steps: [{ tool: 'json-formatter', options: {} }],
+    }
+    const saved = page.getByRole('button', { name: definition.name, exact: true })
+    await page.goto(`${app}#/workflows`)
+    await page.getByLabel('Import workflow file').setInputFiles({
+      name: 'saved.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(definition)),
+    })
+    await expect(page.getByLabel('Workflow name')).toHaveValue(definition.name)
+    await page.getByRole('button', { name: 'Save workflow locally' }).click()
+    await expect(saved).toBeVisible()
+    await privacy.goto(`${app}#/privacy`)
+    await expect(privacy.getByText(/foundation tools are ready offline/)).toBeVisible()
+    await privacy.getByRole('button', { name: 'Install PDF pack' }).click()
+    await expect(privacy.getByText('Offline pack installed.', { exact: true })).toBeVisible({ timeout: 20_000 })
+    expect(await page.evaluate(() => caches.keys())).toEqual(expect.arrayContaining([
+      expect.stringContaining(`${before}:app`), expect.stringContaining(`${before}:pack:pdf`),
+    ]))
+
+    site = candidate
+    const activate = privacy.getByRole('button', { name: 'Reload to update' })
+    const check = privacy.getByRole('button', { name: 'Check for updates' })
+    await expect(check.or(activate)).toBeVisible()
+    if (await check.isVisible()) await check.evaluate(button => {
+      if (button.textContent?.trim() === 'Check for updates') (button as HTMLButtonElement).click()
+    }).catch(() => {})
+    await expect(activate).toBeVisible({ timeout: 15_000 })
+    await Promise.all([privacy.waitForEvent('framenavigated', { predicate: frame => frame === privacy.mainFrame() }), activate.click()])
+    await expect(privacy.getByText(/foundation tools are ready offline/)).toBeVisible()
+    await expect(privacy.getByText(/Saved definitions \(1\)/)).toBeVisible()
+    await expect.poll(async () => {
+      const caches = await privacy.evaluate(() => window.caches.keys())
+      return { active: caches.some(key => key.includes(`${after}:app`)), oldCaches: caches.some(key => key.includes(before)) }
+    }).toEqual({ active: true, oldCaches: false })
+
+    await context.setOffline(true)
+    await page.reload()
+    await saved.click()
+    await page.getByLabel('Workflow input text').fill('{"upgraded":true}')
+    await page.getByRole('button', { name: 'Run workflow', exact: true }).click()
+    await expect(page.getByLabel('Workflow result text')).toHaveValue('{\n  "upgraded": true\n}')
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('utility404.workflows')!))).toEqual([definition])
+
+    await context.setOffline(false)
+    await privacy.getByRole('button', { name: 'Install PDF pack' }).click()
+    await expect(privacy.getByText('Offline pack installed.', { exact: true })).toBeVisible({ timeout: 20_000 })
+    await context.setOffline(true)
+    await page.goto(`${app}#/tool/preview-pdf`)
+    await page.reload()
+    await expect(page.getByText('Ready offline', { exact: true })).toBeVisible()
+    const document = await PDFDocument.create()
+    document.addPage([160, 90])
+    await page.getByLabel('Choose files', { exact: true }).setInputFiles({ name: 'upgrade.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await document.save()) })
+    await page.getByRole('button', { name: 'Run tool', exact: true }).click()
+    await expect(page.getByAltText('Preview of upgrade-page-1.png')).toBeVisible({ timeout: 9_000 })
+    expect(external).toEqual([])
+    await info.attach('upgrade-builds', { body: JSON.stringify({ before, after, definition, external }), contentType: 'application/json' })
   } finally { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())) }
 })

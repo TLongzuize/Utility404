@@ -4,6 +4,59 @@ import { PDFDocument } from 'pdf-lib'
 import { expect, test } from '@playwright/test'
 import { raster } from './fixtures'
 
+const savedWorkflowKey = 'utility404.workflows'
+const textWorkflow = (name: string) => ({ type: 'utility404-workflow', version: 1, name, steps: [
+  { tool: 'json-to-csv', options: {} },
+] })
+
+test('R2-02 Privacy Center deletion syncs across tabs without changing the active draft', async ({ page, context }) => {
+  const other = await context.newPage()
+  const deleted = textWorkflow('Previously saved')
+  await page.goto('/#/workflows')
+  await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify([value])), { key: savedWorkflowKey, value: deleted })
+  await page.reload()
+  const saved = page.getByRole('button', { name: deleted.name, exact: true })
+  await saved.click()
+  await expect(page.getByLabel('Workflow name')).toHaveValue(deleted.name)
+
+  await other.goto('/#/privacy')
+  await other.getByRole('button', { name: 'Delete saved workflows' }).click()
+  await other.getByRole('dialog').getByRole('button', { name: 'Confirm' }).click()
+  await expect(other.getByText(/Saved definitions \(0\)/)).toBeVisible()
+  await expect(saved).toHaveCount(0)
+  await expect(page.getByLabel('Workflow name')).toHaveValue(deleted.name)
+
+  const replacement = textWorkflow('Replacement draft')
+  await page.getByLabel('Workflow name').fill(replacement.name)
+  await page.getByRole('button', { name: 'Save workflow locally' }).click()
+  await expect(other.getByText(/Saved definitions \(1\)/)).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: replacement.name, exact: true })).toBeVisible()
+  await expect(saved).toHaveCount(0)
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), savedWorkflowKey)).toEqual([replacement])
+})
+
+test('R2-02 different tabs retain both saves even before a storage event is delivered', async ({ page, context }) => {
+  const other = await context.newPage()
+  // Delay the second tab's notification to exercise a save from an out-of-date list.
+  await other.addInitScript(() => window.addEventListener('storage', event => event.stopImmediatePropagation(), { capture: true }))
+  const definitions = [textWorkflow('First tab'), textWorkflow('Second tab')]
+  for (const [index, tab] of [page, other].entries()) {
+    await tab.goto('/#/workflows')
+    await tab.getByLabel('Import workflow file').setInputFiles({
+      name: 'workflow.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(definitions[index])),
+    })
+    await expect(tab.getByLabel('Workflow name')).toHaveValue(definitions[index].name)
+  }
+  await page.getByRole('button', { name: 'Save workflow locally' }).click()
+  await expect(page.getByRole('button', { name: definitions[0].name, exact: true })).toBeVisible()
+  await other.getByRole('button', { name: 'Save workflow locally' }).click()
+  await expect(page.getByRole('button', { name: definitions[1].name, exact: true })).toBeVisible()
+  await other.reload()
+  for (const definition of definitions) await expect(other.getByRole('button', { name: definition.name, exact: true })).toBeVisible()
+  expect(await other.evaluate(key => JSON.parse(localStorage.getItem(key)!), savedWorkflowKey)).toEqual(definitions)
+})
+
 test('imports a declared workflow, runs its file steps and downloads a valid PDF', async ({ page }) => {
   const json = { type: 'utility404-workflow', version: 1, name: 'Resize then PDF', steps: [
     { tool: 'image-resize', options: { width: '8', height: '8' } },

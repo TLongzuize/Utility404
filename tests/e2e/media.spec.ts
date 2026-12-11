@@ -147,6 +147,33 @@ test('U404-001 U404-023 WebM: exact PNG pixels across repeated seeks, boundaries
   expectVideoColor(sheet.pixels[1], 'blue')
 })
 
+for (const [stem, extension] of [['red-blue-1fps', 'webm'], ['red-blue-vfr', 'mp4']]) test(`R2-01 ${stem} downloads respect long frames, the boundary and repeated sheet seeks`, async ({ page }) => {
+  const name = `${stem}.${extension}`
+  const file = { name, mimeType: `video/${extension}`, buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)) }
+  await page.goto('/#/tool/video-frame')
+  await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
+  for (const [time, color] of [['0.10', 'red'], ['0.75', 'red'], ['1.10', 'blue'], ['1.75', 'blue'], ['0.999', 'red'], ['1', 'blue']] as const) {
+    await page.getByLabel('Frame time (seconds)').fill(time)
+    await page.getByRole('button', { name: 'Run tool' }).click()
+    const output = await readVideoPng(page, `${stem}-frame.png`, [[32, 24]])
+    expect([output.width, output.height]).toEqual([64, 48])
+    expectVideoColor(output.pixels[0], color)
+  }
+
+  await page.goto('/#/tool/video-thumbnails')
+  await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
+  await page.getByLabel('Thumbnail width (pixels)', { exact: true }).fill('64')
+  for (const count of [2, 6]) {
+    await page.getByLabel('Thumbnail count', { exact: true }).fill(String(count))
+    await page.getByLabel('Columns', { exact: true }).fill(String(count))
+    await page.getByRole('button', { name: 'Run tool' }).click()
+    const sheet = await readVideoPng(page, `${stem}-thumbnails.png`, Array.from({ length: count }, (_, index) => [index * 64 + 32, 24]))
+    expect([sheet.width, sheet.height]).toEqual([64 * count, 48])
+    sheet.pixels.forEach((pixel, index) => expectVideoColor(pixel, index < count / 2 ? 'red' : 'blue'))
+    await expect(page.locator('.frame-decoder')).toHaveCount(0)
+  }
+})
+
 test('U404-001 H.264 pixels when available and bounded fallback without frame callbacks', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(HTMLVideoElement.prototype, 'requestVideoFrameCallback', { configurable: true, value: undefined })
@@ -162,17 +189,24 @@ test('U404-001 H.264 pixels when available and bounded fallback without frame ca
   expectVideoColor((await readVideoPng(page, 'audit-red-blue-frame.png', [[32, 24]])).pixels[0], 'blue')
 })
 
-test('U404-001 unconfirmed video seek fails with recovery and cancel removes decoder and object URL', async ({ page }) => {
+test('U404-001 stale presentation cannot confirm a seek and cancel removes decoder and object URL', async ({ page }) => {
   await page.addInitScript(() => {
     const revoke = URL.revokeObjectURL
     URL.revokeObjectURL = url => {
       if (url === document.documentElement.dataset.auditDecoder) document.documentElement.dataset.auditRevoked = 'yes'
       revoke(url)
     }
-    HTMLVideoElement.prototype.requestVideoFrameCallback = function () {
+    const sent = new WeakSet<HTMLVideoElement>()
+    HTMLVideoElement.prototype.requestVideoFrameCallback = function (callback) {
       document.documentElement.dataset.auditDecoder = this.src
-      return 18
+      if (sent.has(this)) return 0
+      sent.add(this)
+      return window.setTimeout(() => callback(performance.now(), {
+        mediaTime: 1.4, presentationTime: -1, expectedDisplayTime: 0,
+        width: 64, height: 48, presentedFrames: 1,
+      }), 0)
     }
+    HTMLVideoElement.prototype.cancelVideoFrameCallback = id => window.clearTimeout(id)
   })
   await page.goto('/#/tool/video-frame')
   await page.getByLabel('Choose files', { exact: true }).setInputFiles({ name: 'audit-red-blue.webm', mimeType: 'video/webm', buffer: await readFile(new URL('../fixtures/audit-red-blue.webm', import.meta.url)) })

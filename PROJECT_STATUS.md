@@ -1,5 +1,20 @@
 # Project status
 
+## v1.0.0-r3 — Reaudit candidate
+
+This rebuild starts from `v1.0.0-r2` at `2bfe895a60ff65d5dde57985e07110efee6200d4`. Utility404's displayed and package version stays `1.0.0`, with 121 stable tools. Git identifies the candidate as `v1.0.0-r3` on `audit-remediation`.
+
+| Finding | Local verification |
+| --- | --- |
+| R2-02 | Two browser tabs verify Privacy Center deletion, a preserved open draft, and two distinct saves with delayed cross-tab notification. The saved list and persisted JSON are checked after reload. |
+| R2-01 | PNG pixels are checked at 0.10, 0.75, 1.10 and 1.75 seconds, around the 1 s boundary, and in repeated and two-tile sheet seeks. The suite covers a locally generated 1 fps WebM, a variable-frame-rate MP4, the original red/blue audit videos and cancellation. |
+| R2-03 | CSV downloads from the standalone tool and Workflow Builder preserve numeric lexemes and quote protected multiline headers and cells. The integration suite also checks the protection toggle. |
+| R2-04 | The local release directory contains the source, web/PWA, self-hosted, PDF and all-engine offline packages. The release records contain the commit and SHA-256 digests. The real-package browser replay checks that an R2 saved workflow survives activation and runs offline, then verifies PDF processing offline after reinstalling the build-specific pack. |
+
+Clean install, lint, strict TypeScript, 106 unit and integration tests, and the production build passed. All 196 browser tests passed, with 49 each on Chromium, Pixel 7 emulation, Firefox and WebKit. The upgrade preflight passed in those four profiles. The Chromium layout sweep passed 140 checks at 10 viewports, and npm reported zero known dependency advisories. The local release directory includes test and package verification records.
+
+The R2 reaudit ZIP was unavailable in this workspace. The findings above use the issue descriptions supplied in the implementation request and the local regression fixtures. Publication, the owner naming decision, actual HTTPS response verification, and physical-device and assistive-technology checks remain pending.
+
 ## v1.0.0 — Version alignment
 
 Utility404 and its 121 tools all take version `1.0.0` from the package metadata. The numbered Git tag `v1.0.0-r2` identifies this rebuild and its separately verified archives in `release/v1.0.0-r2/`. Lint, type checking, 105 unit and integration tests, the production build and 180 browser tests passed.

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.0-r3 — Reaudit candidate
+
+- Synchronize saved workflow definitions across tabs and apply writes to the latest saved list. Open drafts remain in their own tab. The storage key and Workflow JSON v1 format are unchanged.
+- Confirm paused frame extraction after accurate seeks for low and variable frame rates. Preserve bounded failures, cancellation and decoder cleanup.
+- Protect multiline text fields and headers in JSON-to-CSV downloads while retaining CSV quoting and exact number tokens.
+- Align release-readiness documentation with app version `1.0.0` and the numbered rebuild tag. See [project status](PROJECT_STATUS.md) for local verification and pending public checks.
+
 ## v1.0.0 — Version alignment
 
 Utility404 and its 121 tools all take version `1.0.0` from the package metadata. The numbered Git tag `v1.0.0-r2` identifies this rebuild and its separately verified archives in `release/v1.0.0-r2/`. Lint, type checking, 105 unit and integration tests, the production build and 180 browser tests passed.

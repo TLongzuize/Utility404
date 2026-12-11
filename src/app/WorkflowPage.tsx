@@ -11,7 +11,7 @@ import { categories } from '../tools/manifests'
 import { Icon } from './icons'
 import { useWorkspace } from './WorkspaceProvider'
 
-import { readWorkflowStorage, workflowStorageKey } from '../engine/workflow-storage'
+import { readWorkflowStorage, subscribeToWorkflows, updateSavedWorkflow } from '../engine/workflow-storage'
 import { messageDetail, type UserMessage } from '../engine/messages'
 import { supportsFile } from '../engine/workspace'
 import { presetDetails, workflowExample } from './workflow-examples'
@@ -41,6 +41,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
   const importPicker = useRef<HTMLInputElement>(null)
   const filePicker = useRef<HTMLInputElement>(null)
   useEffect(() => () => controller.current?.abort(), [])
+  useEffect(() => subscribeToWorkflows(() => setSaved(loadSaved())), [])
 
   const issue = inspectWorkflow(definition, files.length || undefined)
   const first = toolsById.get(definition.steps[0]?.tool)
@@ -78,15 +79,18 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
       download(new Blob([JSON.stringify(validated, null, 2)], { type: 'application/json' }), `${safeName(validated.name)}.utility404.json`)
     } catch (failure) { setError(messageDetail(failure)) }
   }
-  const store = (next: Workflow[]) => {
-    localStorage.setItem(workflowStorageKey, JSON.stringify(next))
-    setSaved(next)
-  }
-  const save = () => {
+  const save = async () => {
     try {
       const validated = parseWorkflow(definition)
-      store([...saved.filter(item => item.name !== validated.name), validated])
+      await updateSavedWorkflow(validated.name, validated)
+      setSaved(loadSaved())
       toast('Workflow definition saved locally.')
+    } catch (failure) { setError(messageDetail(failure)) }
+  }
+  const remove = async (name: string) => {
+    try {
+      await updateSavedWorkflow(name)
+      setSaved(loadSaved())
     } catch (failure) { setError(messageDetail(failure)) }
   }
   const run = async () => {
@@ -214,7 +218,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
               {example && <button aria-label={t('Use sample inputs for {preset}', { preset: t(preset.name) })} className="button secondary" disabled={busy} onClick={() => void useSample(preset, example)}>{t('Use sample inputs')}</button>}
             </article>
           })}</div>
-          {saved.length > 0 && <><h2>{t('Saved workflows')}</h2><ul className="file-list">{saved.map(item => <li key={item.name}><button className="quiet-button" onClick={() => choose(item)} disabled={busy}>{item.name}</button><button className="icon-button" aria-label={t('Delete workflow {name}', { name: item.name })} disabled={busy} onClick={() => { try { store(saved.filter(other => other.name !== item.name)) } catch (failure) { setError(messageDetail(failure)) } }}><Icon name="trash" size={17} /></button></li>)}</ul></>}
+          {saved.length > 0 && <><h2>{t('Saved workflows')}</h2><ul className="file-list">{saved.map(item => <li key={item.name}><button className="quiet-button" onClick={() => choose(item)} disabled={busy}>{item.name}</button><button className="icon-button" aria-label={t('Delete workflow {name}', { name: item.name })} disabled={busy} onClick={() => void remove(item.name)}><Icon name="trash" size={17} /></button></li>)}</ul></>}
         </section>
     </div>
     {dialog === 'pick' && first && <PickWorkspaceFiles tool={first} limit={Number.MAX_SAFE_INTEGER} use={selected => { setFiles(selected); setResult(undefined) }} close={() => setDialog(null)} />}

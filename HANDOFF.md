@@ -2,7 +2,7 @@
 
 Audit remediation is on `audit-remediation`. The original `v1.0.0` tag points to `b5b70611587bf22cf5bc666e12666ec56d24f141`. Check the current revision with `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD`. The [audit report](AUDIT_REMEDIATION.md) has the issue-level checks and release status.
 
-Utility404 and its 121 tools all take version `1.0.0` from the package metadata. The numbered Git tag `v1.0.0-r2` identifies this rebuild and its separately verified archives in `release/v1.0.0-r2/`. Lint, type checking, 105 unit and integration tests, the production build and 180 browser tests passed.
+Utility404 and its 121 tools take version `1.0.0` from the package metadata. The candidate archives are under `release/v1.0.0-r3/`. See [project status](PROJECT_STATUS.md) for the findings, test results and verification limits. Keep `release/v1.0.0-r2/` for upgrade replays.
 
 ## Verification
 
@@ -37,7 +37,16 @@ Check manifest formats, browser support and limits before adding a catalog entry
 
 ## Release and offline checks
 
-From a clean, tested version tag, run `npm run release:packages -- v1.0.0-r2` for this checkpoint. The script installs from the Git source ZIP, builds, verifies the archive contents and smokes the extracted root and subdirectory in headless Chromium. The output directory contains the ZIPs, SHA-256 manifest, build and Git provenance, and package verification. Run `node scripts/verify-artifacts.mjs release/v1.0.0-r2` to replay directly. See [self-hosting](SELF_HOSTING.md) for the local server and deployment response headers.
+From the clean candidate tag, run `npm run release:packages -- v1.0.0-r3`. The script installs from the Git source ZIP, builds, verifies the archive contents and checks the extracted root and subdirectory in headless Chromium. The output directory contains the ZIPs, SHA-256 manifest, build and Git provenance, and package verification. Run `node scripts/verify-artifacts.mjs release/v1.0.0-r3` to replay archive verification. See [self-hosting](SELF_HOSTING.md) for the local server and deployment response headers.
+
+To replay the actual R2-to-R3 update, extract each web/PWA ZIP into its own directory. Point both variables to those directories and run the browser test:
+
+```sh
+UTILITY404_R2_SITE=/path/to/extracted-r2 UTILITY404_R3_SITE=/path/to/extracted-r3 \
+  npm run test:e2e -- tests/e2e/offline.spec.ts -g R2-04
+```
+
+An update replaces build-specific caches. Reinstall the optional PDF pack in Privacy Center after activation to restore offline PDF rendering. Saved workflow definitions and workspace data are stored separately.
 
 In the app, confirm offline shell availability, install the PDF pack, and reload offline into JSON Formatter and PDF Page Preview. Check cache deletion and verify the shell stays available. The Playwright offline suite exercises interrupted installation, retry and consecutive updates. Run `node scripts/audit-layout.mjs` for the 10-viewport comparison. Run `node scripts/benchmark.mjs` for machine-readable timing and memory observations.
 

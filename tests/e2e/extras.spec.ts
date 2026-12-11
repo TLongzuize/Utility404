@@ -41,9 +41,9 @@ test('JSON tree expands with keyboard access and preserves exact numeric data', 
   await expect(page.getByText('9007199254740993', { exact: true })).toBeVisible()
 })
 
-test('U404-002 exact CSV bytes in the standalone tool and after JSON formatting in a workflow', async ({ page }) => {
-  const input = '[{"n":0.123456789012345678901},{"n":1e-400},{"n":-12.3400},{"n":9007199254740993},{"n":"0001"},{"n":18}]'
-  const expected = 'n\r\n0.123456789012345678901\r\n1e-400\r\n-12.3400\r\n9007199254740993\r\n0001\r\n18'
+test('R2-03 exact CSV download bytes for numeric tokens and protected multiline text in both entry points', async ({ page }) => {
+  const input = String.raw`[{"n":0.123456789012345678901,"=heading, \"quoted\"\ncontinued":"+cell, \"quoted\"\r\ncontinued"},{"n":1e-400},{"n":-12.3400},{"n":9007199254740993},{"n":"0001"},{"n":18}]`
+  const expected = `n,"'=heading, ""quoted""\ncontinued"\r\n0.123456789012345678901,"'+cell, ""quoted""\r\ncontinued"\r\n1e-400,\r\n-12.3400,\r\n9007199254740993,\r\n0001,\r\n18,`
   await page.goto('/#/tool/json-to-csv')
   await page.getByLabel('JSON input').fill(input)
   await page.getByRole('button', { name: 'Run tool' }).click()

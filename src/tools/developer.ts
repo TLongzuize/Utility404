@@ -65,7 +65,7 @@ async function csv(id: string, source: string, escape: boolean) {
     if (!fields.length || fields.some(name => !name.trim())) throw new Error('Use nonempty field names.')
     // Protect textual cells and headers. A validated numeric token is safe to emit verbatim,
     // even when it begins with "-" or is outside the range of JavaScript Number.
-    const protectText = (value: string) => escape && /^[=+\-@\t\r].*$/.test(value)
+    const protectText = (value: string) => escape && /^[=+\-@\t\r\n]/.test(value)
       ? { toString: () => "'" + value }
       : value
     const cells = rows.map(row => fields.map(key => {

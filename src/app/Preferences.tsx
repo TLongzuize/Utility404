@@ -7,7 +7,7 @@ import { Icon } from './icons'
 import { defaults, type Settings } from './state'
 import { tools } from '../tools/registry'
 import { ConfirmDialog, type Confirmation } from '../components/ConfirmDialog'
-import { workflowStorageKey, workflowStorageSummary } from '../engine/workflow-storage'
+import { clearSavedWorkflows, subscribeToWorkflows, workflowStorageSummary } from '../engine/workflow-storage'
 
 const OfflineControls = lazy(() => import('./OfflineControls'))
 
@@ -35,13 +35,7 @@ export function Privacy({ settings, setSettings, toast }: PreferenceProps) {
   const [confirmation, confirm] = useState<Confirmation>()
   const saved = state.files.filter(item => item.saved).length
   const workflowCounts = { workflows: workflows.workflows, textWorkflows: workflows.textWorkflows, textOptions: workflows.textOptions }
-  useEffect(() => {
-    const refresh = (event: StorageEvent) => {
-      if (event.key === workflowStorageKey || event.key === null) setWorkflows(workflowStorageSummary())
-    }
-    window.addEventListener('storage', refresh)
-    return () => window.removeEventListener('storage', refresh)
-  }, [])
+  useEffect(() => subscribeToWorkflows(() => setWorkflows(workflowStorageSummary())), [])
   useEffect(() => {
     let active = true
     void navigator.storage?.estimate?.().then(estimate => { if (active) setStorage(estimate) }).catch(() => {})
@@ -60,7 +54,7 @@ export function Privacy({ settings, setSettings, toast }: PreferenceProps) {
           <button className="button secondary" disabled={!workflows.exists} onClick={() => confirm({
             title: t('Delete saved workflows'),
             detail: t(workflows.unreadable ? 'Remove all stored workflow definitions from this browser.' : 'Remove the saved workflow definitions ({workflows}) and their text options ({textOptions}) from this browser. Settings and files have separate controls.', workflowCounts),
-            action: () => { localStorage.removeItem(workflowStorageKey); setWorkflows(workflowStorageSummary()); toast('Saved workflows deleted.') },
+            action: async () => { await clearSavedWorkflows(); setWorkflows(workflowStorageSummary()); toast('Saved workflows deleted.') },
           })}>{t('Delete saved workflows')}</button></div>
       </div>
       <div className="preference-row"><div><h2>{t('Workspace files')}</h2><p>{t('{saved} saved locally · {temporary} temporary', { saved, temporary: state.files.length - saved })}</p></div><a className="text-link" href="#/workspace">{t('Manage files')} <Icon name="arrow" size={16} /></a></div>
