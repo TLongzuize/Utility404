@@ -9,6 +9,8 @@ const core = new Set(UTILITY_BUILD.core.map(uri))
 const assets = new Set(UTILITY_BUILD.assets.map(uri))
 const packs = new Map(UTILITY_BUILD.packs.map(pack => [pack.id, pack]))
 const pending = new Set()
+const engines = new Map(Object.entries(UTILITY_BUILD.engines))
+let generation = 0
 const index = uri('index.html')
 const scopePath = new URL(self.registration.scope).pathname
 const indexPath = new URL(index).pathname
@@ -38,12 +40,16 @@ async function cachedAsset(request) {
   const cache = await caches.open(runtimeName)
   return cache.match(request.url, { ignoreVary: true })
 }
-async function asset(request) {
+async function asset(request, revision = generation) {
   const existing = await cachedAsset(request)
   if (existing) return existing
   const response = await fetch(request)
-  if (response.ok && response.type === 'basic') {
-    try { await (await caches.open(runtimeName)).put(request, response.clone()) } catch { /* Storage quota can prevent caching. */ }
+  if (response.ok && response.type === 'basic' && !response.redirected &&
+      !response.headers.get('content-type')?.includes('text/html') && revision === generation) {
+    try {
+      const cache = await caches.open(runtimeName)
+      if (revision === generation) await cache.put(request, response.clone())
+    } catch { /* Storage quota can prevent caching. */ }
   }
   return response
 }
@@ -60,16 +66,28 @@ self.addEventListener('fetch', event => {
   } else if (assets.has(url.href)) event.respondWith(asset(request))
 })
 
+async function prepareEngine(id) {
+  const files = engines.get(id)
+  if (!files) throw new Error('Unknown tool engine.')
+  const revision = generation
+  for (const path of files) {
+    if (revision !== generation) return
+    await asset(new Request(uri(path)), revision)
+  }
+}
+
 async function status() {
   const names = new Set(await caches.keys())
   const shell = names.has(coreName) && (await (await caches.open(coreName)).keys()).length === core.size
-  const runtime = names.has(runtimeName) ? (await (await caches.open(runtimeName)).keys()).length : 0
+  const saved = new Set(names.has(runtimeName) ? (await (await caches.open(runtimeName)).keys()).map(request => request.url) : [])
+  const prepared = [...engines].filter(([, files]) => files.every(file => saved.has(uri(file)))).map(([id]) => id)
+  const runtime = saved.size
   const results = []
   for (const pack of packs.values()) {
     const count = names.has(packName(pack.id)) ? (await (await caches.open(packName(pack.id))).keys()).length : 0
     results.push({ id: pack.id, count: pack.files.length, bytes: pack.bytes, installed: count === pack.files.length && !pending.has(pack.id) })
   }
-  return { packs: results, runtime, shell, build: UTILITY_BUILD.identifier }
+  return { packs: results, runtime, shell, prepared, build: UTILITY_BUILD.identifier }
 }
 
 async function installPack(id, progress) {
@@ -111,8 +129,10 @@ self.addEventListener('message', event => {
   event.waitUntil((async () => {
     try {
       if (event.data?.type === 'install-pack') await installPack(event.data.id, (done, total) => port.postMessage({ type: 'progress', done, total }))
+      else if (event.data?.type === 'prepare-engine') await prepareEngine(event.data.id)
       else if (event.data?.type === 'clear-tools') {
         if (pending.size) throw new Error('Wait until pack installation finishes.')
+        generation++
         for (const name of [runtimeName, ...UTILITY_BUILD.packs.map(pack => packName(pack.id))]) await caches.delete(name)
       } else if (event.data?.type !== 'status') throw new Error('Unknown offline request.')
       port.postMessage({ type: 'status', value: await status() })

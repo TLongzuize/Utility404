@@ -243,7 +243,15 @@ progress { accent-color: var(--accent); max-width: 50%; }
   .workflow-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
-.offline-settings { margin-top: 14px; }
+.advanced-settings { margin-block-start: 14px; }
+.advanced-settings summary { cursor: pointer; padding-block: 18px; font-size: 1.125rem; font-weight: 680; }
+.advanced-settings summary::marker { color: var(--accent); }
+.advanced-settings summary span { display: block; font-size: .9375rem; color: var(--muted); font-weight: 400; margin-top: 4px; }
+.advanced-settings[open] .update-hint { display: none; }
+.advanced-settings summary .update-hint { color: var(--accent); font-weight: 650; }
+.offline-heading h2 { display: flex; gap: 7px; align-items: center; }
+.offline-settings, .offline-hint { border-top: 1px solid var(--border); }
+.offline-hint { color: var(--muted); padding-top: 16px; }
 .update-banner .text-link { margin-left: auto; }
 
 @media (max-width: 650px) {

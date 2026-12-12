@@ -80,7 +80,8 @@ test('U404-007 and U404-019 Vietnamese audited paths stay readable at 320 and 39
     ['tool/merge-pdf', 'Gộp PDF', ['Thả các tệp vào đây', 'Chọn ít nhất 2 tệp.']],
     ['workflows', 'Trình tạo quy trình', ['Chạy quy trình', 'Nhập JSON']],
     ['workspace', 'Không gian tệp cục bộ', ['Thêm tệp', 'Bật lưu tệp']],
-    ['privacy', 'Trung tâm quyền riêng tư', ['Sử dụng ngoại tuyến', 'Quy trình đã lưu', 'Xóa quy trình đã lưu']],
+    ['privacy', 'Trung tâm quyền riêng tư', ['Sử dụng ngoại tuyến', 'Quy trình đã lưu', 'Xóa quy trình đã lưu', 'Quản lý trong Cài đặt']],
+    ['settings?section=offline', 'Cài đặt', ['Sử dụng ngoại tuyến', 'Cài đặt Utility404']],
   ] as const
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 })

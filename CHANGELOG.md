@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.0-r7 — Automatic offline preparation, private review
+
+- Prepare the current tool’s core dependencies in the background. Keep large dynamic resources on demand and respect browser Data Saver where available.
+- Remove installation prompts from tools and Privacy Center. Place optional downloads, cache clearing, installation and updates in Settings → Advanced settings. Keep prior links functional.
+- Check for updates on reconnection and when returning to an older tab. Preserve explicit reload so ongoing work stays open. Confirm worker activation even if the browser omits a controller change event.
+- Test offline PDF merging without a pack, download contents, keyboard access, cache clearing and update detection under a project subdirectory.
+
 ## v1.0.0-r6 — Studio icons, private review
 
 - Give all 121 tools individual pixel artwork across shortcuts, catalog, search, favorites, recent tools, tool headings, workflows, workspace queue and history.

@@ -35,4 +35,4 @@ Verify the actual HTTPS response at the chosen deployment path before launch. A 
 curl --head https://utility.example.org/
 ```
 
-The offline resource ZIPs are tied to a build. Compare `PACK.json` to `site/RELEASE.json` before placing its `site/` files alongside the matching build. While connected to that host, install the pack through the Privacy Center. Prepare temporary files for export before accepting a worker update and reloading the app.
+The offline resource ZIPs are tied to a build. Compare `PACK.json` to `site/RELEASE.json` before placing its `site/` files alongside the matching build. The complete Web/PWA and self-hosted ZIPs already include these assets. No extra resource ZIP is needed for GitHub Pages or localhost. For browser use while disconnected from the host, optionally save those assets in Settings → Advanced settings. Prepare temporary files for export before accepting a worker update and reloading the app.

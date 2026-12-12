@@ -110,7 +110,10 @@ function GlobalSearch({ close, trigger }: { close: () => void; trigger: RefObjec
 
 export function App() {
   const routeWithQuery = useRoute()
-  const [route, searchParams] = routeWithQuery.split('?', 2)
+  const [page, searchParams] = routeWithQuery.split('?', 2)
+  const showOffline = new URLSearchParams(searchParams).get('section') === 'offline'
+  // Preserve bookmarks to the former Privacy Center controls.
+  const route = page === 'privacy' && showOffline ? 'settings' : page
   const offline = useOffline()
   const { t, name, language, setLanguage } = useLanguage()
   const [compact, setCompact] = useState(false)
@@ -187,12 +190,13 @@ export function App() {
         </div>
       </header>
       {!online && <div className="offline-banner" role="status"><Icon name="offline" size={17} /> {t('You’re offline. Cached tools are available.')}</div>}
-      {online && offline.update && <div className="offline-banner update-banner"><Icon name="info" size={17} /><span>{t('A new version is ready.')}</span><a href="#/privacy" className="text-link">{t('Review update')} <Icon name="arrow" size={16} /></a></div>}
+      {/* Settings has its own prompt. An extra banner shifts the reload button during a click. */}
+      {online && route !== 'settings' && offline.update && <div className="offline-banner update-banner"><Icon name="info" size={17} /><span>{t('A new version is ready.')}</span><a href="#/settings?section=offline" className="text-link">{t('Review update')} <Icon name="arrow" size={16} /></a></div>}
       <main ref={main} id="main-content" className="content" tabIndex={-1}>
         {route === 'home' ? <Home {...favorite} /> :
           route === 'tools' || category || route === 'favorites' || route === 'recent' ? <Catalog key={routeWithQuery} initialQuery={new URLSearchParams(searchParams).get('q') ?? ''} category={category} view={route === 'recent' || route === 'favorites' ? route : 'tools'} settings={settings} {...favorite} /> :
-          route === 'settings' ? <Preferences {...preferences} /> :
-          route === 'privacy' ? <Privacy key={routeWithQuery} {...preferences} showOffline={new URLSearchParams(searchParams).get('section') === 'offline'} /> :
+          route === 'settings' ? <Preferences key={routeWithQuery} {...preferences} showOffline={showOffline} /> :
+          route === 'privacy' ? <Privacy key={routeWithQuery} {...preferences} /> :
           route === 'workflows' ? <Suspense fallback={<p className="loading" role="status">{t('Loading workflows…')}</p>}><WorkflowPage toast={toast} /></Suspense> :
           route === 'workspace' || route === 'queue' || route === 'history' ?
             <Suspense fallback={<p className="loading" role="status">{t('Loading workspace…')}</p>}><WorkspacePage key={route} view={route} toast={toast} /></Suspense> :

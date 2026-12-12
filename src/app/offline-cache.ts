@@ -1,12 +1,12 @@
 import { UserError, type UserMessage } from '../engine/messages'
 
-export type CacheStatus = { shell: boolean; runtime: number; packs: { id: string; count: number; bytes: number; installed: boolean }[] }
+export type CacheStatus = { shell: boolean; prepared?: string[]; runtime: number; packs: { id: string; count: number; bytes: number; installed: boolean }[] }
 type Reply =
   | { type: 'progress'; done: number; total: number }
   | { type: 'status'; value: CacheStatus }
   | { type: 'error'; detail?: UserMessage; message?: string }
 
-export async function requestCache(type: 'status' | 'clear-tools' | 'install-pack', id?: string, progress?: (done: number, total: number) => void): Promise<CacheStatus> {
+export async function requestCache(type: 'status' | 'clear-tools' | 'install-pack' | 'prepare-engine', id?: string, progress?: (done: number, total: number) => void): Promise<CacheStatus> {
   const worker = navigator.serviceWorker.controller
   if (!worker) throw new Error('The offline service worker is still starting.')
   const channel = new MessageChannel()

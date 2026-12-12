@@ -1,8 +1,14 @@
 # Maintainer handoff
 
-Continue the Studio review on `redesign/utility404-studio`, based on `v1.0.0-r4` at `f95aaf3d8d23500e597659d8dccafcbe784bbdab`. Resolve the exact review commit with `git rev-parse 'v1.0.0-r6^{commit}'` or read the extracted Web/PWA RELEASE.json. Keep the R4 and R5 tags intact. The previous audit branch is `audit-remediation`. The original `v1.0.0` tag points to `b5b70611587bf22cf5bc666e12666ec56d24f141`. Check the current revision with `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD`. The [audit report](AUDIT_REMEDIATION.md) has the issue-level checks and release status.
+Continue the Studio review on `redesign/utility404-studio`, based on `v1.0.0-r4` at `f95aaf3d8d23500e597659d8dccafcbe784bbdab`. Resolve the exact review commit with `git rev-parse 'v1.0.0-r7^{commit}'` or read the extracted Web/PWA RELEASE.json. Keep the R4, R5 and R6 tags intact. The previous audit branch is `audit-remediation`. The original `v1.0.0` tag points to `b5b70611587bf22cf5bc666e12666ec56d24f141`. Check the current revision with `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD`. The [audit report](AUDIT_REMEDIATION.md) has the issue-level checks and release status.
 
-Utility404 and its 121 tools take version `1.0.0` from the package metadata. The candidate archives are under `release/v1.0.0-r6/`. See [project status](PROJECT_STATUS.md) for the findings, test results and verification limits. Keep the original R2, R3, R4 and R5 archives for upgrade replays.
+Utility404 and its 121 tools take version `1.0.0` from the package metadata. The candidate archives are under `release/v1.0.0-r7/`. See [project status](PROJECT_STATUS.md) for the findings, test results and verification limits. Keep the original R2, R3, R4, R5 and R6 archives for upgrade replays.
+
+## R7 offline review
+
+Base commit `40a9b20cc3bb3d82348b85b7131a1cc523238c4a` is the R6 review. Inspect `scripts/build-offline.mjs` and `scripts/service-worker.js` when changing entry chunks. Check the selection of self-contained tools in `src/app/ToolPage.tsx` before adding dynamic imports. Keep the previous `#/privacy?section=offline` link working alongside `#/settings?section=offline`.
+
+Use an extracted R6 Web/PWA ZIP for `UTILITY404_UPGRADE_FROM`. Run the full lane below with this variable set. Use `npm run test:e2e -- tests/e2e/offline.spec.ts tests/e2e/studio.spec.ts` for focused checks. Review evidence lives under `release/offline-review/`. Verify the public path and mobile browser storage retention on physical devices after obtaining approval.
 
 ## Studio icons
 
@@ -16,7 +22,7 @@ npm run build
 npm run test:e2e -- tests/e2e/studio.spec.ts
 ```
 
-Edit the category artwork in `scripts/studio-categories.svg` and the tool and navigation marks in the generator. R6 review evidence lives in `release/icon-review/`. Set `UTILITY404_UPGRADE_FROM` to the extracted R5 Web/PWA directory before the full suite to exercise upgrades against the production build. After packaging, use the two-directory replay below.
+Edit the category artwork in `scripts/studio-categories.svg` and the tool and navigation marks in the generator. R6 review evidence lives in `release/icon-review/`. After packaging, use the two-directory replay below.
 
 ## Studio handoff
 
@@ -67,9 +73,9 @@ Check manifest formats, browser support and limits before adding a catalog entry
 
 ## Release and offline checks
 
-From the clean candidate tag, run `npm run release:packages -- v1.0.0-r6`. The script installs from the Git source ZIP, builds, verifies the archive contents and checks the extracted root and subdirectory in headless Chromium. The output directory contains the ZIPs, SHA-256 manifest, build and Git provenance, and package verification. Run `node scripts/verify-artifacts.mjs release/v1.0.0-r6` to replay archive verification. See [self-hosting](SELF_HOSTING.md) for the local server and deployment response headers.
+From the clean candidate tag, run `npm run release:packages -- v1.0.0-r7`. The script installs from the Git source ZIP, builds, verifies the archive contents and checks the extracted root and subdirectory in headless Chromium. The output directory contains the ZIPs, SHA-256 manifest, build and Git provenance, and package verification. Run `node scripts/verify-artifacts.mjs release/v1.0.0-r7` to replay archive verification. See [self-hosting](SELF_HOSTING.md) for the local server and deployment response headers.
 
-To replay the R5-to-R6 update or earlier updates, extract each web/PWA ZIP into its own directory. Point both variables to those directories and run the browser test:
+To replay the R6-to-R7 update or earlier updates, extract each web/PWA ZIP into its own directory. Point both variables to those directories and run the browser test:
 
 ```sh
 UTILITY404_UPGRADE_FROM=/path/to/extracted-old UTILITY404_UPGRADE_TO=/path/to/extracted-new \
@@ -77,7 +83,7 @@ UTILITY404_UPGRADE_FROM=/path/to/extracted-old UTILITY404_UPGRADE_TO=/path/to/ex
 npm run test:e2e -- --project=webkit -g red-blue-vfr --workers=1 --repeat-each=20
 ```
 
-An update replaces build-specific caches. Reinstall the optional PDF pack in Privacy Center after activation to restore offline PDF rendering. Saved workflow definitions and workspace data are stored separately.
+An update replaces build-specific caches. Reinstall the optional PDF pack under Settings → Advanced settings after activation to restore offline PDF rendering. Saved workflow definitions and workspace data are stored separately.
 
 In the app, confirm offline shell availability, install the PDF pack, and reload offline into JSON Formatter and PDF Page Preview. Check cache deletion and verify the shell stays available. The Playwright offline suite exercises interrupted installation, retry and consecutive updates. Run `node scripts/audit-layout.mjs` for the 10-viewport comparison. Run `node scripts/benchmark.mjs` for machine-readable timing and memory observations.
 

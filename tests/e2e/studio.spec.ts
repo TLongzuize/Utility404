@@ -132,10 +132,15 @@ test('Storage denial leaves temporary input downloadable', async ({ page }) => {
 test.describe('Studio offline resources', () => {
   test.use({ serviceWorkers: 'allow' })
   test('Both themes, sprites and Vietnamese are in the shell cache', async ({ page, context }) => {
-    await page.goto('/#/tool/preview-pdf')
-    await page.getByRole('link', { name: 'For offline use, install PDF offline pack.' }).click({ timeout: 15000 })
+    await page.goto('/#/privacy')
+    await expect(page.getByRole('button', { name: 'Offline packs' })).toHaveCount(0)
+    await page.getByRole('link', { name: 'Manage in Settings' }).click()
+    await expect(page).toHaveURL(/#\/settings\?section=offline$/)
     await expect(page.locator('#offline-controls')).toBeFocused()
-    await expect(page.getByRole('button', { name: 'Install PDF pack' })).toBeVisible()
+    await page.goto('/#/privacy?section=offline')
+    await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible()
+    await expect(page.locator('#offline-controls')).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Install PDF pack' })).toBeVisible({ timeout: 15000 })
     for (const name of ['studio-day.png', 'studio-night.png', 'sprites.svg', 'mark.svg']) {
       expect(await page.evaluate(async (asset) => (await caches.match('./assets/' + asset))?.ok, name)).toBe(true)
     }

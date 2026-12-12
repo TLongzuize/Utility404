@@ -12,12 +12,58 @@ const mime: Record<string, string> = {
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm',
 }
 
+test('opening Merge PDF prepares it without downloading optional packs or saving inputs', async ({ page, context }) => {
+  await page.goto('/#/tool/merge-pdf')
+  await expect(page.getByText('Ready offline', { exact: true })).toBeVisible({ timeout: 15_000 })
+  const paths = await page.evaluate(async () => {
+    const keys = await caches.keys()
+    const urls = await Promise.all(keys.map(async key => (await (await caches.open(key)).keys()).map(req => req.url)))
+    return { keys, urls: urls.flat() }
+  })
+  expect(paths.keys.some(key => key.includes(':pack:'))).toBe(false)
+  expect(paths.urls.some(url => /pdf-assets|pdf-render-|pdf[.]worker|pdf-watermark-font/.test(url))).toBe(false)
+  // Aspect Ratio is listed under Design but executes in the calculator engine.
+  await page.goto('/#/tool/aspect-ratio')
+  await expect(page.getByRole('heading', { name: 'Aspect Ratio Calculator' })).toBeVisible()
+  await expect(page.getByText('Ready offline', { exact: true })).toBeVisible()
+  await context.setOffline(true)
+  await page.reload()
+  await page.getByRole('button', { name: 'Run tool', exact: true }).click()
+  await expect(page.getByLabel('Result text')).toHaveValue(/16:9/)
+  await page.goto('/#/tool/merge-pdf')
+  await page.reload()
+  await expect(page.getByText('Ready offline', { exact: true })).toBeVisible()
+  const inputs = await Promise.all([140, 220].map(async width => {
+    const pdf = await PDFDocument.create()
+    pdf.addPage([width, 100])
+    return { name: 'private-' + width + '.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await pdf.save()) }
+  }))
+  await page.getByLabel('Choose files', { exact: true }).setInputFiles(inputs)
+  await page.getByRole('button', { name: 'Run tool', exact: true }).click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button', { name: 'Download merged.pdf' }).click(),
+  ])
+  const pdf = await PDFDocument.load(await readFile((await download.path())!))
+  expect(pdf.getPages().map(item => item.getWidth())).toEqual([140, 220])
+  const after = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async key =>
+    (await (await caches.open(key)).keys()).map(req => req.url)))).flat())
+  expect(after.filter(url => !paths.urls.includes(url)).every(url => /\/assets\/(calculators|extras)-[\w-]+[.]js$/.test(url))).toBe(true)
+  expect(after).toEqual(expect.arrayContaining(paths.urls))
+})
+
 test('installs the shell and PDF pack, processes offline, and clears tool caches', async ({ page, context }) => {
   await page.goto('/#/privacy')
   await expect(page.getByText(/foundation tools are ready offline/)).toBeVisible({ timeout: 15_000 })
   await page.goto('/#/tool/preview-pdf')
-  await expect(page.getByRole('link', { name: 'For offline use, install PDF offline pack.' })).toBeVisible()
-  await page.goto('/#/privacy')
+  await expect(page.getByText('Runs on this device')).toBeVisible()
+  await expect(page.locator('.tool-readiness a')).toHaveCount(0)
+  await page.goto('/#/settings')
+  await expect(page.getByRole('button', { name: 'Install PDF pack' })).toBeHidden()
+  const advanced = page.locator('#offline-controls')
+  await expect(advanced).toContainText('Advanced settings')
+  await advanced.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('details.advanced-settings')).toHaveAttribute('open', '')
   await page.getByRole('button', { name: 'Install PDF pack' }).click()
   await expect(page.getByText('Offline pack installed.', { exact: true })).toBeVisible({ timeout: 20_000 })
   await context.setOffline(true)
@@ -36,11 +82,12 @@ test('installs the shell and PDF pack, processes offline, and clears tool caches
   await page.getByRole('button', { name: 'Run tool', exact: true }).click()
   await expect(page.getByAltText('Preview of offline-page-1.png')).toBeVisible({ timeout: 9_000 })
   await context.setOffline(false)
-  await page.goto('/#/privacy')
+  await page.goto('/#/settings?section=offline')
   await page.getByRole('button', { name: 'Clear tool caches' }).click()
   await expect(page.getByRole('button', { name: 'Install PDF pack' })).toBeEnabled()
   await page.goto('/#/tool/preview-pdf')
-  await expect(page.getByRole('link', { name: 'For offline use, install PDF offline pack.' })).toBeVisible()
+  await expect(page.getByText('Runs on this device')).toBeVisible()
+  await expect(page.getByText('Ready offline', { exact: true })).toHaveCount(0)
 })
 
 test('serves a project subdirectory and activates an available worker update on request', async ({ page }) => {
@@ -62,7 +109,7 @@ test('serves a project subdirectory and activates an available worker update on 
   try {
     const address = server.address()
     if (!address || typeof address === 'string') throw new Error('Missing fixture server port')
-    await page.goto(`http://127.0.0.1:${address.port}/utility404/#/privacy`)
+    await page.goto(`http://127.0.0.1:${address.port}/utility404/#/settings?section=offline`)
     await expect(page.getByText(/foundation tools are ready offline/)).toBeVisible({ timeout: 12_000 })
     const pack = page.getByRole('button', { name: 'Install PDF pack' })
     await pack.click()
@@ -77,10 +124,16 @@ test('serves a project subdirectory and activates an available worker update on 
       const previous = await page.evaluate(() => caches.keys())
       revision = update
       await expect(check.or(activate)).toBeVisible()
-      if (await check.isVisible()) await check.evaluate(button => {
+      if (update === 1) await page.evaluate(() => window.dispatchEvent(new Event('online')))
+      else if (await check.isVisible()) await check.evaluate(button => {
         if (button.textContent?.trim() === 'Check for updates') (button as HTMLButtonElement).click()
       }).catch(() => {})
       await expect(activate).toBeVisible({ timeout: 15_000 })
+      await expect(page.locator('.update-banner')).toHaveCount(0)
+      // The worker must still activate when controllerchange is not delivered.
+      if (update === 1) await page.evaluate(() => {
+        navigator.serviceWorker.addEventListener('controllerchange', event => event.stopImmediatePropagation(), { capture: true })
+      })
       await Promise.all([page.waitForEvent('framenavigated', { predicate: frame => frame === page.mainFrame() }), activate.click()])
       await page.waitForLoadState('domcontentloaded')
       await expect.poll(() => page.evaluate(() => caches.keys()), { timeout: 15_000 }).toEqual(expect.arrayContaining([expect.stringContaining(`updated-fixture-${update}:app`)]))
@@ -187,6 +240,7 @@ if (baseline) test('Packed PWA upgrade preserves saved workflows and offline pro
     expect(await readFile((await workspaceDownload.path())!)).toEqual(workspaceBytes)
 
     await context.setOffline(false)
+    await privacy.getByRole('link', { name: 'Manage in Settings' }).click()
     await privacy.getByRole('button', { name: 'Install PDF pack' }).click()
     await expect(privacy.getByText('Offline pack installed.', { exact: true })).toBeVisible({ timeout: 20_000 })
     await context.setOffline(true)

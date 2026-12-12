@@ -12,9 +12,11 @@ import type { JobResult, Tool } from '../engine/types'
 import { initialOptions, safeName, stem, validateJob } from '../engine/validation'
 import { messageDetail, type UserMessage } from '../engine/messages'
 import { estimateJobMemory, memoryIssue } from '../engine/memory'
+import { extraEngine } from '../tools/extra-engine'
 import { categories } from '../tools/manifests'
 import type { FavoriteProps } from './Catalog'
 import { Icon, ToolIcon } from './icons'
+import { requestCache } from './offline-cache'
 import { useOffline } from './OfflineProvider'
 
 const StructuredOutput = lazy(() => import('../components/StructuredOutput'))
@@ -160,9 +162,24 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
   const output = renamedFiles()
   const failures = result?.items?.filter(item => 'error' in item).length ?? 0
   const rows = result?.items ?? output.map((_, index) => ({ input: index, output: index }))
-  const packName = tool.engine === 'pdf' ? 'PDF offline pack' : 'All tool engines'
+  const engine = tool.engine === 'extras' ? extraEngine(tool.id) : tool.engine
+  useEffect(() => {
+    if (!offline.ready || engine === 'foundation') return
+    const prepare = () => {
+      if (navigator.onLine && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) {
+        void requestCache('prepare-engine', engine).catch(() => { /* Running the tool can still load assets on demand. */ })
+      }
+    }
+    const timer = setTimeout(prepare, 350)
+    window.addEventListener('online', prepare)
+    return () => { clearTimeout(timer); window.removeEventListener('online', prepare) }
+  }, [engine, offline.ready])
+  // A cached entry point alone cannot guarantee availability of dynamic imports.
+  const selfContained = ['audio', 'video', 'calculators', 'text-extras'].includes(engine) ||
+    (engine === 'image' && tool.id !== 'image-metadata') ||
+    (engine === 'pdf' && !['preview-pdf', 'pdf-to-text', 'pdf-to-image', 'pdf-watermark'].includes(tool.id))
   const packReady = offline.status?.packs.some(pack => pack.installed && (pack.id === 'all' || (pack.id === 'pdf' && tool.engine === 'pdf')))
-  const offlineReady = offline.status?.shell && (tool.engine === 'foundation' || packReady)
+  const offlineReady = offline.status?.shell && (tool.engine === 'foundation' || packReady || (selfContained && offline.status.prepared?.includes(engine)))
 
   return <>
     <div className="tool-heading">
@@ -170,11 +187,8 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
         <ToolIcon id={tool.id} size={48} />
       </span>
       <div className="page-heading"><a className="text-link tool-category" href={`#/category/${tool.category}`}>{t(categories[tool.category].name)}</a><h1>{name(tool)}</h1><p>{t(tool.description)}</p>
-        <div className="tool-readiness"><Icon name={offlineReady ? 'check' : 'offline'} size={16} />
-          {offlineReady ? <span>{t('Ready offline')}</span> : !offline.status?.shell ? <span>{t('Offline readiness unknown')}</span> :
-            <a href="#/privacy?section=offline" className="text-link">
-              {t('For offline use, install {pack}.', { pack: t(packName) })}
-            </a>}
+        <div className="tool-readiness"><Icon name={offlineReady ? 'check' : navigator.onLine ? 'shield' : 'offline'} size={16} />
+          <span>{t(offlineReady ? 'Ready offline' : navigator.onLine ? 'Runs on this device' : 'Some features may need a connection.')}</span>
         </div>
       </div>
       <button className={`button secondary favorite-tool ${starred ? 'starred' : ''}`} aria-label={t('Favorite {tool}', { tool: name(tool) })} aria-pressed={starred} onClick={() => toggleFavorite(tool.id)}><Icon name="star" size={18} /><span>{t(starred ? 'Favorited' : 'Favorite')}</span></button>
