@@ -16,7 +16,7 @@ const bytes = async file => (await readFile(new URL(file, dist))).length
 const gzip = async file => gzipSync(await readFile(new URL(file, dist))).length
 const sha256 = data => createHash('sha256').update(data).digest('hex')
 const server = await startStatic({ root: fileURLToPath(dist) })
-const standard = await readFile(new URL('assets/toolkit.webp', dist))
+const standard = await readFile(new URL('../tests/fixtures/toolkit.webp', import.meta.url))
 const large = await readFile(new URL('../tests/fixtures/audit-5mp.png', import.meta.url))
 const pdf = await readFile(new URL('../tests/fixtures/audit-pages.pdf', import.meta.url))
 const attempts = 3

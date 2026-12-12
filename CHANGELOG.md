@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.0-r5 — Utility404 Studio design review
+
+- Start the design branch at the R4 tag. Keep the public version, processing engines, route scheme, storage keys and Workflow JSON v1.
+- Introduce an original day and night landscape, eight quick actions, responsive navigation and local search across English and Vietnamese tool names. Filtered links retain the search query.
+- Give tool inputs and results a clear order. Show batch and workspace selection status, handle denied persistent storage, link to offline packs and simplify editing and reviewing workflow steps.
+- Restore focus after confirmation, increase checkbox target size, support narrow layouts with enlarged text and serve SVG symbols correctly offline.
+- Add real download, keyboard, storage and offline browser regressions, catalog translation coverage and reproducible layout, screenshot and performance checks. See [design review](DESIGN_REVIEW.md).
+
 ## v1.0.0-r4 — Release closeout candidate
 
 - Confirm the first video presentation before seeking and require a newer compositor frame for each completed seek. This prevents a delayed WebKit callback from approving a different frame in variable-frame-rate MP4s.

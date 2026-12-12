@@ -52,6 +52,8 @@ self.addEventListener('fetch', event => {
   const { request } = event
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return
   const url = new URL(request.url)
+  // SVG <use> can include the symbol fragment. Only the file is a cache key.
+  url.hash = ''
   if (request.mode === 'navigate' && (url.pathname === scopePath || url.pathname === indexPath)) {
     const fallback = async () => (await (await caches.open(coreName)).match(index, { ignoreVary: true })) ?? Response.error()
     event.respondWith(self.navigator.onLine ? fetch(request).catch(fallback) : fallback())

@@ -14,7 +14,7 @@ for (const path of await readdir(root('pdf-assets'), { recursive: true })) {
 resources.sort()
 const all = [...assets, ...resources, 'app.webmanifest', 'index.html']
 const initial = /^(?:index|ToolPage|WorkflowPage|WorkspacePage|OfflineControls|FieldControl|WorkspaceTransfer|StructuredOutput|processor\.worker|foundation|rolldown-runtime|workspace-db|export|download|vi)-/
-const helpers = /^(?:mark\.svg|toolkit\.webp|app-\d+(?:-maskable)?\.png|(?:inter|space-grotesk)-(?:latin|latin-ext|vietnamese)-)/
+const helpers = /^(?:mark\.svg|sprites\.svg|studio-(?:day|night)\.png|app-\d+(?:-maskable)?\.png|(?:inter|space-grotesk)-(?:latin|latin-ext|vietnamese)-)/
 const staticModules = new Map()
 for (const name of assets.filter(name => /\.m?js$/.test(name))) {
   const script = await readFile(root(name), 'utf8')
@@ -40,7 +40,8 @@ async function pack(id, files) {
 }
 const serviceWorker = await readFile(new URL('service-worker.js', import.meta.url), 'utf8')
 const hash = createHash('sha256').update(all.join('|')).update(serviceWorker).update(await readFile(root('index.html')))
-for (const file of resources) hash.update(await readFile(root(file)))
+// Public artwork and manifest paths are stable even when their bytes change.
+for (const file of [...resources, 'app.webmanifest', ...assets.filter(name => /\.(png|svg|webp)$/.test(name))]) hash.update(await readFile(root(file)))
 const identifier = hash.digest('hex').slice(0, 16)
 const config = { identifier, core, assets: all, packs: [await pack('pdf', pdf), await pack('all', other)] }
 await writeFile(root('sw.js'), `const UTILITY_BUILD = ${JSON.stringify(config)};\n${serviceWorker}`)

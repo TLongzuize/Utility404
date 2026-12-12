@@ -16,7 +16,7 @@ export function Modal({ title, children, close, className = '', initialFocus, fa
     return () => {
       dialog.close()
       const target = returnFocus?.current ?? (previous instanceof HTMLElement && previous !== document.body && previous.isConnected ? previous : fallbackFocus?.current)
-      target?.focus({ preventScroll: true })
+      target?.focus({ preventScroll: !returnFocus?.current })
     }
   }, [fallbackFocus, initialFocus, returnFocus])
   return <dialog ref={ref} aria-label={title} className={`modal ${className}`} onCancel={event => { event.preventDefault(); close() }}

@@ -10,7 +10,7 @@ export const tools = [...foundationTools, ...imageTools, ...pdfTools, ...mediaTo
 export const toolsById = new Map(tools.map(tool => [tool.id, tool]))
 export const activeCategories = (Object.keys(categories) as Category[]).filter(category => tools.some(tool => tool.category === category))
 
-export const popularIds = ['merge-pdf', 'image-compress', 'json-formatter', 'word-counter', 'case-converter', 'base64', 'pdf-to-image', 'qr-generator']
+export const popularIds = ['merge-pdf', 'image-compress', 'json-formatter', 'word-counter', 'zip-create', 'qr-generator', 'password-generator', 'video-frame']
 
 export const normalizeSearch = (text: string) => text.toLowerCase().normalize('NFD')
   .replace(/\p{M}/gu, '').replaceAll('đ', 'd').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()

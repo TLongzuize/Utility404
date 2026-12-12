@@ -17,17 +17,17 @@ export function Preferences({ settings, setSettings, toast }: PreferenceProps) {
   const { t, language, setLanguage } = useLanguage()
   return <>
     <div className="page-heading"><h1>{t('Settings')}</h1><p>{t('Customize your local workspace.')}</p></div>
-    <div className="panel preference-panel">
-      <div className="preference-row"><div><h2>{t('Appearance')}</h2><p>{t('Choose a theme or follow your device theme.')}</p></div><select aria-label={t('Color theme')} value={settings.theme} onChange={event => setSettings(state => ({ ...state, theme: event.target.value as Settings['theme'] }))}><option value="system">{t('System')}</option><option value="light">{t('Light')}</option><option value="dark">{t('Dark')}</option></select></div>
-      <div className="preference-row"><div><h2>{t('Language')}</h2><p>{t('Choose the app language.')}</p></div><select aria-label={t('Language')} value={language} onChange={event => setLanguage(event.target.value as 'en' | 'vi')}><option value="en">English</option><option value="vi">Tiếng Việt</option></select></div>
-      <div className="preference-row"><div><h2>{t('Recently used tools')}</h2><p>{t('Remember tool names in this browser.')}</p></div><label className="check-label"><input type="checkbox" checked={settings.rememberRecent} onChange={event => { const enabled = event.target.checked; setSettings(state => ({ ...state, rememberRecent: enabled, recent: enabled ? state.recent : [] })) }} /> {t('Remember tools')}</label></div>
-      <div className="preference-row"><div><h2>{t('Keyboard shortcuts')}</h2><p>{t('Open global tool search.')}</p></div><div><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd> or <kbd>/</kbd></div></div>
-      <div className="preference-row"><div><h2>{t('Restore defaults')}</h2><p>{t('Reset appearance, favorites, recent tools and tool options. To delete workflows or files, use Privacy Center.')}</p></div><button className="button secondary" onClick={() => { setSettings(defaults); toast('Settings reset.') }}>{t('Reset settings')}</button></div>
+    <div className="panel preference-panel settings-panel">
+      <div className="preference-row"><div><h2><Icon name="sun" /> {t('Appearance')}</h2><p>{t('Choose a theme or follow your device theme.')}</p></div><select aria-label={t('Color theme')} value={settings.theme} onChange={event => setSettings(state => ({ ...state, theme: event.target.value as Settings['theme'] }))}><option value="system">{t('System')}</option><option value="light">{t('Light')}</option><option value="dark">{t('Dark')}</option></select></div>
+      <div className="preference-row"><div><h2><Icon name="globe" /> {t('Language')}</h2><p>{t('Choose the app language.')}</p></div><select aria-label={t('Language')} value={language} onChange={event => setLanguage(event.target.value as 'en' | 'vi')}><option value="en">English</option><option value="vi">Tiếng Việt</option></select></div>
+      <div className="preference-row"><div><h2><Icon name="clock" /> {t('Recently used tools')}</h2><p>{t('Remember tool names in this browser.')}</p></div><label className="check-label"><input type="checkbox" checked={settings.rememberRecent} onChange={event => { const enabled = event.target.checked; setSettings(state => ({ ...state, rememberRecent: enabled, recent: enabled ? state.recent : [] })) }} /> {t('Remember tools')}</label></div>
+      <div className="preference-row"><div><h2><Icon name="command" /> {t('Keyboard shortcuts')}</h2><p>{t('Open global tool search.')}</p></div><div><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd> {t('or')} <kbd>/</kbd></div></div>
+      <div className="preference-row"><div><h2><Icon name="settings" /> {t('Restore defaults')}</h2><p>{t('Reset appearance, favorites, recent tools and tool options. To delete workflows or files, use Privacy Center.')}</p></div><button className="button secondary" onClick={() => { setSettings(defaults); toast('Settings reset.') }}>{t('Reset settings')}</button></div>
     </div>
   </>
 }
 
-export function Privacy({ settings, setSettings, toast }: PreferenceProps) {
+export function Privacy({ settings, setSettings, toast, showOffline }: PreferenceProps & { showOffline: boolean }) {
   const { t, size } = useLanguage()
   const { workspace, state } = useWorkspace()
   const [storage, setStorage] = useState<StorageEstimate>()
@@ -43,7 +43,8 @@ export function Privacy({ settings, setSettings, toast }: PreferenceProps) {
     return () => { active = false }
   }, [settings, state.files])
   return <>
-    <div className="page-heading"><h1>{t('Privacy Center')}</h1><p>{t('See how Utility404 handles data on this device.')}</p></div>
+    <div className="page-heading row-heading"><h1>{t('Privacy Center')}</h1>
+      <button className="button secondary" onClick={() => document.getElementById('offline-controls')?.focus()}><Icon name="download" size={16} />{t('Offline packs')}</button></div>
     <div className="privacy-summary panel"><span className="tool-icon tone-security"><Icon name="shield" /></span><div><h2>{t('Processing stays on this device')}</h2><p>{t('All {count} tools process data in this browser. The app loads code and assets from its own host. Utility404 has no accounts, analytics, ads, or file uploads.', { count: tools.length })}</p></div></div>
     <div className="panel preference-panel">
       <div className="preference-row"><div><h2>{t('Local preferences')}</h2><p>{t('{favorites} favorites · {recent} recent tools', { favorites: settings.favorites.length, recent: settings.recent.length })}</p></div><button className="button secondary" onClick={() => download(new Blob([JSON.stringify(settings, null, 2)], { type: 'application/json' }), 'utility404-settings.json')}><Icon name="download" size={17} /> {t('Export settings')}</button></div>
@@ -68,7 +69,9 @@ export function Privacy({ settings, setSettings, toast }: PreferenceProps) {
       <div className="preference-row"><div><h2>{t('Browser storage')}</h2><p>{t('Estimate for this origin, including application assets. Your browser controls its quota.')}</p></div><strong>{storage?.usage === undefined ? t('Estimate unavailable') : size(storage.usage)}</strong></div>
       <div className="preference-row"><div><h2>{t('Reset local settings')}</h2><p>{t('Reset appearance, favorites, recent tools and tool options. Use the separate controls for workflows, saved files and cached engines.')}</p></div><button className="button secondary" onClick={() => { setSettings(defaults); toast('Local settings reset.') }}>{t('Reset settings')}</button></div>
     </div>
-    <Suspense fallback={<p role="status">{t('Loading offline controls…')}</p>}><OfflineControls /></Suspense>
+    <div id="offline-controls" tabIndex={-1}>
+      <Suspense fallback={<p role="status">{t('Loading offline controls…')}</p>}><OfflineControls showOffline={showOffline} /></Suspense>
+    </div>
     {confirmation && <ConfirmDialog confirmation={confirmation} close={() => confirm(undefined)} />}
   </>
 }

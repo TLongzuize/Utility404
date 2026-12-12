@@ -14,7 +14,7 @@ import { messageDetail, type UserMessage } from '../engine/messages'
 import { estimateJobMemory, memoryIssue } from '../engine/memory'
 import { categories } from '../tools/manifests'
 import type { FavoriteProps } from './Catalog'
-import { Icon } from './icons'
+import { Icon, Sprite } from './icons'
 import { useOffline } from './OfflineProvider'
 
 const StructuredOutput = lazy(() => import('../components/StructuredOutput'))
@@ -166,11 +166,13 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
 
   return <>
     <div className="tool-heading">
-      <span className={`tool-icon tool-icon-large tone-${tool.category}`}><Icon name={tool.icon} size={29} /></span>
+      <span className={`tool-icon tool-icon-large tone-${tool.category}`}>
+        {['calculators', 'audio'].includes(tool.category) ? <Icon name={tool.icon} size={29} /> : <Sprite category={tool.category} />}
+      </span>
       <div className="page-heading"><a className="text-link tool-category" href={`#/category/${tool.category}`}>{t(categories[tool.category].name)}</a><h1>{name(tool)}</h1><p>{t(tool.description)}</p>
         <div className="tool-readiness"><Icon name={offlineReady ? 'check' : 'offline'} size={16} />
           {offlineReady ? <span>{t('Ready offline')}</span> : !offline.status?.shell ? <span>{t('Offline readiness unknown')}</span> :
-            <a href="#/privacy" className="text-link">
+            <a href="#/privacy?section=offline" className="text-link">
               {t('For offline use, install {pack}.', { pack: t(packName) })}
             </a>}
         </div>
@@ -179,13 +181,13 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
     </div>
     <div className="tool-layout">
       <form className="panel tool-panel" onSubmit={start}>
-        <div className="panel-heading"><h2>{t('Input')}</h2>{tool.sample && <button className="quiet-button" type="button" disabled={running || exporting} onClick={() => { setOptions({ ...initialOptions(tool.fields), ...tool.sample }); setResult(undefined); setError(undefined) }}>{t('Try an example')}</button>}</div>
+        <div className="panel-heading"><h2><span aria-hidden="true" className="step-index">1</span>{t('Input')}</h2>{tool.sample && <button className="quiet-button" type="button" disabled={running || exporting} onClick={() => { setOptions({ ...initialOptions(tool.fields), ...tool.sample }); setResult(undefined); setError(undefined) }}>{t('Try an example')}</button>}</div>
         {tool.notice && <p className="tool-notice"><Icon name="info" size={18} /> {t(tool.notice)}</p>}
         <fieldset disabled={running || exporting} className="form-fields">
           {tool.files && <>
             <input ref={inputRef} type="file" aria-label={t('Choose files')} className="file-input" tabIndex={-1} multiple={tool.files.max !== 1} accept={tool.files.accept} onChange={event => { add(Array.from(event.target.files ?? [])); event.target.value = '' }} />
             <div className={`drop-zone ${dragging ? 'dragging' : ''}`} onDragOver={event => { event.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={event => { event.preventDefault(); setDragging(false); add(Array.from(event.dataTransfer.files)) }}>
-              <span className="tool-icon"><Icon name="upload" /></span><div><strong>{t(tool.files.max === 1 ? 'Drop a file here' : 'Drop files here')}</strong><p>{tool.inputFormats.map(format => t(format)).join(', ')}</p></div>
+              <span className="tool-icon"><Icon name="upload" size={26} /></span><div><strong>{t(tool.files.max === 1 ? 'Drop a file here' : 'Drop files here')}</strong><p>{tool.inputFormats.map(format => t(format)).join(', ')}</p></div>
               <button className={`button ${needsFiles && !running && !exporting ? 'primary' : 'secondary'}`} type="button" onClick={() => inputRef.current?.click()}>{t('Choose files')}</button>
             </div>
             {tool.files.min > 1 && needsFiles && <p className="workflow-note">{t('Choose at least {count} files.', { count: tool.files.min })}</p>}
@@ -201,17 +203,17 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
         </fieldset>
         {(error || resourceIssue) && <p className="error" role="alert"><Icon name="info" size={18} />{t(error ?? resourceIssue!)}</p>}
         {running && <div className="progress" role="status">{progress ? <><progress value={progress[0]} max={progress[1]} /> <span>{t('{done} / {total} processed', { done: progress[0], total: progress[1] })}</span></> : <span>{t('Processing…')}</span>}</div>}
-        <div className="panel-actions">
+        <div className="panel-actions tool-actions">
           {running || exporting ? <button ref={nextAction} className="button primary" key="cancel-job" type="button" onClick={event => { event.preventDefault(); controller.current?.abort() }}>{t(exporting ? 'Cancel ZIP export' : 'Cancel processing')}</button> : <><button ref={resultReady ? undefined : nextAction} className={`button ${needsFiles || resultReady || resourceIssue ? 'secondary' : 'primary'}`} type="submit" disabled={needsFiles || !!resourceIssue}>{t(error ? 'Retry tool' : 'Run tool')} <Icon name="arrow" size={17} /></button><button className="button secondary" type="button" onClick={reset}>{t('Clear')}</button>
           {!tool.sensitive && <button className="button secondary" type="button" disabled={needsFiles || !!resourceIssue} onClick={queue}>{t('Add to queue')}</button>}</>}
         </div>
         {presets.length > 0 && !running && !exporting && <div className="workspace-actions preset-actions"><button className="quiet-button" type="button" onClick={storePreset}>{t('Save options')}</button>{preset && <button className="quiet-button" type="button" onClick={loadPreset}>{t('Apply saved options')}</button>}</div>}
       </form>
-      <section className="panel tool-panel" aria-label={t('Tool output')}>
-        <div className="panel-heading"><h2>{t('Output')}</h2>{result?.text !== undefined && <button className="quiet-button" type="button" onClick={copy}><Icon name="copy" size={16} /> {t('Copy result')}</button>}</div>
+      <section className={`panel tool-panel${resultReady ? ' result-ready' : ''}`} aria-label={t('Tool output')}>
+        <div className="panel-heading"><h2><span aria-hidden="true" className="step-index">{resultReady ? <Icon name="check" size={16} /> : 2}</span>{t('Output')}</h2>{result?.text !== undefined && <button className="quiet-button" type="button" onClick={copy}><Icon name="copy" size={16} /> {t('Copy result')}</button>}</div>
         {result ? <div className="output-content">
           {result.items ? <p className="batch-summary" role="status">{t('Batch review: {done} succeeded · {failed} failed', { done: output.length, failed: failures })}</p> :
-            <p className="sr-only" role="status">{t('Processing complete.')}</p>}
+            <p className="complete" role="status">{t('Processing complete.')}</p>}
           {hasFileResults && <div className="workspace-actions">
             {output.length === 1 ? <button ref={nextAction} className="button primary" aria-label={t('Download {file}', { file: output[0].name })} onClick={() => download(output[0], output[0].name)}>
               <Icon name="download" size={17} /> {t('Download')}
@@ -258,7 +260,7 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
             <button className="button secondary" onClick={() => setTransfer('send')}>{t(failures ? 'Send successful files to tool' : 'Send to tool')} <Icon name="arrow" size={16} /></button>
           </div>}
           {hasTextResult && <div className="text-download"><label className="control"><span>{t('Output filename')}</span><input placeholder={t('output')} value={outputName} onChange={event => setOutputName(event.target.value)} /></label><button ref={!hasFileResults ? nextAction : undefined} className={`button ${hasFileResults ? 'secondary' : 'primary'}`} onClick={() => download(new Blob([result.text!], { type: 'text/plain;charset=utf-8' }), `${outputName.trim() || 'output'}.${result.extension ?? tool.outputExtension ?? 'txt'}`)}><Icon name="download" size={17} />{t('Download')}</button></div>}
-        </div> : <div className="output-empty"><span className="tool-icon"><Icon name="file" /></span><p>{t(running ? 'Waiting for processing to finish.' : 'Your result will appear here.')}</p></div>}
+        </div> : <div className="output-empty"><span className="tool-icon"><Icon name={running ? 'clock' : 'download'} size={26} /></span><p>{t(running ? 'Waiting for processing to finish.' : 'Your result will appear here.')}</p></div>}
       </section>
     </div>
     <details className="panel tool-details"><summary><Icon name="info" size={18} /> {t('About this tool')}</summary><dl>

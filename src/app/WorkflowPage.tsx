@@ -1,3 +1,4 @@
+import { ConfirmDialog, type Confirmation } from '../components/ConfirmDialog'
 import { useLanguage } from './LanguageProvider'
 import { useEffect, useRef, useState } from 'react'
 import { download } from '../components/download'
@@ -89,10 +90,8 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
     } catch (failure) { setError(messageDetail(failure)) }
   }
   const remove = async (name: string) => {
-    try {
-      await updateSavedWorkflow(name)
-      setSaved(loadSaved())
-    } catch (failure) { setError(messageDetail(failure)) }
+    await updateSavedWorkflow(name)
+    setSaved(loadSaved())
   }
   const run = async () => {
     if (!first || structure || controller.current) return
@@ -135,6 +134,13 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
     } catch (failure) { setError(messageDetail(failure)) }
   }
   const actionPanel = useRef<HTMLElement>(null)
+  const editor = useRef<HTMLElement>(null)
+  const library = useRef<HTMLElement>(null)
+  const [confirmation, confirm] = useState<Confirmation>()
+  const stepChoices = Object.entries(categories).map(([category, group]) => {
+    const matches = workflowTools.filter(tool => tool.category === category)
+    return matches.length ? <optgroup key={category} label={t(group.name)}>{matches.map(tool => <option key={tool.id} value={tool.id}>{name(tool)}</option>)}</optgroup> : null
+  })
   const runControls = <div className="workspace-actions workflow-run-actions">
     {first?.files && <><button className="button secondary" disabled={busy} onClick={() => filePicker.current?.click()}><Icon name="upload" size={17} /> {t('Choose files')}</button>{state.files.length > 0 && <button className="button secondary" disabled={busy} onClick={() => setDialog('pick')}>{t('From workspace')}</button>}</>}
     {busy ? <button className="button secondary" onClick={() => controller.current?.abort()}>{t('Cancel workflow')}</button> :
@@ -142,10 +148,19 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
   </div>
 
   return <>
-    <div className="page-heading"><h1>{t('Workflow Builder')}</h1><p>{t('Chain compatible tools and process a batch in one run.')}</p></div>
+    <div className="page-heading row-heading"><h1>{t('Workflow Builder')}</h1>
+      <button className="button secondary" onClick={() => library.current?.focus()}><Icon name="grid" size={16} />{t('Jump to presets')}</button>
+    </div>
+    {confirmation && <ConfirmDialog confirmation={confirmation} close={() => confirm(undefined)} />}
     <div className="workflow-layout">
       <section className="panel workflow-input" ref={actionPanel} tabIndex={-1} aria-label={t('Workflow actions')}>
-        <div className="panel-heading"><h2>{t('Run workflow')}</h2><Icon name="shield" size={19} /></div>
+        <div className="panel-heading"><h2><Icon name="workflow" size={19} /> {t('Run workflow')}</h2>
+          <button className="quiet-button" onClick={() => editor.current?.focus()}>{t('Jump to steps')} <Icon name="down" size={15} /></button></div>
+        {first && <ol className="step-map">{definition.steps.map((entry, index) =>
+          <li key={index}><button className="quiet-button" data-invalid={issue?.index === index}
+            onClick={() => editor.current?.querySelectorAll<HTMLElement>('.workflow-step')[index]?.focus()}>
+            {index + 1} · {name(toolsById.get(entry.tool)!)}
+          </button>{index < definition.steps.length - 1 && <Icon name="arrow" size={14} />}</li>)}</ol>}
         {(!first || first.files) && runControls}
         <p id="workflow-validation" className={structure && definition.steps.length ? 'error' : 'workflow-note'} role="status">
           {structure || (first?.files && !files.length ? t('Choose input files to run these steps.') : t('The selected steps can run in this order.'))}
@@ -161,14 +176,14 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
         {first && !first.files && runControls}
         {result && <div className="workflow-result"><h2>{t('Result')}</h2>{result.kind === 'text' ? <>
           <textarea className="result-text" aria-label={t('Workflow result text')} value={result.text} readOnly />
-          <button className="button secondary" onClick={() => download(new Blob([result.text], { type: 'text/plain' }), `${safeName(definition.name)}.${toolsById.get(definition.steps.at(-1)!.tool)?.outputExtension ?? 'txt'}`)}>{t('Download result')}</button>
+          <button className="button primary" onClick={() => download(new Blob([result.text], { type: 'text/plain' }), `${safeName(definition.name)}.${toolsById.get(definition.steps.at(-1)!.tool)?.outputExtension ?? 'txt'}`)}>{t('Download result')}</button>
         </> : <>
           <ul className="file-list">{result.files.map((file, index) => <li key={index}><span className="file-description"><strong>{file.name}</strong><small>{size(file.size)}</small></span><button className="icon-button" aria-label={t('Download {file}', { file: file.name })} onClick={() => download(file, file.name)}><Icon name="download" size={17} /></button></li>)}</ul>
           <div className="workspace-actions"><button className="button secondary" onClick={() => { workspace.add(result.files); toast('Workflow results added to workspace.') }}>{t('Save to workspace')}</button><button className="button secondary" onClick={() => setDialog('send')}>{t('Send to tool')}</button>
             {outputFileCount > 1 && <button className="button secondary" disabled={busy} onClick={exportResults}>{t('Download all as ZIP')}</button>}</div>
         </>}</div>}
       </section>
-      <section className="panel workflow-panel" aria-label={t('Workflow steps')}>
+      <section className="panel workflow-panel" ref={editor} tabIndex={-1} aria-label={t('Workflow steps')}>
           <div className="section-heading"><div><h2>{t('Workflow steps')}</h2><p>{t('Steps run from top to bottom.')}</p></div><span className="tool-icon tone-developer"><Icon name="workflow" /></span></div>
           <fieldset disabled={busy} className="form-fields">
             <label className="control"><span>{t('Workflow name')}</span><input value={definition.name} onChange={event => { const name = event.target.value; update(current => ({ ...current, name })) }} /></label>
@@ -177,7 +192,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                 const tool = toolsById.get(entry.tool)!
                 const options = { ...initialOptions(tool.fields), ...entry.options }
                 const invalid = issue?.index === index
-                return <article className={`workflow-step${invalid ? ' workflow-step-invalid' : ''}`} aria-describedby={invalid ? 'workflow-validation' : undefined} key={`${entry.tool}-${index}`}>
+                return <article tabIndex={-1} className={`workflow-step${invalid ? ' workflow-step-invalid' : ''}`} aria-describedby={invalid ? 'workflow-validation' : undefined} key={`${entry.tool}-${index}`}>
                   <div className="workflow-step-head"><span className="step-index">{index + 1}</span><div><h3>{name(tool)}</h3><p>{tool.inputFormats.map(format => t(format)).join(' / ')} <Icon name="arrow" size={13} /> {tool.outputFormats.map(format => t(format)).join(' / ')}</p></div>
                     <div className="workflow-step-actions">
                       <button className="icon-button" aria-label={t('Move step {index} up', { index: index + 1 })} disabled={index === 0} onClick={() => move(index, -1)}><Icon name="up" size={17} /></button>
@@ -185,6 +200,16 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                       <button className="icon-button" aria-label={t('Remove step {index}', { index: index + 1 })} onClick={() => update(current => ({ ...current, steps: current.steps.filter((_, other) => index !== other) }))}><Icon name="trash" size={17} /></button>
                     </div>
                   </div>
+                  <details className="replace-step">
+                    <summary>{t('Change tool')}</summary>
+                    <label className="control"><span>{t('Replace step {index}', { index: index + 1 })}</span>
+                      <select value={entry.tool} onChange={event => {
+                        const tool = event.target.value
+                        update(current => ({ ...current, steps: current.steps.map((step, other) => index === other ? { tool, options: {} } : step) }))
+                        requestAnimationFrame(() => editor.current?.querySelectorAll<HTMLElement>('.workflow-step')[index]?.focus())
+                      }}>{stepChoices}</select>
+                    </label>
+                  </details>
                   <div className="control-grid">{configFields(entry.tool).map(field => <FieldControl key={field.id} field={field} value={options[field.id] ?? ''} update={value => update(current => ({
                     ...current, steps: current.steps.map((step, other) => index === other ? { ...step, options: { ...step.options, [field.id]: value } } : step),
                   }))} />)}</div>
@@ -192,11 +217,9 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
               })}
             </div>
             <div className="workspace-actions workflow-picker"><label className="control"><span>{t('Choose a step')}</span><select value={selection} onChange={event => setSelection(event.target.value)}><option value="">{t('Select a compatible tool')}</option>
-              {Object.entries(categories).map(([category, group]) => {
-                const matches = workflowTools.filter(tool => tool.category === category)
-                return matches.length ? <optgroup key={category} label={t(group.name)}>{matches.map(tool => <option key={tool.id} value={tool.id}>{name(tool)}</option>)}</optgroup> : null
-              })}
+              {stepChoices}
             </select></label><button className="button primary" disabled={!selection} onClick={add}><Icon name="plus" size={17} /> {t('Add step')}</button></div>
+            {first && <button className="quiet-button review-run" onClick={() => actionPanel.current?.focus()}><Icon name="up" size={16} />{t('Review and run')}</button>}
             <div className="workspace-actions workflow-file-actions">
               <input ref={importPicker} type="file" className="file-input" tabIndex={-1} accept=".json,application/json" aria-label={t('Import workflow file')} onChange={event => { void importFile(event.target.files?.[0]); event.target.value = '' }} />
               <button className="button secondary" onClick={() => importPicker.current?.click()}><Icon name="upload" size={16} /> {t('Import JSON')}</button>
@@ -205,7 +228,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
             </div>
           </fieldset>
         </section>
-        <section className="panel workflow-presets">
+        <section className="panel workflow-presets" ref={library} tabIndex={-1}>
           <h2>{t('Presets')}</h2><div className="workflow-preset-list">{workflowPresets.map((preset, index) => {
             const details = presetDetails[index]
             const example = 'example' in details ? details.example : undefined
@@ -219,7 +242,10 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
               {example && <button aria-label={t('Use sample inputs for {preset}', { preset: t(preset.name) })} className="button secondary" disabled={busy} onClick={() => void useSample(preset, example)}>{t('Use sample inputs')}</button>}
             </article>
           })}</div>
-          {saved.length > 0 && <><h2>{t('Saved workflows')}</h2><ul className="file-list">{saved.map(item => <li key={item.name}><button className="quiet-button" onClick={() => choose(item)} disabled={busy}>{item.name}</button><button className="icon-button" aria-label={t('Delete workflow {name}', { name: item.name })} disabled={busy} onClick={() => void remove(item.name)}><Icon name="trash" size={17} /></button></li>)}</ul></>}
+          {saved.length > 0 && <><h2>{t('Saved workflows')}</h2><ul className="file-list">{saved.map(item => <li key={item.name}><button className="quiet-button" onClick={() => { choose(item); actionPanel.current?.focus() }} disabled={busy}>{item.name}</button><button className="icon-button" aria-label={t('Delete workflow {name}', { name: item.name })} disabled={busy} onClick={() => confirm({
+            title: t('Delete workflow {name}', { name: item.name }), detail: t('Only this saved definition will be deleted. The open draft and your files will stay.'),
+            focusAfterConfirm: library, action: () => remove(item.name),
+          })}><Icon name="trash" size={17} /></button></li>)}</ul></>}
         </section>
     </div>
     {dialog === 'pick' && first && <PickWorkspaceFiles tool={first} limit={Number.MAX_SAFE_INTEGER} use={selected => { setFiles(selected); setResult(undefined) }} close={() => setDialog(null)} />}

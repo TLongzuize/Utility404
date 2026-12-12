@@ -1,5 +1,13 @@
 # Project status
 
+## v1.0.0-r5 — Utility404 Studio, private design review
+
+The local branch `redesign/utility404-studio` starts at the unchanged R4 tag `f95aaf3d8d23500e597659d8dccafcbe784bbdab`. Resolve this review with `git rev-parse 'v1.0.0-r5^{commit}'`. The app and all 121 tools display 1.0.0. [Design review](DESIGN_REVIEW.md) records the four alternatives, selected design, iteration history, performance, compatibility and limitations. [Handoff](HANDOFF.md) gives the reproduction commands.
+
+Clean install, lint, TypeScript, production build, 107 tests across 10 Vitest files and 220 browser tests passed. Each of Chromium, emulated Pixel 7, Firefox and WebKit passed 55 cases with zero failures and skips. R4 ZIP to Studio dist upgrade passed on all four. The separate WebKit MP4 VFR check passed 20 consecutive runs. Both layout suites passed (160 and 900 cases), plus 242 catalog route checks and 32 axe scans with no automatic violations. npm audit returned zero known vulnerabilities. Evidence, including the post-tag ZIP upgrade replay, is stored separately under `release/studio-review/`. The packaging script generates the five archives and provenance in `release/v1.0.0-r5/`.
+
+Public release and deployment are pending owner approval. Naming, physical devices, native assistive technology, and the intended HTTPS host remain pending. The earlier release records below are historical.
+
 ## v1.0.0-r4 — Release closeout candidate
 
 R4 starts from `002868b5ec5a65faae766f82c633c7c4605c4b71` on `audit-remediation`. The application, tool metadata and package filenames remain at version `1.0.0` with 121 stable tools. The R3 tag and packages are retained.

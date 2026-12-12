@@ -1,3 +1,4 @@
+import { names } from './vi-names'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Tool } from '../engine/types'
 import { messageDetail, renderMessage, type MessageValues, type UserMessage } from '../engine/messages'
@@ -10,7 +11,6 @@ type Locale = {
   size: (bytes: number) => string; error: (failure: unknown) => string; locale: string;
   name: (tool: Tool) => string; names: Readonly<Record<string, string>>; count: (amount: number) => string;
 }
-const empty: Readonly<Record<string, string>> = {}
 const Context = createContext<Locale | null>(null)
 const key = 'utility404.language'
 const toolNames = new Map(tools.map(tool => [tool.name, tool.id]))
@@ -39,8 +39,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     language, setLanguage, locale: languageTag, t,
     size: bytes => fileSize(bytes, languageTag),
     error: failure => t(messageDetail(failure)),
-    name: tool => vi ? dictionary?.names[tool.id] ?? tool.name : tool.name,
-    names: vi ? dictionary?.names ?? empty : empty,
+    name: tool => vi ? names[tool.id] ?? tool.name : tool.name,
+    names,
     count: amount => vi ? `${amount} công cụ` : `${amount} ${amount === 1 ? 'tool' : 'tools'}`,
   }
   return <Context.Provider value={locale}>{children}</Context.Provider>

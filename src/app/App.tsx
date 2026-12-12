@@ -1,7 +1,7 @@
 import { useLanguage } from './LanguageProvider'
 import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
 import { Modal } from '../components/Modal'
-import { activeCategories, findTools, normalizeSearch, toolsById } from '../tools/registry'
+import { activeCategories, findTools, normalizeSearch, tools, toolsById } from '../tools/registry'
 import { categories } from '../tools/manifests'
 import type { Category } from '../engine/types'
 import { Catalog, catalogRoute, Empty, Home } from './Catalog'
@@ -15,7 +15,7 @@ const WorkflowPage = lazy(() => import('./WorkflowPage'))
 const WorkspacePage = lazy(() => import('./WorkspacePage'))
 const ToolPage = lazy(() => import('./ToolPage'))
 const nav = [
-  { route: 'home', label: 'Overview', icon: 'dashboard' },
+  { route: 'home', label: 'Home', icon: 'home' },
   { route: 'tools', label: 'All tools', icon: 'grid' },
   { route: 'favorites', label: 'Favorites', icon: 'star' },
   { route: 'recent', label: 'Recently used', icon: 'clock' },
@@ -29,14 +29,22 @@ const secondary = [
 
 function Sidebar({ route, onNavigate }: { route: string; onNavigate?: () => void }) {
   const { t } = useLanguage()
-  const link = (item: { route: string; label: string; icon: string }) => <a key={item.route} onClick={onNavigate} href={`#/${item.route}`} aria-current={route === item.route ? 'page' : undefined} className="nav-link"><Icon name={item.icon} size={18} /><span>{t(item.label)}</span></a>
+  const link = (item: { route: string; label: string; icon: string; total?: number }) => {
+    const current = route === item.route || (item.route === 'workspace' && ['history', 'queue'].includes(route))
+    const group = item.route.split('/')[1]
+    return <a key={item.route} onClick={onNavigate} href={`#/${item.route}`} aria-current={current ? 'page' : undefined}
+      className={`nav-link${group ? ' tone-' + group : ''}`}>
+      <Icon name={item.icon} size={18} /><span>{t(item.label)}</span>
+      {item.total && <small aria-hidden="true">{item.total}</small>}
+    </a>
+  }
   return <div className="sidebar-inner">
-    <a href="#/home" className="brand" onClick={onNavigate}><img src={`${import.meta.env.BASE_URL}assets/mark.svg`} width="37" height="37" alt="" /><span>Utility<span className="brand-number">404</span><small>FORGE404 STUDIOS</small></span></a>
-    <nav className="nav-block" aria-label={t('Workspace navigation')}><div className="nav-label">{t('WORKSPACE')}</div>{nav.map(link)}</nav>
-    <nav className="nav-block category-nav" aria-label={t('Tool categories')}><div className="nav-label">{t('CATEGORIES')}</div>{activeCategories.map(key => link({ route: `category/${key}`, label: categories[key].name, icon: categories[key].icon }))}</nav>
+    <a href="#/home" className="brand" onClick={onNavigate}><img src={`${import.meta.env.BASE_URL}assets/mark.svg`} width="36" height="36" alt="" /><span>Utility<span className="brand-number">404</span></span></a>
+    <nav className="nav-block" aria-label={t('Workspace navigation')}>{nav.map(item => link({ ...item, total: item.route === 'tools' ? tools.length : undefined }))}</nav>
+    <nav className="nav-block category-nav" aria-label={t('Tool categories')}><div className="nav-label">{t('CATEGORIES')}</div>{activeCategories.map(key => link({ route: `category/${key}`, label: categories[key].name, icon: categories[key].icon, total: tools.filter(tool => tool.category === key).length }))}</nav>
     <div className="sidebar-bottom">
       <nav aria-label={t('Preferences')}>{secondary.map(link)}</nav>
-      <div className="rail-foot"><span className="online-dot" /> <span>{t('Local workspace')}</span><span className="version">v{displayVersion}</span></div>
+      <div className="rail-foot"><span>FORGE404 STUDIOS™</span><span className="version">v{displayVersion}</span></div>
     </div>
   </div>
 }
@@ -105,7 +113,8 @@ export function App() {
   const routeWithQuery = useRoute()
   const [route, searchParams] = routeWithQuery.split('?', 2)
   const offline = useOffline()
-  const { t, name } = useLanguage()
+  const { t, name, language, setLanguage } = useLanguage()
+  const [compact, setCompact] = useState(false)
   const [settings, setSettings] = useSettings()
   const [dialog, setDialog] = useState<'search' | 'navigation' | null>(null)
   const [online, setOnline] = useState(navigator.onLine)
@@ -138,6 +147,7 @@ export function App() {
     const update = () => setOnline(navigator.onLine)
     const shortcut = (event: KeyboardEvent) => {
       const editing = event.target instanceof HTMLElement && (event.target.matches('input, textarea, select') || event.target.isContentEditable)
+      if (document.querySelector('dialog[open]')) return
       if (((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') || (!editing && event.key === '/' && !event.ctrlKey && !event.metaKey)) {
         event.preventDefault()
         setDialog('search')
@@ -160,17 +170,21 @@ export function App() {
   const close = () => setDialog(null)
   const themeToggle = () => setSettings(state => ({ ...state, theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' }))
 
-  return <div className="shell">
+  return <div className={`shell${compact ? ' compact' : ''}`}>
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus() }}>{t('Skip to content')}</a>
-    <aside className="sidebar"><Sidebar route={route} /></aside>
+    <aside className="sidebar" id="sidebar"><Sidebar route={route} /></aside>
     <div className="shell-main">
       <header className="topbar">
         <button className="icon-button nav-trigger" aria-label={t('Open navigation')} onClick={() => setDialog('navigation')}><Icon name="menu" /></button>
-        <a href="#/home" className="mobile-brand"><img src={`${import.meta.env.BASE_URL}assets/mark.svg`} width="27" height="27" alt="" /><span>Utility<span className="brand-number">404</span></span></a>
-        <nav className="breadcrumbs" aria-label={t('Breadcrumb')}><a href="#/home">{t('Workspace')}</a><Icon name="chevron" size={14} />{tool && <><a className="crumb-category" href={`#/category/${tool.category}`}>{t(categories[tool.category].name)}</a><span className="crumb-category"><Icon name="chevron" size={14} /></span></>}<span aria-current="page">{crumb}</span></nav>
+        <a href="#/home" aria-label="Utility404" className="mobile-brand"><img src={`${import.meta.env.BASE_URL}assets/mark.svg`} width="27" height="27" alt="" /><span>Utility<span className="brand-number">404</span></span></a>
+        <button className="icon-button collapse-nav" aria-label={t(compact ? 'Show sidebar' : 'Hide sidebar')} aria-controls="sidebar" aria-expanded={!compact} onClick={() => setCompact(!compact)}><Icon name="sidebar" size={19} /></button>
+        <nav className="breadcrumbs" aria-label={t('Breadcrumb')}>{route !== 'home' && <><a href="#/home">{t('Home')}</a><Icon name="chevron" size={14} /></>}{tool && <><a className="crumb-category" href={`#/category/${tool.category}`}>{t(categories[tool.category].name)}</a><span className="crumb-category"><Icon name="chevron" size={14} /></span></>}<span aria-current="page">{crumb}</span></nav>
         <div className="top-actions">
-          <button ref={searchTrigger} className="top-search" onClick={() => setDialog('search')} aria-label={t('Search all tools')}><Icon name="search" size={18} /><span>{t('Search tools…')}</span><kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd></button>
-          <span className="top-divider" /><button className="icon-button theme-trigger" aria-label={t('Toggle color theme')} title={t('Toggle color theme')} onClick={themeToggle}><Icon name="moon" size={19} /><Icon name="sun" size={19} /></button>
+          <a href="#/privacy" className="local-badge"><Icon name="shield" size={17} />{t('Local processing')}</a>
+          <span className="top-divider" />
+          <button ref={searchTrigger} className="top-search" onClick={() => setDialog('search')} aria-label={t('Search all tools')}><Icon name="search" size={18} /><kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd></button>
+          <button className="locale-switch" aria-label={t(language === 'vi' ? 'Switch to English' : 'Switch to Vietnamese')} title={language === 'vi' ? 'English' : 'Tiếng Việt'} onClick={() => setLanguage(language === 'vi' ? 'en' : 'vi')}><Icon name="globe" size={17} />{language.toUpperCase()}</button>
+          <button className="icon-button theme-trigger" aria-label={t('Toggle color theme')} title={t('Toggle color theme')} onClick={themeToggle}><Icon name="moon" size={19} /><Icon name="sun" size={19} /></button>
         </div>
       </header>
       {!online && <div className="offline-banner" role="status"><Icon name="offline" size={17} /> {t('You’re offline. Cached tools are available.')}</div>}
@@ -179,14 +193,14 @@ export function App() {
         {route === 'home' ? <Home {...favorite} /> :
           route === 'tools' || category || route === 'favorites' || route === 'recent' ? <Catalog key={routeWithQuery} initialQuery={new URLSearchParams(searchParams).get('q') ?? ''} category={category} view={route === 'recent' || route === 'favorites' ? route : 'tools'} settings={settings} {...favorite} /> :
           route === 'settings' ? <Preferences {...preferences} /> :
-          route === 'privacy' ? <Privacy {...preferences} /> :
+          route === 'privacy' ? <Privacy key={routeWithQuery} {...preferences} showOffline={new URLSearchParams(searchParams).get('section') === 'offline'} /> :
           route === 'workflows' ? <Suspense fallback={<p className="loading" role="status">{t('Loading workflows…')}</p>}><WorkflowPage toast={toast} /></Suspense> :
           route === 'workspace' || route === 'queue' || route === 'history' ?
             <Suspense fallback={<p className="loading" role="status">{t('Loading workspace…')}</p>}><WorkspacePage key={route} view={route} toast={toast} /></Suspense> :
           tool ? <Suspense fallback={<p className="loading" role="status">{t('Loading tool…')}</p>}><ToolPage key={tool.id} tool={tool} {...favorite} toast={toast} preset={settings.presets[tool.id]} savePreset={options => setSettings(state => ({ ...state, presets: { ...state.presets, [tool.id]: options } }))} /></Suspense> :
           <Empty title={t('Page not found')} text="Browse the catalog to find a tool." icon="compass" action={<a href="#/tools" className="button primary">{t('Explore tools')}</a>} />}
       </main>
-      <footer className="footer"><span>Utility404 <span className="footer-line">/</span> FORGE404 STUDIOS™</span><span><a href="#/privacy">{t('Privacy')}</a><span className="footer-line">·</span> MIT licensed</span></footer>
+      <footer className="footer"><span>Utility404 · FORGE404 STUDIOS™</span><span><a href="#/privacy">{t('Privacy')}</a><span className="footer-line">·</span> {t('MIT licensed')}</span></footer>
     </div>
     {dialog === 'search' && <GlobalSearch close={close} trigger={searchTrigger} />}
     {dialog === 'navigation' && <Modal title={t('Navigation')} close={close} className="mobile-nav"><Sidebar route={route} onNavigate={close} /></Modal>}
