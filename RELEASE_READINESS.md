@@ -1,6 +1,6 @@
 # Utility404 1.0.0 release readiness
 
-The current local candidate is `v1.0.0-r7`. The application, tool catalog and ZIP filenames use version `1.0.0`. Numbered Git tags identify separately verified rebuilds. R4 remains the audit baseline. The private Studio reviews have separate local packages.
+The current local candidate is `v1.0.0-r8`. The application, tool catalog and ZIP filenames use version `1.0.0`. Numbered Git tags identify separately verified rebuilds. R4 remains the audit baseline. The private Studio reviews have separate local packages.
 
 ## Catalog
 
@@ -36,10 +36,12 @@ The packaged Node server sends an anti-embedding response policy. The packaged b
 
 ## Audit verification
 
+R8 adds checks for blocked or stalled offline setup, a missing cached asset, an HTML response in place of an asset, recoverable server errors and the R7 upgrade. The catalog check runs a representative case for each of the 121 tools through the production interface and reads the downloaded files. See [the handoff](HANDOFF.md) for commands and [project status](PROJECT_STATUS.md) for coverage limits. Local results cannot establish that every possible input, target device or hosting configuration works.
+
 See [project status](PROJECT_STATUS.md) for the R4 closeout and subsequent Studio test results. The [original audit report](AUDIT_REMEDIATION.md) records earlier checkpoints and timing evidence. The physical-device and assistive-technology checklist is in [the maintainer handoff](HANDOFF.md).
 
 ## Distribution and public launch
 
-The source, web/PWA, self-hosted, PDF offline and all-engine offline ZIPs are tied to the local `v1.0.0-r7` tag. `RELEASE.json` lists the Git commit, lockfile checksum, production inventory and package digests. `SHA256SUMS` can be checked with `sha256sum -c SHA256SUMS` from the release directory. `VERIFICATION.json` records archive and packed-site results.
+The source, web/PWA, self-hosted, PDF offline and all-engine offline ZIPs are tied to the local `v1.0.0-r8` tag. `RELEASE.json` lists the Git commit, lockfile checksum, production inventory and package digests. `SHA256SUMS` can be checked with `sha256sum -c SHA256SUMS` from the release directory. `VERIFICATION.json` records archive and packed-site results.
 
 Public launch awaits owner authorization, a decision on the Utility404 name and verification of the chosen HTTPS host. The original audit records two exact GitHub name collisions and the available public context. Mobile emulation and local anti-embedding checks cover the candidate packages. Physical devices and the selected HTTPS host require their own checks. See [the audit report](AUDIT_REMEDIATION.md).

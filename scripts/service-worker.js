@@ -15,8 +15,39 @@ const index = uri('index.html')
 const scopePath = new URL(self.registration.scope).pathname
 const indexPath = new URL(index).pathname
 
+// Hosts may serve an HTML login or error page with HTTP 200 for a missing
+// module. Treat that as an unavailable asset, including during pack installs.
+function validAsset(response, url) {
+  if (!response || response.status !== 200 || response.redirected || response.type !== 'basic') return false
+  const type = (response.headers.get('content-type') ?? '').toLowerCase()
+  if (url === index) return type.startsWith('text/html')
+  if (/\.m?js$/.test(url)) return /(?:java|ecma)script/.test(type)
+  if (url.endsWith('.css')) return type.startsWith('text/css')
+  return !type.includes('text/html')
+}
+
+async function prepareShell() {
+  const cache = await caches.open(coreName)
+  const existing = new Set((await cache.keys()).map(request => request.url))
+  const missing = [...core].filter(url => !existing.has(url))
+  // Consume each response immediately. Waiting for every header before
+  // draining bodies can exhaust the per-host HTTP/1.1 connections.
+  for (let offset = 0; offset < missing.length; offset += 6) {
+    const results = await Promise.allSettled(missing.slice(offset, offset + 6).map(async url => {
+      const response = await fetch(url, { cache: 'reload', redirect: 'error' })
+      if (!validAsset(response, url)) throw new Error('Invalid application resource.')
+      await cache.put(url, response)
+    }))
+    const failure = results.find(result => result.status === 'rejected')
+    if (failure) throw failure.reason
+  }
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(coreName).then(cache => cache.addAll([...core])))
+  event.waitUntil(prepareShell().catch(async error => {
+    await caches.delete(coreName)
+    throw error
+  }))
 })
 
 self.addEventListener('activate', event => {
@@ -44,8 +75,7 @@ async function asset(request, revision = generation) {
   const existing = await cachedAsset(request)
   if (existing) return existing
   const response = await fetch(request)
-  if (response.ok && response.type === 'basic' && !response.redirected &&
-      !response.headers.get('content-type')?.includes('text/html') && revision === generation) {
+  if (validAsset(response, request.url) && revision === generation) {
     try {
       const cache = await caches.open(runtimeName)
       if (revision === generation) await cache.put(request, response.clone())
@@ -62,7 +92,18 @@ self.addEventListener('fetch', event => {
   url.hash = ''
   if (request.mode === 'navigate' && (url.pathname === scopePath || url.pathname === indexPath)) {
     const fallback = async () => (await (await caches.open(coreName)).match(index, { ignoreVary: true })) ?? Response.error()
-    event.respondWith(self.navigator.onLine ? fetch(request).catch(fallback) : fallback())
+    const navigate = async () => {
+      if (!self.navigator.onLine) return fallback()
+      try {
+        const response = await fetch(request)
+        if (response.status >= 500) {
+          const cached = await fallback()
+          return cached.ok ? cached : response
+        }
+        return response
+      } catch { return fallback() }
+    }
+    event.respondWith(navigate())
   } else if (assets.has(url.href)) event.respondWith(asset(request))
 })
 
@@ -78,7 +119,8 @@ async function prepareEngine(id) {
 
 async function status() {
   const names = new Set(await caches.keys())
-  const shell = names.has(coreName) && (await (await caches.open(coreName)).keys()).length === core.size
+  const cached = new Set(names.has(coreName) ? (await (await caches.open(coreName)).keys()).map(request => request.url) : [])
+  const shell = [...core].every(url => cached.has(url))
   const saved = new Set(names.has(runtimeName) ? (await (await caches.open(runtimeName)).keys()).map(request => request.url) : [])
   const prepared = [...engines].filter(([, files]) => files.every(file => saved.has(uri(file)))).map(([id]) => id)
   const runtime = saved.size
@@ -104,7 +146,7 @@ async function installPack(id, progress) {
         if (!await cache.match(url, { ignoreVary: true })) {
           const request = new Request(url)
           const response = await cachedAsset(request) ?? await fetch(request)
-          if (!response.ok) throw new Error('An offline pack asset could not be downloaded. Reconnect and try installing the pack again.')
+          if (!validAsset(response, url)) throw new Error('An offline pack asset could not be downloaded. Reconnect and try installing the pack again.')
           await cache.put(url, response)
         }
         progress(++done, pack.files.length)
@@ -129,6 +171,7 @@ self.addEventListener('message', event => {
   event.waitUntil((async () => {
     try {
       if (event.data?.type === 'install-pack') await installPack(event.data.id, (done, total) => port.postMessage({ type: 'progress', done, total }))
+      else if (event.data?.type === 'repair-shell') await prepareShell()
       else if (event.data?.type === 'prepare-engine') await prepareEngine(event.data.id)
       else if (event.data?.type === 'clear-tools') {
         if (pending.size) throw new Error('Wait until pack installation finishes.')

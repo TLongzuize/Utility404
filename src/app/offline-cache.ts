@@ -6,7 +6,7 @@ type Reply =
   | { type: 'status'; value: CacheStatus }
   | { type: 'error'; detail?: UserMessage; message?: string }
 
-export async function requestCache(type: 'status' | 'clear-tools' | 'install-pack' | 'prepare-engine', id?: string, progress?: (done: number, total: number) => void): Promise<CacheStatus> {
+export async function requestCache(type: 'status' | 'repair-shell' | 'clear-tools' | 'install-pack' | 'prepare-engine', id?: string, progress?: (done: number, total: number) => void): Promise<CacheStatus> {
   const worker = navigator.serviceWorker.controller
   if (!worker) throw new Error('The offline service worker is still starting.')
   const channel = new MessageChannel()
@@ -15,7 +15,7 @@ export async function requestCache(type: 'status' | 'clear-tools' | 'install-pac
     const close = () => { clearTimeout(timeout); channel.port1.close() }
     const restart = () => {
       clearTimeout(timeout)
-      timeout = setTimeout(() => { close(); reject(new Error('The offline cache did not respond. Try again.')) }, type === 'status' ? 5000 : 60_000)
+      timeout = setTimeout(() => { close(); reject(new Error('The offline cache did not respond. Try again.')) }, type === 'status' ? 5000 : type === 'repair-shell' ? 15_000 : 60_000)
     }
     restart()
     channel.port1.onmessage = ({ data }: MessageEvent<Reply>) => {

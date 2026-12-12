@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.0-r8 — Local stable candidate
+
+- Keep online tools accessible when a browser blocks service worker access. Explain storage restrictions, failed registration and long waits in English and Vietnamese, with an in-place retry.
+- Validate offline downloads and repair missing app files. Use a previously cached shell during temporary server errors, while respecting authentication failures.
+- Align the advanced settings link with the mobile viewport and preserve keyboard focus.
+- Add browser regressions for offline setup and recovery, plus a catalog check that reads output files for all 121 tools. App and tool versions remain 1.0.0.
+
 ## v1.0.0-r7 — Automatic offline preparation, private review
 
 - Prepare the current tool’s core dependencies in the background. Keep large dynamic resources on demand and respect browser Data Saver where available.

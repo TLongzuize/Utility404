@@ -2,52 +2,114 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { requestCache, type CacheStatus } from './offline-cache'
 
 type InstallPrompt = Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }
+type OfflineIssue = 'denied' | 'failed' | 'slow' | 'unconfirmed'
 type OfflineInfo = {
+  issue?: OfflineIssue; retry: () => void;
   supported: boolean; ready: boolean; update: boolean; installed: boolean; install?: () => Promise<void>;
   applyUpdate: () => Promise<void>; checkUpdate: () => Promise<void>;
   status?: CacheStatus; setStatus: (value: CacheStatus | undefined) => void;
 }
 
 const workerEnabled = import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext
+
+// Sandboxed tabs can expose the property but throw when it is read.
+function workerContainer() {
+  try {
+    if (workerEnabled) {
+      const container = navigator.serviceWorker
+      void container.controller
+      return container
+    }
+  } catch { /* Keep online processing available if storage is restricted. */ }
+}
 const Context = createContext<OfflineInfo | null>(null)
 
 export function OfflineProvider({ children }: { children: ReactNode }) {
   const [registration, setRegistration] = useState<ServiceWorkerRegistration>()
-  const [ready, setReady] = useState(workerEnabled && !!navigator.serviceWorker.controller)
+  const [ready, setReady] = useState(false)
+  const [issue, setIssue] = useState<OfflineIssue>()
+  const [attempt, setAttempt] = useState(0)
   const [status, setStatus] = useState<CacheStatus>()
   const [waiting, setWaiting] = useState<ServiceWorker>()
   const [prompt, setPrompt] = useState<InstallPrompt>()
   const [installed, setInstalled] = useState(matchMedia('(display-mode: standalone)').matches)
   useEffect(() => {
     if (!workerEnabled) return
+    const workers = workerContainer()
+    if (!workers) { setIssue('denied'); return }
     let open = true
     let current: ServiceWorkerRegistration | undefined
     let sequence = 0
+    let deadline: ReturnType<typeof setTimeout> | undefined
+    let observed: ServiceWorker | null = null
+    let repair = attempt > 0
+    const report = (problem?: OfflineIssue) => {
+      clearTimeout(deadline)
+      if (open) setIssue(problem)
+    }
+    const start = () => {
+      report()
+      deadline = setTimeout(() => report('slow'), 12_000)
+    }
     const refresh = () => {
       const revision = ++sequence
-      if (!navigator.serviceWorker.controller) { setStatus(undefined); return }
-      void requestCache('status').then(value => {
-        if (open && revision === sequence) setStatus(value)
-      }).catch(() => { if (open && revision === sequence) setStatus(undefined) })
+      if (!workers.controller) { setStatus(undefined); return }
+      void requestCache(repair ? 'repair-shell' : 'status').then(value => {
+        if (open && revision === sequence) {
+          setStatus(value)
+          report(value.shell ? undefined : 'unconfirmed')
+        }
+      }).catch(() => {
+        if (open && revision === sequence) {
+          setStatus(undefined)
+          report('unconfirmed')
+        }
+      })
+      repair = false
     }
     const changed = () => {
-      const controlling = !!navigator.serviceWorker.controller
+      if (!open) return
+      const controlling = !!workers.controller
       setReady(controlling)
       setWaiting(controlling ? current?.waiting ?? undefined : undefined)
+      if (!controlling && observed?.state === 'redundant') report('failed')
       refresh()
     }
     const update = () => {
-      const installing = current?.installing
-      installing?.addEventListener('statechange', () => { if (open) changed() })
+      observed?.removeEventListener('statechange', changed)
+      observed = current?.installing ?? null
+      observed?.addEventListener('statechange', changed)
     }
-    // Registration already checks at startup. Recheck after reconnecting
-    // and on returning to a long-lived tab, without reloading an active job.
+    const url = new URL(`${import.meta.env.BASE_URL}sw.js`, document.baseURI)
+    let registering = false
+    const register = async () => {
+      if (registering) return
+      registering = true
+      if (!workers.controller) start()
+      try {
+        const result = await workers.register(url, { updateViaCache: 'none' })
+        if (!open) return
+        current = result
+        setRegistration(result)
+        result.addEventListener('updatefound', update)
+        update()
+        changed()
+      } catch (error) {
+        if (!workers.controller) report(error instanceof DOMException && error.name === 'SecurityError' ? 'denied' : 'failed')
+      } finally { registering = false }
+    }
+    // A failed update check must not invalidate a working offline copy.
     let checkedAt = Date.now()
     const check = () => {
       if (!navigator.onLine || current?.waiting || current?.installing) return
       checkedAt = Date.now()
-      if (!current) { register(); return }
-      void current.update().catch(() => { /* A captive portal or offline host can reject an update. */ })
+      if (!current || (!current.active && !workers.controller)) {
+        current?.removeEventListener('updatefound', update)
+        void register()
+        return
+      }
+      if (workers.controller) refresh()
+      void current.update().catch(() => { /* Retry on the next connection. */ })
     }
     const resume = () => {
       if (!document.hidden && Date.now() - checkedAt >= 60 * 60 * 1000) check()
@@ -57,37 +119,25 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     const installable = (event: Event) => { event.preventDefault(); setPrompt(event as InstallPrompt) }
     const wasInstalled = () => { setPrompt(undefined); setInstalled(true) }
     const cacheChanged = (event: MessageEvent) => { if (event.data?.type === 'cache-status-changed') refresh() }
-    navigator.serviceWorker.addEventListener('controllerchange', changed)
-    navigator.serviceWorker.addEventListener('message', cacheChanged)
+    workers.addEventListener('controllerchange', changed)
+    workers.addEventListener('message', cacheChanged)
     window.addEventListener('beforeinstallprompt', installable)
     window.addEventListener('appinstalled', wasInstalled)
-    const url = new URL(`${import.meta.env.BASE_URL}sw.js`, document.baseURI)
-    let registering = false
-    function register() {
-      if (registering) return
-      registering = true
-      void navigator.serviceWorker.register(url, { updateViaCache: 'none' }).then(result => {
-        if (!open) return
-        current = result
-        setRegistration(result)
-        result.addEventListener('updatefound', update)
-        update()
-        changed()
-      }).catch(() => { /* Retry when the browser comes back online. */ })
-        .finally(() => { registering = false })
-    }
-    register()
+    if (workers.controller) changed()
+    void register()
     return () => {
       open = false
+      clearTimeout(deadline)
+      observed?.removeEventListener('statechange', changed)
       window.removeEventListener('online', check)
       document.removeEventListener('visibilitychange', resume)
       current?.removeEventListener('updatefound', update)
-      navigator.serviceWorker.removeEventListener('controllerchange', changed)
-      navigator.serviceWorker.removeEventListener('message', cacheChanged)
+      workers.removeEventListener('controllerchange', changed)
+      workers.removeEventListener('message', cacheChanged)
       window.removeEventListener('beforeinstallprompt', installable)
       window.removeEventListener('appinstalled', wasInstalled)
     }
-  }, [])
+  }, [attempt])
   const install = prompt ? async () => {
     await prompt.prompt()
     const choice = await prompt.userChoice
@@ -95,14 +145,15 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     setPrompt(undefined)
   } : undefined
   const applyUpdate = async () => {
+    const workers = workerContainer()
     const next = registration?.waiting ?? waiting
-    if (!next) throw new Error('Update unavailable.')
+    if (!next || !workers) throw new Error('Update unavailable.')
     // A browser may activate the worker without delivering controllerchange
     // to this tab. Confirm activation of the requested worker before reloading.
     await new Promise<void>((resolve, reject) => {
       function finish(success: boolean) {
         clearInterval(timer)
-        navigator.serviceWorker.removeEventListener('controllerchange', confirm)
+        workers?.removeEventListener('controllerchange', confirm)
         next?.removeEventListener('statechange', confirm)
         if (success) resolve()
         else reject(new Error('Update activation failed.'))
@@ -124,15 +175,16 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
         else request()
       }, 1000)
       next.addEventListener('statechange', confirm)
-      navigator.serviceWorker.addEventListener('controllerchange', confirm)
+      workers.addEventListener('controllerchange', confirm)
       request()
     })
     window.location.reload()
   }
   const checkUpdate = async () => {
-    if (registration) await registration.update()
+    if (!registration) throw new Error('No active registration.')
+    await registration.update()
   }
-  return <Context.Provider value={{ supported: workerEnabled, ready, update: !!waiting, install, installed, applyUpdate, checkUpdate, status, setStatus }}>{children}</Context.Provider>
+  return <Context.Provider value={{ supported: workerEnabled, issue, retry: () => setAttempt(value => value + 1), ready, update: !!waiting, install, installed, applyUpdate, checkUpdate, status, setStatus }}>{children}</Context.Provider>
 }
 
 export function useOffline() {

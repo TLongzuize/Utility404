@@ -5,10 +5,21 @@ import { useOffline } from './OfflineProvider'
 import { requestCache } from './offline-cache'
 import { messageDetail, type UserMessage } from '../engine/messages'
 
+const issueText = {
+  denied: 'This browser blocked offline storage. You can still use tools online. Allow site storage and try again.',
+  failed: 'Offline setup failed. Check your connection and available storage, then try again.',
+  slow: 'Offline setup is taking longer than expected. You can keep using the app online or retry.',
+  unconfirmed: 'Offline readiness has not been confirmed.',
+}
+
 export default function OfflineControls({ showOffline }: { showOffline: boolean }) {
   useEffect(() => {
     if (!showOffline) return
-    const frame = requestAnimationFrame(() => document.getElementById('offline-controls')?.focus())
+    const frame = requestAnimationFrame(() => {
+      const section = document.getElementById('offline-controls')
+      section?.focus({ preventScroll: true })
+      section?.scrollIntoView({ block: 'start' })
+    })
     return () => cancelAnimationFrame(frame)
   }, [showOffline])
   const { t, size } = useLanguage()
@@ -46,8 +57,19 @@ export default function OfflineControls({ showOffline }: { showOffline: boolean 
   return <section className="offline-settings" aria-label={t('Offline and installation')}>
     {offline.ready && <div className="preference-row"><div><h2>{t('Application updates')}</h2><p>{t(offline.update ? 'A new build is ready. Reloading clears temporary files and running jobs.' : 'Updates are checked automatically. You choose when to reload.')}</p></div>
       <button className="button secondary" disabled={updating || busy} onClick={() => void update()}>{t(offline.update ? 'Reload to update' : 'Check for updates')}</button></div>}
-    <div className="preference-row offline-heading"><div><h2><Icon name={status?.shell ? 'check' : 'offline'} size={18} /> {t('Offline availability')}</h2><p>{t(status?.shell ? 'The app shell and foundation tools are ready offline. Tool assets also cache as you use them.' :
-      offline.ready ? 'Offline readiness has not been confirmed.' : offline.supported ? 'The offline shell is preparing.' : 'Offline installation requires a production build on HTTPS or localhost.')}</p></div></div>
+    <div className="preference-row offline-heading">
+      <div>
+        <h2><Icon name={status?.shell ? 'check' : 'offline'} size={18} /> {t('Offline availability')}</h2>
+        <p role="status">{t(status?.shell ? 'The app shell and foundation tools are ready offline. Tool assets also cache as you use them.' :
+          offline.issue ? issueText[offline.issue] : !offline.supported ? 'Offline installation requires a production build on HTTPS or localhost.' :
+          offline.ready ? 'Checking offline availability…' : 'Preparing offline access…')}</p>
+      </div>
+      {offline.issue && !status?.shell && <button className="button secondary" disabled={busy || updating} onClick={() => {
+        setNote('')
+        setError(undefined)
+        offline.retry()
+      }}>{t('Retry offline setup')}</button>}
+    </div>
     <div className="preference-row"><div><h2>{t('Install Utility404')}</h2><p>{t(offline.installed ? 'Utility404 is installed on this device.' : 'Use your browser’s install menu. On iOS, use Share and Add to Home Screen.')}</p></div>
       {offline.install && !offline.installed && <button className="button primary" onClick={() => void offline.install?.().catch(cause => setError(messageDetail(cause)))}>{t('Install app')}</button>}</div>
     {status?.packs.length ? <p className="offline-hint">{t('Optional. Save tools in advance if you plan to use them without a connection.')}</p> : null}

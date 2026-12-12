@@ -12,6 +12,115 @@ const mime: Record<string, string> = {
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm',
 }
 
+test('blocked worker access keeps the shell usable and retry recovers without a reload', async ({ page }) => {
+  const errors: string[] = []
+  await page.setViewportSize({ width: 320, height: 844 })
+  page.on('pageerror', error => errors.push(error.message))
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true, get() { throw new DOMException('Storage denied', 'SecurityError') },
+    })
+  })
+  await page.goto('/#/settings?section=offline')
+  await expect(page.getByText(/This browser blocked offline storage/)).toBeVisible()
+  const summary = page.locator('#offline-controls')
+  await expect(summary).toBeFocused()
+  await expect(summary).toBeInViewport({ ratio: 1 })
+  // Centering the summary can leave just a sliver of the previous checkbox
+  // under the sticky mobile header. Align to the top or the end of the page.
+  await expect.poll(() => summary.evaluate(element => {
+    const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+    const margin = parseFloat(getComputedStyle(element).scrollMarginTop)
+    return element.getBoundingClientRect().top <= top + margin + 2 ||
+      scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+  })).toBe(true)
+  await page.goto('/#/tool/json-formatter')
+  await page.getByLabel('JSON input').fill('{"online":true}')
+  await page.getByRole('button', { name: 'Run tool', exact: true }).click()
+  await expect(page.getByLabel('Result text')).toHaveValue('{\n  "online": true\n}')
+  await page.goto('/#/settings?section=offline')
+  await page.getByLabel('Language', { exact: true }).selectOption('vi')
+  await expect(page.getByText(/Trình duyệt đã chặn bộ nhớ ngoại tuyến/)).toBeVisible()
+  await page.evaluate(() => Reflect.deleteProperty(navigator, 'serviceWorker'))
+  await page.getByRole('button', { name: 'Thử lại thiết lập ngoại tuyến' }).click()
+  await expect(page.getByText(/Giao diện và công cụ cơ bản đã sẵn sàng/)).toBeVisible({ timeout: 15_000 })
+  expect(errors).toEqual([])
+})
+
+test('failed and stalled registrations allow retry, and a late failure cannot replace a successful attempt', async ({ page }) => {
+  await page.addInitScript(() => {
+    const workers = navigator.serviceWorker
+    const register = workers.register.bind(workers)
+    let attempts = 0
+    workers.register = (...args) => {
+      attempts++
+      if (attempts === 1) return Promise.reject(new TypeError('Unavailable'))
+      if (attempts === 2) return new Promise((_, reject) => {
+        window.addEventListener('finish-old-attempt', () => reject(new TypeError('Late failure')), { once: true })
+      })
+      return register(...args)
+    }
+  })
+  await page.goto('/#/settings?section=offline')
+  const retry = page.getByRole('button', { name: 'Retry offline setup' })
+  await expect(page.getByText(/Offline setup failed/)).toBeVisible()
+  await retry.click()
+  await expect(page.getByText('Preparing offline access…')).toBeVisible()
+  await expect(page.getByText(/Offline setup is taking longer/)).toBeVisible({ timeout: 17_000 })
+  await retry.click()
+  await expect(page.getByText(/foundation tools are ready offline/)).toBeVisible({ timeout: 15_000 })
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-old-attempt')))
+  await expect(retry).toHaveCount(0)
+  await expect(page.getByText(/foundation tools are ready offline/)).toBeVisible()
+})
+
+test('a failed installation, a missing cached asset and temporary server errors recover on a project path', async ({ page }) => {
+  let badArtwork = true
+  let status = 200
+  const server = createServer(async (request, response) => {
+    const route = /^\/project\/([\w./-]*)$/.exec(request.url ?? '')?.[1]
+    if (route === undefined || route.includes('..')) { response.writeHead(404).end(); return }
+    if (!route && status !== 200) { response.writeHead(status).end('Unavailable'); return }
+    if (badArtwork && route === 'assets/studio-night.png') {
+      response.writeHead(200, { 'Content-Type': 'text/html', 'Cache-Control': 'no-store' }).end('<p>Unavailable</p>')
+      return
+    }
+    const file = route || 'index.html'
+    try {
+      const body = await readFile(join('dist', file))
+      response.writeHead(200, { 'Content-Type': mime[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' }).end(body)
+    } catch { response.writeHead(404).end() }
+  })
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+  try {
+    const address = server.address()
+    if (!address || typeof address === 'string') throw new Error('Missing server port')
+    const app = `http://127.0.0.1:${address.port}/project/`
+    await page.goto(app + '#/settings?section=offline')
+    const retry = page.getByRole('button', { name: 'Retry offline setup' })
+    await expect(retry).toBeVisible({ timeout: 15_000 })
+    expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(false)
+    badArtwork = false
+    await retry.click()
+    await expect(page.getByText(/foundation tools are ready offline/)).toBeVisible({ timeout: 15_000 })
+    const removed = await page.evaluate(async () => {
+      const key = (await caches.keys()).find(name => name.endsWith(':app'))
+      return key && (await caches.open(key)).delete('./assets/studio-night.png')
+    })
+    expect(removed).toBe(true)
+    await page.reload()
+    await retry.click({ timeout: 12_000 })
+    await expect(page.getByText(/foundation tools are ready offline/)).toBeVisible()
+    expect(await page.evaluate(async () => (await caches.match('./assets/studio-night.png'))?.headers.get('content-type'))).toBe('image/png')
+    status = 503
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible()
+    status = 401
+    const denied = await page.reload()
+    expect(denied?.status()).toBe(401)
+  } finally { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())) }
+})
+
 test('opening Merge PDF prepares it without downloading optional packs or saving inputs', async ({ page, context }) => {
   await page.goto('/#/tool/merge-pdf')
   await expect(page.getByText('Ready offline', { exact: true })).toBeVisible({ timeout: 15_000 })
@@ -203,6 +312,8 @@ if (baseline) test('Packed PWA upgrade preserves saved workflows and offline pro
     await expect(privacy.getByText(/Saved locally/)).toBeVisible()
     await privacy.goto(`${app}#/privacy`)
     await expect(privacy.getByText(/foundation tools are ready offline/)).toBeVisible()
+    const advanced = privacy.getByRole('link', { name: 'Manage in Settings' })
+    if (await advanced.isVisible()) await advanced.click()
     await privacy.getByRole('button', { name: 'Install PDF pack' }).click()
     await expect(privacy.getByText('Offline pack installed.', { exact: true })).toBeVisible({ timeout: 20_000 })
     expect(await page.evaluate(() => caches.keys())).toEqual(expect.arrayContaining([
@@ -219,6 +330,7 @@ if (baseline) test('Packed PWA upgrade preserves saved workflows and offline pro
     await expect(activate).toBeVisible({ timeout: 15_000 })
     await Promise.all([privacy.waitForEvent('framenavigated', { predicate: frame => frame === privacy.mainFrame() }), activate.click()])
     await expect(privacy.getByText(/foundation tools are ready offline/)).toBeVisible()
+    await privacy.goto(`${app}#/privacy`)
     await expect(privacy.getByText(/Saved definitions \(1\)/)).toBeVisible()
     await expect.poll(async () => {
       const caches = await privacy.evaluate(() => window.caches.keys())

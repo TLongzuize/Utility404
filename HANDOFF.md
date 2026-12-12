@@ -1,8 +1,26 @@
 # Maintainer handoff
 
-Continue the Studio review on `redesign/utility404-studio`, based on `v1.0.0-r4` at `f95aaf3d8d23500e597659d8dccafcbe784bbdab`. Resolve the exact review commit with `git rev-parse 'v1.0.0-r7^{commit}'` or read the extracted Web/PWA RELEASE.json. Keep the R4, R5 and R6 tags intact. The previous audit branch is `audit-remediation`. The original `v1.0.0` tag points to `b5b70611587bf22cf5bc666e12666ec56d24f141`. Check the current revision with `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD`. The [audit report](AUDIT_REMEDIATION.md) has the issue-level checks and release status.
+Continue stable release verification on `redesign/utility404-studio`, based on `v1.0.0-r4` at `f95aaf3d8d23500e597659d8dccafcbe784bbdab`. Resolve the exact candidate commit with `git rev-parse 'v1.0.0-r8^{commit}'` or read the extracted Web/PWA RELEASE.json. Keep all prior tags intact. The previous audit branch is `audit-remediation`. The original `v1.0.0` tag points to `b5b70611587bf22cf5bc666e12666ec56d24f141`. Check the current revision with `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD`. The [audit report](AUDIT_REMEDIATION.md) has the issue-level checks and release status.
 
-Utility404 and its 121 tools take version `1.0.0` from the package metadata. The candidate archives are under `release/v1.0.0-r7/`. See [project status](PROJECT_STATUS.md) for the findings, test results and verification limits. Keep the original R2, R3, R4, R5 and R6 archives for upgrade replays.
+Utility404 and its 121 tools take version `1.0.0` from the package metadata. The candidate archives are under `release/v1.0.0-r8/`. See [project status](PROJECT_STATUS.md) for the findings, test results and verification limits. Keep the original R2, R3, R4, R5, R6 and R7 archives for upgrade replays.
+
+## R8 stable candidate
+
+R8 builds on R7 at `996cb40ee35cfdb44f6c2d9283503d74ca870121`. The browser may expose a service worker getter that throws. Preserve the guarded access in `src/app/OfflineProvider.tsx`, the retry path and the registration deadline. Keep service worker cache names scoped to the build and project path. Consume each shell response as it arrives to avoid exhausting HTTP/1.1 connections. Test interruption, retry and stale messages in `tests/e2e/offline.spec.ts`.
+
+Extract the R7 Web/PWA ZIP and set `UTILITY404_UPGRADE_FROM` to its directory before the full browser run so that the upgrade test runs. After the production build, use the following additional checks from the repository root.
+
+```sh
+for profile in chromium mobile firefox webkit
+do
+  node scripts/verify-catalog.mjs "release/catalog-$profile.json" dist "$profile" || exit 1
+done
+node scripts/verify-catalog.mjs release/catalog-offline.json dist chromium --offline
+node scripts/audit-layout.mjs release/layout
+node scripts/review-layout.mjs release/layout-plus
+```
+
+The catalog run uses synthetic files and built-in samples, monitors browser HTTP requests and checks downloads. The offline run installs all engines and reloads after disconnecting the browser context. Keep the generated evidence under `release/stable-review/` separate from the source archive. The next release step is verification on physical devices and an approved HTTPS project path. Wait for explicit owner approval before publishing or deploying.
 
 ## R7 offline review
 
@@ -73,9 +91,9 @@ Check manifest formats, browser support and limits before adding a catalog entry
 
 ## Release and offline checks
 
-From the clean candidate tag, run `npm run release:packages -- v1.0.0-r7`. The script installs from the Git source ZIP, builds, verifies the archive contents and checks the extracted root and subdirectory in headless Chromium. The output directory contains the ZIPs, SHA-256 manifest, build and Git provenance, and package verification. Run `node scripts/verify-artifacts.mjs release/v1.0.0-r7` to replay archive verification. See [self-hosting](SELF_HOSTING.md) for the local server and deployment response headers.
+From the clean candidate tag, run `npm run release:packages -- v1.0.0-r8`. The script installs from the Git source ZIP, builds, verifies the archive contents and checks the extracted root and subdirectory in headless Chromium. The output directory contains the ZIPs, SHA-256 manifest, build and Git provenance, and package verification. Run `node scripts/verify-artifacts.mjs release/v1.0.0-r8` to replay archive verification. See [self-hosting](SELF_HOSTING.md) for the local server and deployment response headers.
 
-To replay the R6-to-R7 update or earlier updates, extract each web/PWA ZIP into its own directory. Point both variables to those directories and run the browser test:
+To replay the R7-to-R8 update or earlier updates, extract each web/PWA ZIP into its own directory. Point both variables to those directories and run the browser test:
 
 ```sh
 UTILITY404_UPGRADE_FROM=/path/to/extracted-old UTILITY404_UPGRADE_TO=/path/to/extracted-new \

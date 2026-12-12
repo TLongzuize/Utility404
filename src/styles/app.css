@@ -244,6 +244,11 @@ progress { accent-color: var(--accent); max-width: 50%; }
 }
 
 .advanced-settings { margin-block-start: 14px; }
+@media (max-width: 700px) {
+  /* Reserve a landing area below the sticky header even during registration,
+     before the pack controls appear. Leave space for the page footer. */
+  .advanced-settings[open] { min-block-size: calc(100svh - var(--topbar) - var(--safe-top) - 8rem); }
+}
 .advanced-settings summary { cursor: pointer; padding-block: 18px; font-size: 1.125rem; font-weight: 680; }
 .advanced-settings summary::marker { color: var(--accent); }
 .advanced-settings summary span { display: block; font-size: .9375rem; color: var(--muted); font-weight: 400; margin-top: 4px; }
