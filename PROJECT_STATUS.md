@@ -1,5 +1,18 @@
 # Project status
 
+## v1.0.0-r6 — Studio icons, private review
+
+This review on `redesign/utility404-studio` extends R5 at `6616dac87c96a1f96c92034dd6958d3646b67901`. Resolve the exact commit with `git rev-parse 'v1.0.0-r6^{commit}'`. All 121 tools and the app display 1.0.0. The local SVG holds 121 tool, ten category and eight navigation symbols. The tool ID selects the same artwork in every view. Original inline pixel controls replace Lucide. No tool logic, user data, workflow or offline storage formats changed.
+
+- Clean install, lint, typecheck, 108 Vitest cases in ten files and production build passed. npm audit reported zero known vulnerabilities. npm warned about ExifReader's conditional postinstall script. The build and image suite ran with the current install policy.
+- 228 browser cases passed. Chromium, emulated Pixel 7, Firefox and WebKit each passed 57, with no failures or skips. Coverage includes all catalog symbols after an offline reload, local downloads, malformed inputs, two-tab workflows, precise CSV, video frames and upgrade from the R5 Web/PWA ZIP to the production build.
+- Chromium layout checks passed for 160 baseline and 900 extended cases. All 242 detail-page checks (121 tools at 320 px in Vietnamese dark mode and 1366 px in English light mode) passed. Each theme produced 121 distinct rendered tool images. The 32 automated axe scans reported no violations. Manual review remains necessary.
+- For the initial JS, CSS and SVG sprite together, gzip size increased by 1,384 bytes compared with R5. A desktop and a mobile session each requested the shared icon asset once, with no external requests.
+
+See [handoff](HANDOFF.md) for commands. The local evidence directory is `release/icon-review/`. See `release/v1.0.0-r6/` for the five candidate packages, checksums and provenance. Use the post-tag upgrade report in `release/icon-review/qa/upgrade.json` to verify the ZIP-to-ZIP replay independently of the production-build suite.
+
+PENDING — physical devices, native assistive technology, final HTTPS origin, name clearance and owner approval for publication and deployment. The earlier records below describe previous revisions.
+
 ## v1.0.0-r5 — Utility404 Studio, private design review
 
 The local branch `redesign/utility404-studio` starts at the unchanged R4 tag `f95aaf3d8d23500e597659d8dccafcbe784bbdab`. Resolve this review with `git rev-parse 'v1.0.0-r5^{commit}'`. The app and all 121 tools display 1.0.0. [Design review](DESIGN_REVIEW.md) records the four alternatives, selected design, iteration history, performance, compatibility and limitations. [Handoff](HANDOFF.md) gives the reproduction commands.

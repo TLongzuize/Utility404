@@ -9,7 +9,7 @@ import { initialOptions, safeName } from '../engine/validation'
 import { configFields, executeWorkflow, inspectWorkflow, parseWorkflow, workflow, workflowPresets, workflowTools, workflowIssueMessage, type Workflow, type WorkflowInput } from '../engine/workflow'
 import { toolsById } from '../tools/registry'
 import { categories } from '../tools/manifests'
-import { Icon } from './icons'
+import { Icon, ToolIcon } from './icons'
 import { useWorkspace } from './WorkspaceProvider'
 
 import { readWorkflowStorage, subscribeToWorkflows, updateSavedWorkflow } from '../engine/workflow-storage'
@@ -159,7 +159,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
         {first && <ol className="step-map">{definition.steps.map((entry, index) =>
           <li key={index}><button className="quiet-button" data-invalid={issue?.index === index}
             onClick={() => editor.current?.querySelectorAll<HTMLElement>('.workflow-step')[index]?.focus()}>
-            {index + 1} · {name(toolsById.get(entry.tool)!)}
+            <ToolIcon id={entry.tool} size={22} />{index + 1} · {name(toolsById.get(entry.tool)!)}
           </button>{index < definition.steps.length - 1 && <Icon name="arrow" size={14} />}</li>)}</ol>}
         {(!first || first.files) && runControls}
         <p id="workflow-validation" className={structure && definition.steps.length ? 'error' : 'workflow-note'} role="status">
@@ -193,7 +193,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                 const options = { ...initialOptions(tool.fields), ...entry.options }
                 const invalid = issue?.index === index
                 return <article tabIndex={-1} className={`workflow-step${invalid ? ' workflow-step-invalid' : ''}`} aria-describedby={invalid ? 'workflow-validation' : undefined} key={`${entry.tool}-${index}`}>
-                  <div className="workflow-step-head"><span className="step-index">{index + 1}</span><div><h3>{name(tool)}</h3><p>{tool.inputFormats.map(format => t(format)).join(' / ')} <Icon name="arrow" size={13} /> {tool.outputFormats.map(format => t(format)).join(' / ')}</p></div>
+                  <div className="workflow-step-head"><span className="step-index">{index + 1}</span><div><h3><ToolIcon id={tool.id} size={24} />{name(tool)}</h3><p>{tool.inputFormats.map(format => t(format)).join(' / ')} <Icon name="arrow" size={13} /> {tool.outputFormats.map(format => t(format)).join(' / ')}</p></div>
                     <div className="workflow-step-actions">
                       <button className="icon-button" aria-label={t('Move step {index} up', { index: index + 1 })} disabled={index === 0} onClick={() => move(index, -1)}><Icon name="up" size={17} /></button>
                       <button className="icon-button" aria-label={t('Move step {index} down', { index: index + 1 })} disabled={index === definition.steps.length - 1} onClick={() => move(index, 1)}><Icon name="down" size={17} /></button>
@@ -238,7 +238,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                 <div><dt>{t('Input')}</dt><dd>{t(details.input)}</dd></div>
                 <div><dt>{t('Output')}</dt><dd>{t(details.output)}</dd></div>
               </dl>
-              <ol>{preset.steps.map(step => <li key={step.tool}>{name(toolsById.get(step.tool)!)}</li>)}</ol>
+              <ol>{preset.steps.map(step => <li key={step.tool}><ToolIcon id={step.tool} size={20} />{name(toolsById.get(step.tool)!)}</li>)}</ol>
               {example && <button aria-label={t('Use sample inputs for {preset}', { preset: t(preset.name) })} className="button secondary" disabled={busy} onClick={() => void useSample(preset, example)}>{t('Use sample inputs')}</button>}
             </article>
           })}</div>

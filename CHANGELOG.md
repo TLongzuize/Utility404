@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.0-r6 — Studio icons, private review
+
+- Give all 121 tools individual pixel artwork across shortcuts, catalog, search, favorites, recent tools, tool headings, workflows, workspace queue and history.
+- Use the same visual language for ten categories, eight navigation entries and inline actions. Keep tool icons visible on small screens and preserve accessible button names.
+- Replace Lucide with local original artwork. Generate the shared SVG from source and check symbol coverage, uniqueness, cross-view consistency and offline rendering.
+- Keep the app and tool versions at 1.0.0. No changes to processing engines, routes or saved data formats.
+
 ## v1.0.0-r5 — Utility404 Studio design review
 
 - Start the design branch at the R4 tag. Keep the public version, processing engines, route scheme, storage keys and Workflow JSON v1.

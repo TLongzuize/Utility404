@@ -5,7 +5,6 @@ Original Utility404 source and artwork use the MIT license. The Studio landscape
 | Component | License |
 | --- | --- |
 | React, React DOM and scheduler | MIT |
-| Lucide | ISC |
 | Inter | SIL Open Font License 1.1 |
 | Space Grotesk (retained package, unused by Studio UI) | SIL Open Font License 1.1 |
 

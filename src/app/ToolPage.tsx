@@ -14,7 +14,7 @@ import { messageDetail, type UserMessage } from '../engine/messages'
 import { estimateJobMemory, memoryIssue } from '../engine/memory'
 import { categories } from '../tools/manifests'
 import type { FavoriteProps } from './Catalog'
-import { Icon, Sprite } from './icons'
+import { Icon, ToolIcon } from './icons'
 import { useOffline } from './OfflineProvider'
 
 const StructuredOutput = lazy(() => import('../components/StructuredOutput'))
@@ -167,7 +167,7 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
   return <>
     <div className="tool-heading">
       <span className={`tool-icon tool-icon-large tone-${tool.category}`}>
-        {['calculators', 'audio'].includes(tool.category) ? <Icon name={tool.icon} size={29} /> : <Sprite category={tool.category} />}
+        <ToolIcon id={tool.id} size={48} />
       </span>
       <div className="page-heading"><a className="text-link tool-category" href={`#/category/${tool.category}`}>{t(categories[tool.category].name)}</a><h1>{name(tool)}</h1><p>{t(tool.description)}</p>
         <div className="tool-readiness"><Icon name={offlineReady ? 'check' : 'offline'} size={16} />

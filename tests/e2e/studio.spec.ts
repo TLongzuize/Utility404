@@ -149,7 +149,7 @@ test.describe('Studio offline resources', () => {
     await expect
       .poll(() =>
         page
-          .locator('.sprite')
+          .locator('.shortcut .sprite')
           .first()
           .evaluate((e) => (e as SVGSVGElement).getBBox().width),
       )
@@ -161,5 +161,51 @@ test.describe('Studio offline resources', () => {
         await img.decode()
       }
     })
+    await page.goto('/#/tools')
+    await page.reload()
+    const cards = page.locator('.tool-card-link')
+    await expect(cards).toHaveCount(121)
+    await expect
+      .poll(() =>
+        cards.evaluateAll((links) => {
+          const ids = new Set<string>()
+          for (const link of links) {
+            const id = (link as HTMLAnchorElement).hash.slice('#/tool/'.length)
+            const svg = link.querySelector('svg.sprite')
+            const href = svg?.querySelector('use')?.getAttribute('href')
+            if (href?.endsWith('#tool-' + id) && (svg as SVGSVGElement).getBBox().width > 0) ids.add(id)
+          }
+          return ids.size
+        }),
+      )
+      .toBe(121)
   })
+})
+
+test('the same pixel artwork follows a tool through discovery, favorites, search and mobile detail', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const shortcut = page.locator('.shortcut a[href="#/tool/merge-pdf"]')
+  await expect(shortcut.locator('use')).toHaveAttribute('href', /#tool-merge-pdf$/)
+  const icon = await shortcut.locator('use').getAttribute('href')
+  await expect(page.locator('.category-card .sprite')).toHaveCount(10)
+  await expect(page.locator('.sidebar .nav-link .sprite')).toHaveCount(18)
+  await page.getByRole('button', { name: 'Favorite Merge PDF', exact: true }).click()
+  await page.goto('/#/favorites')
+  await expect(page.locator('main .tool-card use')).toHaveAttribute('href', icon!)
+  await page.keyboard.press('Control+k')
+  const field = page.getByRole('combobox')
+  await field.fill('gop pdf')
+  await expect(page.locator('.search-result use').first()).toHaveAttribute('href', icon!)
+  await field.press('Enter')
+  await page.setViewportSize({ width: 320, height: 568 })
+  const detail = page.locator('.tool-heading .sprite')
+  await expect(detail).toBeInViewport()
+  await expect(detail.locator('use')).toHaveAttribute('href', icon!)
+  for (const id of ['audio-cut', 'temperature']) {
+    await page.goto('/#/tool/' + id)
+    await expect(detail.locator('use')).toHaveAttribute('href', new RegExp('#tool-' + id + '$'))
+    await expect.poll(() => detail.evaluate((e) => (e as SVGSVGElement).getBBox().width)).toBeGreaterThan(0)
+  }
 })

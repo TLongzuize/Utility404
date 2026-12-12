@@ -1,14 +1,28 @@
 # Maintainer handoff
 
-Continue the Studio review on `redesign/utility404-studio`, based on `v1.0.0-r4` at `f95aaf3d8d23500e597659d8dccafcbe784bbdab`. Resolve the exact review commit with `git rev-parse 'v1.0.0-r5^{commit}'` or read the extracted Web/PWA RELEASE.json. Keep the R4 tag intact. The previous audit branch is `audit-remediation`. The original `v1.0.0` tag points to `b5b70611587bf22cf5bc666e12666ec56d24f141`. Check the current revision with `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD`. The [audit report](AUDIT_REMEDIATION.md) has the issue-level checks and release status.
+Continue the Studio review on `redesign/utility404-studio`, based on `v1.0.0-r4` at `f95aaf3d8d23500e597659d8dccafcbe784bbdab`. Resolve the exact review commit with `git rev-parse 'v1.0.0-r6^{commit}'` or read the extracted Web/PWA RELEASE.json. Keep the R4 and R5 tags intact. The previous audit branch is `audit-remediation`. The original `v1.0.0` tag points to `b5b70611587bf22cf5bc666e12666ec56d24f141`. Check the current revision with `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD`. The [audit report](AUDIT_REMEDIATION.md) has the issue-level checks and release status.
 
-Utility404 and its 121 tools take version `1.0.0` from the package metadata. The candidate archives are under `release/v1.0.0-r5/`. See [project status](PROJECT_STATUS.md) for the findings, test results and verification limits. Keep the original R2, R3 and R4 archives for upgrade replays.
+Utility404 and its 121 tools take version `1.0.0` from the package metadata. The candidate archives are under `release/v1.0.0-r6/`. See [project status](PROJECT_STATUS.md) for the findings, test results and verification limits. Keep the original R2, R3, R4 and R5 archives for upgrade replays.
+
+## Studio icons
+
+The R6 review extends R5 (`6616dac87c96a1f96c92034dd6958d3646b67901`). Keep one tool symbol per manifest ID. Use `ToolIcon` for tools and `Sprite` for navigation and categories. Small action icons inherit the control color in `src/app/icons.tsx`. Keep visible labels or accessible names on the parent controls. To regenerate the asset and verify that it matches a clean checkout, run
+
+```sh
+node scripts/studio-icons.mjs
+git diff --exit-code -- public/assets/sprites.svg
+npm test -- tests/integration/release.test.ts
+npm run build
+npm run test:e2e -- tests/e2e/studio.spec.ts
+```
+
+Edit the category artwork in `scripts/studio-categories.svg` and the tool and navigation marks in the generator. R6 review evidence lives in `release/icon-review/`. Set `UTILITY404_UPGRADE_FROM` to the extracted R5 Web/PWA directory before the full suite to exercise upgrades against the production build. After packaging, use the two-directory replay below.
 
 ## Studio handoff
 
 Review [design decisions and measured results](DESIGN_REVIEW.md) before changing the visual system. The shell, discovery and interaction styles are under `src/styles`. The two landscape PNGs and original SVG sprites live in `public/assets`. The optional art generator in `scripts/studio-landscape.mjs` requires ImageMagick. It is outside the build. Tool names are in `src/app/vi-names.ts` for bilingual lookup. The larger translation tables load on demand. Do not change retained workflow keys, saved file stores or the allowlist in the service worker to fix a visual issue.
 
-Review evidence lives outside Git under `release/studio-review/`. Regenerate after a production build with the following commands, substituting the path to an extracted R4 Web/PWA package.
+The original R5 review evidence lives outside Git under `release/studio-review/`. Regenerate after a production build with the following commands, substituting the path to an extracted R4 Web/PWA package.
 
 ```sh
 node scripts/review-capture.mjs release/studio-review/before /path/to/r4
@@ -53,9 +67,9 @@ Check manifest formats, browser support and limits before adding a catalog entry
 
 ## Release and offline checks
 
-From the clean candidate tag, run `npm run release:packages -- v1.0.0-r5`. The script installs from the Git source ZIP, builds, verifies the archive contents and checks the extracted root and subdirectory in headless Chromium. The output directory contains the ZIPs, SHA-256 manifest, build and Git provenance, and package verification. Run `node scripts/verify-artifacts.mjs release/v1.0.0-r5` to replay archive verification. See [self-hosting](SELF_HOSTING.md) for the local server and deployment response headers.
+From the clean candidate tag, run `npm run release:packages -- v1.0.0-r6`. The script installs from the Git source ZIP, builds, verifies the archive contents and checks the extracted root and subdirectory in headless Chromium. The output directory contains the ZIPs, SHA-256 manifest, build and Git provenance, and package verification. Run `node scripts/verify-artifacts.mjs release/v1.0.0-r6` to replay archive verification. See [self-hosting](SELF_HOSTING.md) for the local server and deployment response headers.
 
-To replay the R4-to-Studio update or earlier updates, extract each web/PWA ZIP into its own directory. Point both variables to those directories and run the browser test:
+To replay the R5-to-R6 update or earlier updates, extract each web/PWA ZIP into its own directory. Point both variables to those directories and run the browser test:
 
 ```sh
 UTILITY404_UPGRADE_FROM=/path/to/extracted-old UTILITY404_UPGRADE_TO=/path/to/extracted-new \

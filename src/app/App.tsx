@@ -5,7 +5,7 @@ import { activeCategories, findTools, normalizeSearch, tools, toolsById } from '
 import { categories } from '../tools/manifests'
 import type { Category } from '../engine/types'
 import { Catalog, catalogRoute, Empty, Home } from './Catalog'
-import { Icon } from './icons'
+import { Icon, Sprite } from './icons'
 import { Preferences, Privacy } from './Preferences'
 import { useOffline } from './OfflineProvider'
 import { useRoute, useSettings } from './state'
@@ -15,33 +15,32 @@ const WorkflowPage = lazy(() => import('./WorkflowPage'))
 const WorkspacePage = lazy(() => import('./WorkspacePage'))
 const ToolPage = lazy(() => import('./ToolPage'))
 const nav = [
-  { route: 'home', label: 'Home', icon: 'home' },
-  { route: 'tools', label: 'All tools', icon: 'grid' },
-  { route: 'favorites', label: 'Favorites', icon: 'star' },
-  { route: 'recent', label: 'Recently used', icon: 'clock' },
-  { route: 'workspace', label: 'Local files', icon: 'workspace' },
-  { route: 'workflows', label: 'Workflows', icon: 'workflow' },
+  { route: 'home', label: 'Home', icon: 'nav-home' },
+  { route: 'tools', label: 'All tools', icon: 'nav-grid' },
+  { route: 'favorites', label: 'Favorites', icon: 'nav-star' },
+  { route: 'recent', label: 'Recently used', icon: 'nav-clock' },
+  { route: 'workspace', label: 'Local files', icon: 'nav-workspace' },
+  { route: 'workflows', label: 'Workflows', icon: 'nav-workflow' },
 ]
 const secondary = [
-  { route: 'privacy', label: 'Privacy Center', icon: 'shield' },
-  { route: 'settings', label: 'Settings', icon: 'settings' },
+  { route: 'privacy', label: 'Privacy Center', icon: 'nav-shield' },
+  { route: 'settings', label: 'Settings', icon: 'nav-settings' },
 ]
 
 function Sidebar({ route, onNavigate }: { route: string; onNavigate?: () => void }) {
   const { t } = useLanguage()
   const link = (item: { route: string; label: string; icon: string; total?: number }) => {
     const current = route === item.route || (item.route === 'workspace' && ['history', 'queue'].includes(route))
-    const group = item.route.split('/')[1]
     return <a key={item.route} onClick={onNavigate} href={`#/${item.route}`} aria-current={current ? 'page' : undefined}
-      className={`nav-link${group ? ' tone-' + group : ''}`}>
-      <Icon name={item.icon} size={18} /><span>{t(item.label)}</span>
+      className="nav-link">
+      <Sprite id={item.icon} size={22} /><span>{t(item.label)}</span>
       {item.total && <small aria-hidden="true">{item.total}</small>}
     </a>
   }
   return <div className="sidebar-inner">
     <a href="#/home" className="brand" onClick={onNavigate}><img src={`${import.meta.env.BASE_URL}assets/mark.svg`} width="36" height="36" alt="" /><span>Utility<span className="brand-number">404</span></span></a>
     <nav className="nav-block" aria-label={t('Workspace navigation')}>{nav.map(item => link({ ...item, total: item.route === 'tools' ? tools.length : undefined }))}</nav>
-    <nav className="nav-block category-nav" aria-label={t('Tool categories')}><div className="nav-label">{t('CATEGORIES')}</div>{activeCategories.map(key => link({ route: `category/${key}`, label: categories[key].name, icon: categories[key].icon, total: tools.filter(tool => tool.category === key).length }))}</nav>
+    <nav className="nav-block category-nav" aria-label={t('Tool categories')}><div className="nav-label">{t('CATEGORIES')}</div>{activeCategories.map(key => link({ route: `category/${key}`, label: categories[key].name, icon: key, total: tools.filter(tool => tool.category === key).length }))}</nav>
     <div className="sidebar-bottom">
       <nav aria-label={t('Preferences')}>{secondary.map(link)}</nav>
       <div className="rail-foot"><span>FORGE404 STUDIOS™</span><span className="version">v{displayVersion}</span></div>
@@ -55,14 +54,14 @@ function GlobalSearch({ close, trigger }: { close: () => void; trigger: RefObjec
   const [selected, setSelected] = useState(0)
   const search = useRef<HTMLInputElement>(null)
   const actions = [
-    { id: 'workspace', route: 'workspace', name: 'Local Workspace', badge: 'Files and transfers', icon: 'workspace', tone: 'files' },
-    { id: 'queue', route: 'queue', name: 'Processing Queue', badge: 'Background jobs', icon: 'workflow', tone: 'developer' },
-    { id: 'workflows', route: 'workflows', name: 'Workflow Builder', badge: 'Reusable automations', icon: 'workflow', tone: 'developer' },
-    { id: 'history', route: 'history', name: 'Processing History', badge: 'Session history', icon: 'clock', tone: 'text' },
-    { id: 'privacy', route: 'privacy', name: 'Privacy Center', badge: 'Local data controls', icon: 'shield', tone: 'security' },
+    { id: 'workspace', route: 'workspace', name: 'Local Workspace', badge: 'Files and transfers', icon: 'nav-workspace' },
+    { id: 'queue', route: 'queue', name: 'Processing Queue', badge: 'Background jobs', icon: 'nav-workflow' },
+    { id: 'workflows', route: 'workflows', name: 'Workflow Builder', badge: 'Reusable automations', icon: 'nav-workflow' },
+    { id: 'history', route: 'history', name: 'Processing History', badge: 'Session history', icon: 'nav-clock' },
+    { id: 'privacy', route: 'privacy', name: 'Privacy Center', badge: 'Local data controls', icon: 'nav-shield' },
   ]
   const matches = findTools(query, undefined, names).map(tool => ({
-    id: tool.id, route: `tool/${tool.id}`, name: name(tool), icon: tool.icon, tone: tool.category,
+    id: tool.id, route: `tool/${tool.id}`, name: name(tool), icon: `tool-${tool.id}`,
     badge: `${t(categories[tool.category].name)} · ${t(tool.status)} · ${tool.inputFormats.map(format => t(format)).join('/')} → ${tool.outputFormats.map(format => t(format)).join('/')}`,
   }))
   const matchedActions = actions.filter(action => normalizeSearch(`${action.name} ${t(action.name)} ${action.badge} ${t(action.badge)}`).includes(normalizeSearch(query)))
@@ -70,7 +69,7 @@ function GlobalSearch({ close, trigger }: { close: () => void; trigger: RefObjec
   const shortlist = matches.slice(0, 8)
   if (matches.length > shortlist.length) shortlist.push({
     id: 'all-results', route: catalogRoute(query), name: t('View all {count} matching tools', { count: matches.length }),
-    badge: t('Open the filtered catalog'), icon: 'grid', tone: 'developer',
+    badge: t('Open the filtered catalog'), icon: 'nav-grid',
   })
   const results = [...matchedActions, ...shortlist]
   const go = (route: string) => { window.location.hash = `/${route}`; close() }
@@ -99,7 +98,7 @@ function GlobalSearch({ close, trigger }: { close: () => void; trigger: RefObjec
         {entries.map((tool, offset) => {
           const index = start + offset
           return <div role="option" aria-selected={index === selected} key={tool.id} id={`search-${index}`} onMouseDown={event => event.preventDefault()} onClick={() => go(tool.route)} className={`search-result ${index === selected ? 'selected' : ''}`}>
-            <span className={`tool-icon tone-${tool.tone}`}><Icon name={tool.icon} size={17} /></span><span><strong>{tool.name}</strong><small>{tool.badge}</small></span><Icon name="arrow" size={16} />
+            <Sprite id={tool.icon} size={28} /><span><strong>{tool.name}</strong><small>{tool.badge}</small></span><Icon name="arrow" size={16} />
           </div>
         })}
       </div>)}

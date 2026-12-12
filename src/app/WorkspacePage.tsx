@@ -6,7 +6,7 @@ import { bundleFiles } from '../engine/export'
 import { ConfirmDialog, type Confirmation } from '../components/ConfirmDialog'
 import { toolsById } from '../tools/registry'
 import { Empty } from './Catalog'
-import { Icon } from './icons'
+import { Icon, ToolIcon } from './icons'
 import { useWorkspace } from './WorkspaceProvider'
 
 type View = 'workspace' | 'queue' | 'history'
@@ -114,7 +114,7 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
       action: () => workspace.clearFinished(finished.map(item => item.id)),
     })}>{t('Clear finished jobs')}</button></div>
       <p className="workflow-note">{t('Queue inputs and status live in this tab. You can navigate between tools while a job runs. Reloading or closing the tab releases every queue input.')}</p>
-      <ul className="file-list workspace-list">{state.queue.map(item => <li key={item.id} data-status={item.status}><Icon name="workflow" size={18} /><div className="file-description"><strong>{toolsById.has(item.tool) ? name(toolsById.get(item.tool)!) : item.tool}</strong><small>{t(item.status)}{item.count > 0 && <> · {t('{count} files', { count: item.count })}</>}{item.progress && item.status === 'Running' && <> · {t('{done} / {total} processed', { done: item.progress[0], total: item.progress[1] })}</>}</small>{item.error && <small role="alert">{t(item.error)}</small>}</div>
+      <ul className="file-list workspace-list">{state.queue.map(item => <li key={item.id} data-status={item.status}><ToolIcon id={item.tool} size={24} /><div className="file-description"><strong>{toolsById.has(item.tool) ? name(toolsById.get(item.tool)!) : item.tool}</strong><small>{t(item.status)}{item.count > 0 && <> · {t('{count} files', { count: item.count })}</>}{item.progress && item.status === 'Running' && <> · {t('{done} / {total} processed', { done: item.progress[0], total: item.progress[1] })}</>}</small>{item.error && <small role="alert">{t(item.error)}</small>}</div>
         {(item.status === 'Queued' || item.status === 'Running') && <button className="button secondary" onClick={() => workspace.cancel(item.id)}>{t('Cancel job')}</button>}
         {(item.status === 'Canceled' || item.status === 'Failed') && <button className="button secondary" onClick={() => workspace.retry(item.id)}>{t('Retry job')}</button>}
         {item.text !== undefined && <button className="button secondary" onClick={() => download(new Blob([item.text!], { type: 'text/plain' }), `${item.tool}.${toolsById.get(item.tool)?.outputExtension ?? 'txt'}`)}>{t('Download text')}</button>}
@@ -122,7 +122,7 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
       <a className="text-link" href="#/workspace">{t('View workspace files')} <Icon name="arrow" size={16} /></a>
     </section> : <Empty title={t('Queue is empty')} text={t('Use Add to queue from a tool to process inputs in the background.')} icon="workflow" action={<a href="#/tools" className="button secondary">{t('Explore tools')}</a>} />)}
     {view === 'history' && (state.history.length ? <section className="panel workspace-panel"><div className="section-heading"><div><h2>{t('Processing history')}</h2><p>{t('Tool names, time and outcomes in this tab.')}</p></div><button className="button secondary" onClick={() => workspace.clearHistory()}>{t('Clear processing history')}</button></div>
-      <ul className="file-list workspace-list">{state.history.map(item => <li key={item.id} data-status={item.status}><Icon name="clock" size={18} /><span className="file-description"><strong>{toolsById.has(item.tool) ? name(toolsById.get(item.tool)!) : item.tool}</strong><small>{t(item.status)} · {new Date(item.at).toLocaleString(locale)}</small></span></li>)}</ul>
+      <ul className="file-list workspace-list">{state.history.map(item => <li key={item.id} data-status={item.status}><ToolIcon id={item.tool} size={24} /><span className="file-description"><strong>{toolsById.has(item.tool) ? name(toolsById.get(item.tool)!) : item.tool}</strong><small>{t(item.status)} · {new Date(item.at).toLocaleString(locale)}</small></span></li>)}</ul>
     </section> : <Empty title={t('No processing history')} text={t('Completed, failed and canceled jobs appear here during this session.')} icon="clock" />)}
   </>
 }

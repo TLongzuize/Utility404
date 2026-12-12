@@ -133,9 +133,9 @@ progress { accent-color: var(--accent); max-width: 50%; }
 .search-group-label { color: var(--muted); font-size: 0.6875rem; font-weight: 680; padding: 4px 5px; }
 .search-result { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px; border-radius: 7px; cursor: pointer; }
 .search-result:hover, .search-result.selected { background: var(--surface-alt); }
-.search-result .tool-icon { width: 32px; height: 32px; }
+
 .search-result small { display: block; color: var(--muted); font-size: 0.75rem; }
-.search-result > svg { margin-left: auto; color: var(--faint); }
+.search-result > svg:last-child { margin-left: auto; color: var(--faint); }
 .search-empty { color: var(--muted); padding: 12px 4px; }
 .search-helper { border-top: 1px solid var(--border); padding-top: 9px; display: flex; gap: 12px; color: var(--muted); font-size: 0.6875rem; }
 .mobile-nav { inset: 0 auto 0 0; transform: none; width: min(320px, 88vw); height: 100dvh; max-height: 100dvh; border-radius: 0 12px 12px 0; }
@@ -215,6 +215,7 @@ progress { accent-color: var(--accent); max-width: 50%; }
 .workflow-step { padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--canvas); }
 .workflow-step-head { display: flex; align-items: center; gap: 9px; }
 .workflow-step-head h3 { font-size: 1.0625rem; }
+.workflow-step-head .sprite, .workflow-preset .sprite { display: inline-block; margin-inline-end: 6px; }
 .workflow-step-head p, .workflow-note { color: var(--muted); font-size: 0.75rem; }
 .step-index { flex: 0 0 auto; width: 25px; height: 25px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font: 700 0.75rem var(--mono); border-radius: 6px; }
 .workflow-step-actions { margin-left: auto; display: flex; }
@@ -321,6 +322,7 @@ progress { accent-color: var(--accent); max-width: 50%; }
 .workflow-step-invalid { border-color: var(--error); }
 .workflow-step-invalid .step-index, .step-map button[data-invalid=true] { color: var(--error); background: var(--error-soft); border-color: var(--error); }
 .step-map { list-style: none; padding: 0; margin: 12px 0; gap: 6px; }
+.step-map li, .step-map button { max-width: 100%; min-width: 0; }
 .step-map button { border: 1px solid var(--border); padding: 6px 9px; border-radius: 8px; background: var(--surface); }
 .replace-step { margin-top: 6px; color: var(--accent); font-size: 0.8125rem; font-weight: 600; }
 .replace-step .control { color: var(--ink); }
@@ -358,12 +360,12 @@ body:has(dialog[open]) { overflow: hidden; }
 .search-helper { flex-wrap: wrap; }
 .toast-area { bottom: calc(18px + var(--safe-bottom)); }
 @media (max-width: 760px) {
-  .tool-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; margin-bottom: 16px; }
-  .tool-heading .tool-icon-large { display: none; }
+  .tool-heading { display: grid; grid-template-columns: auto minmax(0,1fr) auto; margin-bottom: 16px; }
+  .tool-heading .tool-icon-large { width: 34px; height: 34px; margin-top: 0; align-self: center; }
   .tool-heading .page-heading { display: contents; }
   .tool-heading h1, .tool-heading p, .tool-readiness { grid-column: 1/-1; margin: 0; }
-  .tool-heading .favorite-tool { grid-column: 2; grid-row: 1; margin: 0; }
-  .tool-heading .tool-category { margin-bottom: 0; }
+  .tool-heading .favorite-tool { grid-column: 3; grid-row: 1; margin: 0; }
+  .tool-heading .tool-category { grid-column: 2; grid-row: 1; margin-bottom: 0; }
   .tool-heading p { font-size: 0.875rem; }
   .tool-category { align-self: center; }
   .tool-readiness { flex-wrap: nowrap; }

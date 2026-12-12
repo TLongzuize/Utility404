@@ -1,5 +1,11 @@
 # Xưởng trên đồi · Utility404 Studio
 
+## R6 · Bộ biểu tượng dùng chung
+
+R6 dùng mã công cụ để chọn cùng một biểu tượng trên trang chủ, danh mục, kết quả tìm kiếm, danh sách yêu thích, mục gần đây, trang công cụ, quy trình và không gian làm việc. Mười nhóm có hình dáng và bảng màu riêng. Trong từng nhóm, dấu hiệu ở giữa mô tả tác vụ cụ thể. Tám mục điều hướng cũng dùng hình pixel. Các nút thao tác nhỏ dùng màu chữ của nút để giữ độ tương phản khi đổi giao diện.
+
+Một tệp SVG nội bộ chứa 139 biểu tượng. Khi kiểm trên Chromium, cả 121 công cụ đều có hình vẽ khác nhau trong mỗi chế độ sáng và tối. Tệp SVG tăng từ 1.059 lên 7.357 byte khi nén gzip. Gỡ Lucide giúp phần JavaScript khởi động giảm 4.944 byte khi nén gzip. Các số liệu từ phần tiếp theo ghi lại lần đối chiếu R4 với R5. Kết quả kiểm tra R6 có trong [trạng thái dự án](PROJECT_STATUS.md).
+
 ## Mốc đối chiếu
 
 Nhánh `redesign/utility404-studio` tách trực tiếp tại tag `v1.0.0-r4` (`f95aaf3d8d23500e597659d8dccafcbe784bbdab`). ZIP nguồn có SHA-256 `dee80ea838e54e326e7e59ff7b81098eb326ea2717f1cc654b5a5a99e3c9d0a7`. Đã so bản dist với Web/PWA R4 giải nén, trùng toàn bộ tệp phục vụ ứng dụng. Gói có thêm RELEASE.json. Chạy server tĩnh, chụp trước khi sửa UI ở 1440×900 và 390×844, EN sáng và VI tối.

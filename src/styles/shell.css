@@ -14,8 +14,6 @@
 .nav-link[aria-current] small { color: inherit; }
 .category-nav { border-top: 1px solid var(--border); padding-top: 21px; }
 .category-nav .nav-link { min-height: 36px; font-size: 0.8125rem; }
-.category-nav svg { color: var(--tone); }
-[data-theme=dark] .category-nav svg { color: color-mix(in srgb, var(--tone) 42%,white); }
 .sidebar-bottom { border-top: 1px solid var(--border); margin-top: auto; padding-top: 10px; }
 .rail-foot { min-height: 46px; display: flex; align-items: center; gap: 5px; padding-inline: 12px; font-size: 0.625rem; font-weight: 660; color: var(--faint); letter-spacing: .04em; }
 .version { margin-left: auto; font: 0.6875rem var(--mono); }

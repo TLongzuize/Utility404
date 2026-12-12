@@ -45,7 +45,8 @@ input::placeholder, textarea::placeholder { color: var(--faint); opacity: 1; }
 .sprite { display: block; }
 .shortcut .sprite { transition: transform .18s; }
 .card-star { position: absolute; top: 9px; right: 9px; color: var(--faint); }
-.starred svg { fill: #ffe097; color: #916006; }
+.starred svg { color: #a26100; fill-rule: nonzero; }
+[data-theme=dark] .starred svg { color: #ffda64; }
 @media (hover:hover) {
   :is(.shortcut,.tool-card,.category-card):hover { border-color: var(--control-border); box-shadow: 0 5px 14px #122f2510; transform: translateY(-2px); }
   .shortcut a:hover .sprite { transform: translateY(-2px); }
@@ -64,8 +65,8 @@ input::placeholder, textarea::placeholder { color: var(--faint); opacity: 1; }
 .category-card strong, .category-card small { display: block; }
 .category-card strong { font-size: 0.8125rem; line-height: 1.25; font-weight: 660; }
 .category-card small { margin-top: 3px; color: var(--muted); font-size: 0.75rem; }
-.category-card > svg { margin-left: auto; color: var(--faint); }
-.category-card .tool-icon { width: 36px; height: 36px; }
+.category-card > svg:last-child { margin-left: auto; color: var(--faint); }
+
 .catalog-search { width: 100%; margin-bottom: 16px; min-height: 48px; border-color: var(--control-border); background: var(--surface); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips a { border: 1px solid var(--border); padding: 8px 12px; font-size: 0.8125rem; font-weight: 560; color: var(--muted); border-radius: 9px; background: var(--surface); }
@@ -96,7 +97,7 @@ input::placeholder, textarea::placeholder { color: var(--faint); opacity: 1; }
   .shortcut h3 { font-size: 1.0rem; }
   .section-heading h2 { font-size: 1.25rem; }
   .section-heading .text-link { font-size: 0.75rem; }
-  .category-card > svg { display: none; }
+  .category-card > svg:last-child { display: none; }
 }
 @media (max-width: 600px) {
   .hero { min-height: 0; padding: 20px 16px 14px; border-radius: 14px; }
@@ -117,7 +118,7 @@ input::placeholder, textarea::placeholder { color: var(--faint); opacity: 1; }
   .shortcut .sprite { width: 36px; height: 36px; }
   .category-card { padding: 10px; gap: 7px; }
   .category-card strong { font-size: 0.75rem; }
-  .category-card .tool-icon { width: 30px; height: 30px; }
+  .category-card .sprite { width: 26px; height: 26px; }
   .card-star { top: 4px; right: 4px; }
   .catalog-filters a { padding: 7px 9px; font-size: 0.75rem; }
 }

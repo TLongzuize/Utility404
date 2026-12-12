@@ -1,6 +1,6 @@
 import { useLanguage } from './LanguageProvider'
 import { useState, useRef } from 'react'
-import { Icon, Sprite } from './icons'
+import { Icon, Sprite, ToolIcon, type ControlIcon } from './icons'
 import { activeCategories, findTools, popularIds, tools, toolsById } from '../tools/registry'
 import { categories } from '../tools/manifests'
 import type { Category, Tool } from '../engine/types'
@@ -17,7 +17,7 @@ export function ToolCard({ tool, favorites, toggleFavorite }: { tool: Tool } & F
   const starred = favorites.includes(tool.id)
   return <article className="tool-card">
     <a href={`#/tool/${tool.id}`} className="tool-card-link">
-      <span className={`tool-icon tone-${tool.category}`}><Icon name={tool.icon} size={21} /></span>
+      <ToolIcon id={tool.id} />
       <h2>{name(tool)}</h2>
       <p>{t(tool.description)}</p>
       <div className="card-details">
@@ -51,7 +51,7 @@ function Shortcuts({ entries, favorites, toggleFavorite }: { entries: Tool[] } &
     const starred = favorites.includes(tool.id)
     return <div className="shortcut" key={tool.id}>
       <a href={`#/tool/${tool.id}`} aria-label={name(tool)}>
-        <Sprite category={tool.category} />
+        <ToolIcon id={tool.id} size={44} />
         <h3>{name(tool)}</h3>
         <p>{t(summaries[tool.id])}</p>
       </a>
@@ -98,7 +98,7 @@ export function Home(props: FavoriteProps) {
       <div className="category-grid">{activeCategories.map(key => {
         const category = categories[key]
         return <a key={key} href={`#/category/${key}`} className="category-card">
-          <span className={`tool-icon tone-${key}`}><Icon name={category.icon} /></span>
+          <Sprite id={key} size={30} />
           <span><strong>{t(category.name)}</strong><small>{count(tools.filter(tool => tool.category === key).length)}</small></span>
           <Icon name="chevron" size={17} />
         </a>
@@ -106,7 +106,7 @@ export function Home(props: FavoriteProps) {
     </section>
   </>
 }
-export function Empty({ icon, title, text, action }: { icon: string; title: string; text: string; action?: React.ReactNode }) {
+export function Empty({ icon, title, text, action }: { icon: ControlIcon; title: string; text: string; action?: React.ReactNode }) {
   return <div className="empty panel"><span className="tool-icon"><Icon name={icon} /></span><h2>{title}</h2><p>{text}</p>{action}</div>
 }
 
