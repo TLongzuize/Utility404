@@ -1,8 +1,65 @@
 # Maintainer handoff
 
-Continue stable release verification on `redesign/utility404-studio`, based on `v1.0.0-r4` at `f95aaf3d8d23500e597659d8dccafcbe784bbdab`. Resolve the exact candidate commit with `git rev-parse 'v1.0.0-r8^{commit}'` or read the extracted Web/PWA RELEASE.json. Keep all prior tags intact. The previous audit branch is `audit-remediation`. The original `v1.0.0` tag points to `b5b70611587bf22cf5bc666e12666ec56d24f141`. Check the current revision with `git status --short --branch`, `git log -1 --oneline` and `git tag --points-at HEAD`. The [audit report](AUDIT_REMEDIATION.md) has the issue-level checks and release status.
+Đọc mục “Bắt đầu từ đây” trong [PROJECT_STATUS.md](PROJECT_STATUS.md). Dừng sau phần phù hợp với việc đang làm. Các mục lịch sử bên dưới chỉ cần khi truy lỗi phiên bản cũ.
 
-Utility404 and its 121 tools take version `1.0.0` from the package metadata. The candidate archives are under `release/v1.0.0-r8/`. See [project status](PROJECT_STATUS.md) for the findings, test results and verification limits. Keep the original R2, R3, R4, R5, R6 and R7 archives for upgrade replays.
+## 1. Nhận diện sản phẩm
+
+- Git trên nhánh `redesign/utility404-studio` có thể ở commit tài liệu mới hơn sản phẩm. `git rev-parse 'v1.0.0-r8^{commit}'` phải ra `12148cccf4c9afbd85af65947a32fde7993e938c`. Dùng `git diff --name-status v1.0.0-r8..HEAD` để phân biệt. Tag `v1.0.0` trỏ bản cũ.
+- ZIP nguồn gốc có tên `utility404-source-v1.0.0.zip`. Dùng `unzip -z utility404-source-v1.0.0.zip` để xem commit và `sha256sum utility404-source-v1.0.0.zip` để đối chiếu [R8_REVIEW.md](R8_REVIEW.md). Nếu có bộ phát hành, kiểm thêm tag và commit trong `RELEASE.json`. Tên ZIP và version giao diện giống nhau ở nhiều bản.
+- ZIP bàn giao `utility404-r8-handoff.zip` chứa mã sản phẩm kèm tài liệu mới. Comment ZIP ghi commit tài liệu. Dùng SHA-256 riêng kèm bản bàn giao. Nếu chỉ còn cây đã giải nén thiếu Git và thiếu dữ liệu đối chiếu, ghi PENDING về nguồn gốc. Có thể chạy test bình thường.
+- Nếu dùng bộ review, giải nén và vào thư mục `utility404-r8-handoff`. Mọi lệnh dưới đây chạy từ thư mục có `package.json`. Nếu chỉ nhận ZIP nguồn hoặc clone Git, cần lấy riêng các gói trong `release/`.
+
+## 2. Chạy nhanh và tìm tệp
+
+Dùng Node 24 và npm theo lockfile. Chạy `npm ci` một lần hoặc khi lockfile đổi. Chạy `npm run dev -- --host 127.0.0.1` và mở địa chỉ được in ra. Thử `#/tool/json-formatter` với `{"ok":true}`. Để kiểm PWA, dùng `npm run build` rồi `npm run preview -- --host 127.0.0.1` qua localhost. Dừng preview trước khi chạy Playwright để giải phóng cổng 4173.
+
+| Cần tìm | Bắt đầu ở |
+| --- | --- |
+| Điều hướng, cài đặt, giao diện công cụ và tiếng Việt | `src/app/`, `src/components/`, `src/styles/`, `public/assets/` |
+| Danh mục và logic xử lý | `src/tools/registry.ts`, manifest và processor cùng nhóm trong `src/tools/`, kiểu trong `src/engine/types.ts` |
+| Worker, kiểm đầu vào, file, workflow | `src/engine/runner.ts`, `validation.ts`, `workspace-db.ts`, `workflow-storage.ts` |
+| PWA và phân phối | `src/app/OfflineProvider.tsx`, `scripts/build-offline.mjs`, `scripts/service-worker.js`, `scripts/artifacts.mjs`, `.github/workflows/` |
+| Test và đầu vào mẫu | `tests/unit/`, `tests/integration/`, `tests/e2e/`, `tests/fixtures/` |
+
+Chỉ sửa logic thì bắt đầu bằng một tệp, ví dụ `npm test -- tests/integration/registry.test.ts`. Kiểm cả số lượng bằng `npm test -- tests/integration/release.test.ts`. Để chạy E2E, cài trình duyệt cần dùng bằng `npx playwright install chromium` hoặc thay bằng `firefox`, `webkit`. Chạy `npm run build` sau khi mã thay đổi. Playwright tự phục vụ `dist/`.
+
+## 3. Bốn ca dễ tái lỗi
+
+| Ca và tệp | Lệnh ngắn | Phải kiểm |
+| --- | --- | --- |
+| WebKit, `src/tools/video.ts` | `npm run test:e2e -- --project=webkit -g red-blue-vfr` | Đọc PNG tải xuống từ `tests/fixtures/red-blue-vfr.mp4`. 0,75 và 0,999 giây đỏ, 1 giây xanh. Kiểm cả hai bảng ảnh. Khi nghi lỗi ngẫu nhiên thêm `--repeat-each=20 --workers=1`. |
+| CSV, `src/tools/developer.ts` | `npm run test:e2e -- --project=chromium -g R2-03` | Đối chiếu byte tải từ công cụ và workflow, gồm `1e-400`, `9007199254740993`, `-12.3400`, số thập phân dài, dấu nháy và dòng mới. |
+| Đa tab, `src/engine/workflow-storage.ts` | `npm run test:e2e -- --project=chromium -g R2-02` | Tab B xóa, tab A giữ nháp rồi lưu mới. Sau reload mục cũ vẫn mất. Hai tab lưu liên tiếp giữ đủ hai mục. |
+| Nâng cấp, `tests/e2e/offline.spec.ts` | Lệnh bên dưới | Chạy đủ 4 cấu hình. Workflow cũ chạy offline, tệp tải khớp byte, cache cũ mất, cài lại gói PDF rồi ngắt mạng vẫn render được. |
+
+Cần hai ZIP Web/PWA gốc và SHA256SUMS tương ứng đặt đúng thư mục. Bộ review đã có sẵn cả hai. Dùng cùng một terminal, Bash và hai thư mục mới.
+
+```sh
+old=release/v1.0.0-r7
+new=release/v1.0.0-r8
+tmp=$(mktemp -d)
+for dir in "$old" "$new"; do
+  (cd "$dir" && grep 'utility404-web-pwa-' SHA256SUMS | sha256sum -c -) || exit 1
+done
+unzip -q "$old/utility404-web-pwa-v1.0.0.zip" -d "$tmp/r7"
+unzip -q "$new/utility404-web-pwa-v1.0.0.zip" -d "$tmp/r8"
+export UTILITY404_UPGRADE_FROM="$tmp/r7" UTILITY404_UPGRADE_TO="$tmp/r8"
+npm run test:e2e -- tests/e2e/offline.spec.ts -g 'Packed PWA upgrade'
+```
+
+Thiếu ZIP gốc thì ghi PENDING cho ca nâng cấp thật. Thiếu biến FROM thì Playwright không đăng ký ca này. Khi kiểm một bản sửa mới với `dist/`, chạy `unset UTILITY404_UPGRADE_TO` và đặt FROM về bản trước. Khi xong chạy `unset UTILITY404_UPGRADE_FROM UTILITY404_UPGRADE_TO`.
+
+## 4. Đóng gói và quyền phát hành
+
+Kiểm bộ có sẵn trên một bản sao. Verifier cần Chromium và ghi `VERIFICATION.json` ở thư mục đích. Có thể làm khi không có Git.
+
+```sh
+verify=$(mktemp -d)
+cp release/v1.0.0-r8/{*.zip,SHA256SUMS,RELEASE.json} "$verify/"
+(cd "$verify" && sha256sum -c SHA256SUMS) && node scripts/verify-artifacts.mjs "$verify"
+```
+
+Tạo gói mới cần Git đầy đủ, Node, npm, zip, unzip và Chromium. Không đóng gói từ commit tài liệu. Chỉ khi có lỗi chặn phát hành, mở nhánh riêng từ R8, sửa và thêm regression, qua đủ gate ở mục Verification, commit rồi tạo tag ứng viên mới nếu còn trống. Ví dụ với tag R9 đã trỏ đúng HEAD sạch, chạy `npm run release:packages -- v1.0.0-r9`, sau đó `(cd release/v1.0.0-r9 && sha256sum -c SHA256SUMS)`. Lưu log và gói riêng theo tag. Giữ nguyên R8. Cần chủ dự án chốt tên và duyệt rõ trước khi công khai.
 
 ## R8 stable candidate
 
@@ -22,11 +79,11 @@ node scripts/review-layout.mjs release/layout-plus
 
 The catalog run uses synthetic files and built-in samples, monitors browser HTTP requests and checks downloads. The offline run installs all engines and reloads after disconnecting the browser context. Keep the generated evidence under `release/stable-review/` separate from the source archive. The next release step is verification on physical devices and an approved HTTPS project path. Wait for explicit owner approval before publishing or deploying.
 
-## R7 offline review
+## Historical R7 offline review
 
 Base commit `40a9b20cc3bb3d82348b85b7131a1cc523238c4a` is the R6 review. Inspect `scripts/build-offline.mjs` and `scripts/service-worker.js` when changing entry chunks. Check the selection of self-contained tools in `src/app/ToolPage.tsx` before adding dynamic imports. Keep the previous `#/privacy?section=offline` link working alongside `#/settings?section=offline`.
 
-Use an extracted R6 Web/PWA ZIP for `UTILITY404_UPGRADE_FROM`. Run the full lane below with this variable set. Use `npm run test:e2e -- tests/e2e/offline.spec.ts tests/e2e/studio.spec.ts` for focused checks. Review evidence lives under `release/offline-review/`. Verify the public path and mobile browser storage retention on physical devices after obtaining approval.
+Only for R6-to-R7 replay, use an extracted R6 Web/PWA ZIP for `UTILITY404_UPGRADE_FROM`. Run the full lane below with this variable set. Use `npm run test:e2e -- tests/e2e/offline.spec.ts tests/e2e/studio.spec.ts` for focused checks. Review evidence lives under `release/offline-review/`. Verify the public path and mobile browser storage retention on physical devices after obtaining approval.
 
 ## Studio icons
 
@@ -91,15 +148,7 @@ Check manifest formats, browser support and limits before adding a catalog entry
 
 ## Release and offline checks
 
-From the clean candidate tag, run `npm run release:packages -- v1.0.0-r8`. The script installs from the Git source ZIP, builds, verifies the archive contents and checks the extracted root and subdirectory in headless Chromium. The output directory contains the ZIPs, SHA-256 manifest, build and Git provenance, and package verification. Run `node scripts/verify-artifacts.mjs release/v1.0.0-r8` to replay archive verification. See [self-hosting](SELF_HOSTING.md) for the local server and deployment response headers.
-
-To replay the R7-to-R8 update or earlier updates, extract each web/PWA ZIP into its own directory. Point both variables to those directories and run the browser test:
-
-```sh
-UTILITY404_UPGRADE_FROM=/path/to/extracted-old UTILITY404_UPGRADE_TO=/path/to/extracted-new \
-  npm run test:e2e -- tests/e2e/offline.spec.ts -g 'Packed PWA upgrade'
-npm run test:e2e -- --project=webkit -g red-blue-vfr --workers=1 --repeat-each=20
-```
+See section 4 for packaging and section 3 for the two-directory upgrade. See [self-hosting](SELF_HOSTING.md) for the local server and deployment response headers.
 
 An update replaces build-specific caches. Reinstall the optional PDF pack under Settings → Advanced settings after activation to restore offline PDF rendering. Saved workflow definitions and workspace data are stored separately.
 

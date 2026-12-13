@@ -1,5 +1,23 @@
 # Project status
 
+## Bắt đầu từ đây
+
+**CONDITIONAL GO cho R8. Chưa được publish hoặc deploy.** Nhánh `redesign/utility404-studio`. Bản sản phẩm đã kiểm là `v1.0.0-r8` tại `12148cccf4c9afbd85af65947a32fde7993e938c`. App và 121 công cụ hiển thị `1.0.0`. Tag `v1.0.0` là bản cũ. Commit bàn giao chỉ đổi Markdown. Xem [HANDOFF.md](HANDOFF.md) để nhận diện ZIP, chạy app và chọn test.
+
+Không phát hiện lỗi chặn phát hành trong phạm vi đã thử. Còn lỗi UX nhỏ ở mục 5. Chọn việc đầu tiên có đủ đầu vào. Các lệnh dưới đây chạy từ gốc repo sau bước chuẩn bị trong HANDOFF. Test cục bộ chỉ hỗ trợ kiểm tra, không đóng thay mục thực địa.
+
+| Ưu tiên | Đầu vào và tệp | Kết quả cần ghi | Kiểm nhanh |
+| --- | --- | --- | --- |
+| 1 | Chủ dự án chốt tên và cho phép kiểm đúng URL HTTPS, xem `RELEASE_READINESS.md`, `.github/workflows/pages.yml` | Xác nhận tên, phạm vi, quyền truy cập và URL gồm tiền tố dự án. Giữ phát hành ở trạng thái chờ duyệt | `git rev-parse 'v1.0.0-r8^{commit}'` hoặc xem mục nhận diện ZIP |
+| 2 | URL đã duyệt và hai phiên bản trên cùng đường dẫn, `SELF_HOSTING.md`, `scripts/service-worker.js` | Asset, scope, cập nhật cache, tải tệp, PWA và offline đạt theo [phiếu kiểm](R8_REVIEW.md) | `curl -fsSI "${BASE%/}/sw.js"` sau khi đặt BASE |
+| 3 | iPhone và Android thật, `tests/fixtures/red-blue-vfr.mp4`, `tests/e2e/offline.spec.ts` | PNG ở 0,75 giây đỏ trên Safari. Android cài, mở lại và xử lý ngoại tuyến được | `npm run test:e2e -- --project=webkit -g red-blue-vfr` |
+| 4 | Trình đọc màn hình thật, `tests/e2e/accessibility.spec.ts`, `src/components/` | Ghi thiết bị, trình đọc, thứ tự focus, nhãn, lỗi và kết quả được đọc | `npm run test:e2e -- --project=chromium -g 'selected axe'` |
+| 5 | Backlog sau R8, `src/tools/image-manifests.ts`, `src/app/ToolPage.tsx`, `tests/e2e/image.spec.ts` | Ô chất lượng JPEG/WebP còn hiện khi chọn PNG. Thêm ca chuyển định dạng, ẩn hoặc vô hiệu hóa ô khi xuất PNG, giữ giá trị khi đổi lại | `npm run test:e2e -- --project=chromium image.spec.ts` |
+
+**Bằng chứng** trong repo gồm [R8_REVIEW.md](R8_REVIEW.md), test và fixture. ZIP bàn giao có hướng dẫn này. ZIP nguồn gốc R8 giữ tài liệu tại thời điểm đóng gói. Bên ngoài Git có năm ZIP, `SHA256SUMS`, `RELEASE.json`, `VERIFICATION.json` trong `release/v1.0.0-r8/` và log phiên duyệt trong `release/closeout-r8/evidence/`. Chỉ chủ dự án được chốt tên và duyệt công khai.
+
+**Phiên 13/12/2026** · Chỉ cập nhật AGENTS, PROJECT_STATUS, HANDOFF, R8_REVIEW, RELEASE_READINESS và CHANGELOG. Trên nguồn R8 gốc, `npm ci`, lint, typecheck, build và verifier đạt. `npm test` đạt 108/108, `npm run test:e2e` đạt 244/244 gồm bốn nâng cấp từ R7, Chromium offline đạt 121/121 mẫu. Không lỗi hoặc bỏ qua. Xem [lệnh và log](R8_REVIEW.md). Đã chạy thử từ thư mục không có Git. Bước tiếp theo là mục 1, còn thiếu xác nhận tên, URL và quyền kiểm. Mục 5 chỉ là backlog, chưa được yêu cầu sửa.
+
 ## v1.0.0-r8 — Stable candidate, local verification
 
 Branch `redesign/utility404-studio` builds on `v1.0.0-r7` at `996cb40ee35cfdb44f6c2d9283503d74ca870121`. Resolve the exact candidate with `git rev-parse 'v1.0.0-r8^{commit}'` or the package provenance file. The application and all 121 tools retain version 1.0.0. No new dependencies, remote services or storage migrations were introduced.

@@ -2,6 +2,8 @@
 
 The current local candidate is `v1.0.0-r8`. The application, tool catalog and ZIP filenames use version `1.0.0`. Numbered Git tags identify separately verified rebuilds. R4 remains the audit baseline. The private Studio reviews have separate local packages.
 
+See [R8 review](R8_REVIEW.md) for the original ZIP digests, the fresh R7 upgrade replay and outstanding owner decisions. The documentation handoff is distributed separately. The existing R8 source archive, web assets and tag are unchanged.
+
 ## Catalog
 
 | Category | Stable tools |

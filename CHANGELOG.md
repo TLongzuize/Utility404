@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 — R8 verification and maintainer handoff
+
+- Documented the original R8 packages, offline and upgrade checks, release conditions and short regression commands. See [R8 review](R8_REVIEW.md).
+- Added a starting point for maintainers with a small context window. The handoff changes Markdown only. Existing tags and original archives remain intact.
+
 ## v1.0.0-r8 — Local stable candidate
 
 - Keep online tools accessible when a browser blocks service worker access. Explain storage restrictions, failed registration and long waits in English and Vietnamese, with an in-place retry.
