@@ -2,6 +2,19 @@
 
 ## Bắt đầu từ đây
 
+**13/12/2026 · Utility404 v1.0.0 — Freedom** · Chủ dự án đã chốt tên và duyệt push, Pages và GitHub Release. Nhánh `release/freedom` hợp nhất main de8c5c7 và mã R9 9ea731a. Tag phát hành `v1.0.0-r10` nhận diện commit qua RELEASE.json. Giữ cả hai thông báo MIT. Cập nhật hai README, ảnh chụp, HANDOFF, CHANGELOG, RELEASE_READINESS và PROJECT_STATUS. Không đổi mã ứng dụng.
+
+- `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` đạt. `npm test` 109/109. `npm audit --audit-level=high` 0 lỗ hổng tại thời điểm kiểm.
+- `npm run test:e2e` với UTILITY404_UPGRADE_FROM trỏ đến Web/PWA R8 đạt 189 ca Chromium, Pixel 7 giả lập và Firefox. WebKit bị chặn 63 lượt ở bước kiểm thư viện libGLESv2, lặp lại khi chỉ thêm LD_LIBRARY_PATH. Sau khi xác nhận WebKit chạy được với thư viện bổ sung, chạy lại `npm run test:e2e -- --project=webkit` theo hướng dẫn Cloud trong HANDOFF, đạt 63/63. Kết quả cuối 252 đạt, 0 lỗi, 0 bỏ qua.
+- `node scripts/verify-catalog.mjs release/freedom/catalog.json dist chromium --offline` đạt 121/121, đọc 124 tệp. `node scripts/review-layout.mjs release/freedom/layout` đạt 900 bố cục và 32 lần quét axe. Thử tải PDF ngoại tuyến tại /Utility404/ trên localhost đạt. Nhật ký cục bộ ở `release/freedom/`. Bằng chứng đóng gói đi cùng ZIP trong `release/v1.0.0-r10/`.
+- Kiểm trạng thái thực tế tại [Actions](https://github.com/TLongzuize/Utility404/actions), [Pages](https://tlongzuize.github.io/Utility404/) và [GitHub Releases](https://github.com/TLongzuize/Utility404/releases). PENDING thiết bị thật và trình đọc màn hình.
+
+## Lịch sử trước phê duyệt
+
+**13/12/2026 · README song ngữ** · Soạn README.md, README.vi.md và hai ảnh docs/images/ từ R9. `npm test -- tests/integration/release.test.ts tests/integration/registry.test.ts` đạt 4/4. `node release/readme-review/check.mjs` đạt 4/4 trên Chromium ở 360 và 1366 px, cả hai ngôn ngữ, 121 công cụ. Tổng 8 đạt, 0 lỗi, 0 bỏ qua. `curl` và `unzip -t` kiểm đủ 5 tệp ZIP tài liệu. Bằng chứng cục bộ trong `release/readme-review/` (tests.log, check.log, download.zip). Bản nháp tài liệu, chưa chạy lại toàn bộ kiểm thử phát hành. PENDING chốt tên và duyệt tích hợp tài liệu, giữ nguyên gói R9.
+
+**13/12/2026 · Kiểm tra GitHub** · Chỉ cập nhật PROJECT_STATUS.md. `git ls-remote` và GitHub API xác nhận TLongzuize/Utility404 public, main de8c5c7 chỉ có LICENSE, Pages chưa bật. Bằng chứng `release/r9-check/github-readonly.json`. Không chạy test ứng dụng (0 đạt, 0 lỗi, 0 bỏ qua). PENDING chủ dự án chốt tên và duyệt đẩy R9. Giữ commit gốc, đối chiếu LICENSE trước khi tích hợp.
+
 **Ứng viên cục bộ R9. Chưa được publish hoặc deploy.** Nhánh `fix/r9-png-quality` kế thừa commit bàn giao R8 `6770962373634d9f6df30497bf72b913d27421a3`. Xác định commit sản phẩm bằng `git rev-parse 'v1.0.0-r9^{commit}'` hoặc `RELEASE.json`. App và 121 công cụ hiển thị `1.0.0`. Tag `v1.0.0` là bản cũ. Xem [HANDOFF.md](HANDOFF.md) để nhận diện ZIP, chạy app và chọn test.
 
 Đã xử lý mục 5 của R8 về chất lượng ảnh khi xuất PNG. Chọn việc đầu tiên có đủ đầu vào. Các lệnh dưới đây chạy từ gốc repo sau bước chuẩn bị trong HANDOFF. Test cục bộ chỉ hỗ trợ kiểm tra, không đóng thay mục thực địa.

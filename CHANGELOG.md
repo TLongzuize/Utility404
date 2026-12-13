@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.0 — Freedom
+
+- Ship 121 browser-local utilities across ten categories, six workflow presets, Workspace and optional offline engines.
+- Include English and Vietnamese guides with screenshots. Release build `v1.0.0-r10` keeps R9 application code and both MIT notices.
+
 ## v1.0.0-r9 — PNG quality controls
 
 - Hide JPEG/WebP quality for PNG in seven image tools and all six corresponding Workflow Builder steps. Switching back restores the selected quality.

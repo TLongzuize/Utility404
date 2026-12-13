@@ -1,8 +1,8 @@
 # Utility404 1.0.0 release readiness
 
-The current local candidate is `v1.0.0-r9`. The application, tool catalog and ZIP filenames use version `1.0.0`. Numbered Git tags identify separately verified rebuilds. R4 remains the audit baseline. The private Studio reviews have separate local packages.
+Utility404 v1.0.0 — Freedom uses release tag `v1.0.0-r10` for the R9 application with bilingual documentation and the merged MIT notices. The application, tool catalog and ZIP filenames use version `1.0.0`. Numbered Git tags identify separately verified rebuilds. R4 remains the audit baseline. The private Studio reviews have separate local packages.
 
-See [R8 review](R8_REVIEW.md) for the original ZIP digests, the fresh R7 upgrade replay and outstanding owner decisions. R9 includes the handoff and resolves the PNG quality control issue from that review. The existing R8 source archive, web assets and tag are unchanged.
+See [R8 review](R8_REVIEW.md) for the original ZIP digests, the fresh R7 upgrade replay and historical owner decisions. R9 includes the handoff and resolves the PNG quality control issue from that review. The existing R8 source archive, web assets and tag are unchanged.
 
 ## Catalog
 
@@ -44,6 +44,6 @@ See [project status](PROJECT_STATUS.md) for the R4 closeout and subsequent Studi
 
 ## Distribution and public launch
 
-The source, web/PWA, self-hosted, PDF offline and all-engine offline ZIPs are tied to the local `v1.0.0-r9` tag. `RELEASE.json` lists the Git commit, lockfile checksum, production inventory and package digests. `SHA256SUMS` can be checked with `sha256sum -c SHA256SUMS` from the release directory. `VERIFICATION.json` records archive and packed-site results.
+The source, web/PWA, self-hosted, PDF offline and all-engine offline ZIPs are tied to the `v1.0.0-r10` tag. `RELEASE.json` lists the Git commit, lockfile checksum, production inventory and package digests. `SHA256SUMS` can be checked with `sha256sum -c SHA256SUMS` from the release directory. `VERIFICATION.json` records archive and packed-site results.
 
-Public launch awaits owner authorization, a decision on the Utility404 name and verification of the chosen HTTPS host. The original audit records two exact GitHub name collisions and the available public context. Mobile emulation and local anti-embedding checks cover the candidate packages. Physical devices and the selected HTTPS host require their own checks. See [the audit report](AUDIT_REMEDIATION.md).
+The owner approved the Utility404 name, GitHub push, Pages deployment and publication on 13 December 2026. Verify deployment and release status on GitHub. The original audit records two exact GitHub name collisions and the available public context. Mobile emulation and local anti-embedding checks cover the candidate packages. Physical devices and the selected HTTPS host require their own checks. See [the audit report](AUDIT_REMEDIATION.md).

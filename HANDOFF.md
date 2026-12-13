@@ -1,5 +1,10 @@
 # Maintainer handoff
 
+## Freedom · v1.0.0
+
+Dùng tag `v1.0.0-r10` để tái tạo gói phát hành bằng `npm run release:packages -- v1.0.0-r10` trong bản sao sạch. Đầu ra ở `release/v1.0.0-r10/`. Mã ứng dụng giữ nguyên từ R9. Đối chiếu commit trong RELEASE.json. Tag `v1.0.0` thuộc lần dựng cũ. Các hướng dẫn R9 bên dưới dùng để kiểm lại lịch sử.
+
+
 Đọc mục “Bắt đầu từ đây” trong [PROJECT_STATUS.md](PROJECT_STATUS.md). Dừng sau phần phù hợp với việc đang làm. Các mục lịch sử bên dưới chỉ cần khi truy lỗi phiên bản cũ.
 
 ## 1. Nhận diện sản phẩm
