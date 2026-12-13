@@ -5,6 +5,16 @@ export { names } from './vi-names'
 
 export const strings: Record<string, string> = {
   ...auditStrings, ...catalogStrings,
+  'CSV delimiter': 'Dấu phân cách CSV',
+  'Detect from header': 'Nhận diện từ hàng tiêu đề',
+  'Comma': 'Dấu phẩy', 'Semicolon': 'Dấu chấm phẩy', 'Tab': 'Ký tự tab',
+  'Ambiguous CSV header. Select a delimiter.': 'Hàng tiêu đề có nhiều loại dấu phân cách. Hãy chọn một loại.',
+  'Select a supported CSV delimiter.': 'Chọn dấu phân cách CSV hợp lệ.',
+  'Skip recognized macOS metadata': 'Bỏ qua siêu dữ liệu macOS đã nhận diện',
+  'Skip AppleDouble and Finder metadata with matching signatures. Other files are kept.': 'Bỏ qua siêu dữ liệu AppleDouble và Finder có chữ ký tệp phù hợp. Giữ các tệp khác.',
+  'Allow HTTP(S) links and discard bookmarks and accessibility tags': 'Cho phép liên kết HTTP(S) và bỏ dấu trang cùng thẻ trợ năng',
+  'Forms, attachments and unsupported annotations still block assembly. Keep the original for accessibility.': 'Không hỗ trợ biểu mẫu, tệp đính kèm và chú thích khác. Hãy giữ bản gốc để dùng tính năng trợ năng.',
+  'The form font cannot display {code}.': 'Phông chữ biểu mẫu không thể hiển thị {code}.',
   'Home': 'Trang chủ', 'Show sidebar': 'Hiện thanh bên', 'Hide sidebar': 'Ẩn thanh bên',
   'Search {count} tools…': 'Tìm trong {count} công cụ…',
   'Switch to Vietnamese': 'Chuyển sang tiếng Việt', 'Switch to English': 'Chuyển sang tiếng Anh',

@@ -38,7 +38,20 @@ export function estimateJobMemory(tool: Pick<Tool, 'id' | 'engine'>, { files, op
     case 'zip-create': return total + files.length * 256
     case 'zip-extract': return largest
   }
-  if (tool.engine === 'pdf') return total * 10
+  // Files are Blob handles. A merge retains the target, then opens one source
+  // at a time. Read-only operations avoid the serialization copies.
+  if (tool.engine === 'pdf') {
+    const overhead = 8 * MiB
+    switch (tool.id) {
+      case 'merge-pdf': return overhead + total * 4 + largest * 3
+      case 'pdf-metadata': return overhead + largest * 4
+      case 'preview-pdf':
+      case 'pdf-to-text':
+      case 'pdf-to-image': return overhead + largest * 3
+      case 'image-to-pdf': return overhead + largest * 2 + total * 2
+      default: return overhead + largest * 7
+    }
+  }
   if (tool.engine === 'audio') return total * 4
   if (tool.engine === 'image') return total + largest * 2
   return 0

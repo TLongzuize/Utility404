@@ -1,5 +1,6 @@
 import { getDocument, PDFWorker, VerbosityLevel } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import { checkMemory } from '../engine/memory'
 import { canvas2d, checkCanvasMemory } from '../engine/raster'
 import { pdfBytes, pdfPages } from '../engine/pdf-pages'
 import { pdfAsset } from '../engine/pdf-assets'
@@ -38,6 +39,7 @@ export async function readPdf(id: string, file: File, options: Options, report: 
     const indices = id === 'preview-pdf' ? [number(options.page, 'a page number', 1, document.numPages) - 1] : pdfPages(options.pages ?? '', document.numPages)
     const text: string[] = []
     const outputs: File[] = []
+    let retained = file.size * 3
     for (const [index, pageIndex] of indices.entries()) {
       const page = await document.getPage(pageIndex + 1)
       try {
@@ -48,9 +50,11 @@ export async function readPdf(id: string, file: File, options: Options, report: 
         } else {
           const scale = id === 'preview-pdf' ? 1.25 : number(options.dpi, 'resolution', 96, 288) / 72
           const viewport = page.getViewport({ scale })
+          checkMemory(retained + Math.ceil(viewport.width) * Math.ceil(viewport.height) * 16)
           const { canvas, context } = canvas2d(Math.ceil(viewport.width), Math.ceil(viewport.height))
           await page.render({ canvas: null, canvasContext: context as unknown as CanvasRenderingContext2D, viewport }).promise
           const blob = await canvas.convertToBlob({ type: 'image/png' })
+          retained += blob.size
           outputs.push(new File([blob], safeName(`${stem(file.name)}-page-${pageIndex + 1}.png`), { type: 'image/png' }))
           canvas.width = 0
           canvas.height = 0

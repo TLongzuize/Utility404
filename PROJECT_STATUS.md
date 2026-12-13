@@ -2,6 +2,10 @@
 
 ## Bắt đầu từ đây
 
+**13/12/2026 · R12 cục bộ** · Nhánh evolution/reliability từ d3fb0b1. Xem R12_REVIEW.md. Không đẩy mã hoặc phát hành. Thư mục release/evo/base chứa số liệu gốc, release/evo/r12 chứa kiểm tra ứng viên. Tiếp theo xác minh gói và chuyển sang EVOLUTION.
+
+**13/12/2026 · Hậu kiểm v1.0.0-r11** · Commit d3fb0b1 đã phát hành. Verify main và Pages thành công. Verify tag lần đầu 247 đạt, 1 lỗi Firefox khi xác nhận khung hình WebM 1 FPS ở 0,500 s. `npm run test:e2e -- --project=firefox -g 'R2-01 red-blue-1fps' --repeat-each=10 --workers=1` đạt 10/10, chạy lại Verify tag đạt 248/248, 0 bỏ qua. Chưa kết luận nguyên nhân, đã ghi trong Release. `curl`, `cmp`, `sha256sum -c SHA256SUMS` xác minh 8 tệp công khai và 5 ZIP. Cả 3 tên miền tải PDF ngoại tuyến thành công. Vercel báo success, PENDING log Vercel riêng để kiểm cảnh báo. Bằng chứng tại release/r11-check/ (failed.log, firefox.log, tag.log, latest.json, public/). Ghi chú cục bộ sau khi phát hành, giữ nguyên tag.
+
 **13/12/2026 · v1.0.0-r11** · Nhánh release/r11, tag và tên phát hành `v1.0.0-r11`. Cập nhật package.json, package-lock.json, vercel.json, README hai ngôn ngữ, HANDOFF, CHANGELOG, RELEASE_READINESS và PROJECT_STATUS. Node 24.x, không chạy script build tùy biến ExifReader. Lệnh cài và build Vercel loại bỏ riêng hai biến cache-dir không được npm hỗ trợ. Giữ phiên bản ứng dụng và 121 công cụ là 1.0.0.
 
 - Chạy `npm ci` và `npm run build` theo vercel.json với hai biến cache-dir mô phỏng, không còn npm warn. `npm install-scripts ls`, `npm run lint`, `npm run typecheck` đạt. `npm audit --audit-level=high` 0 lỗ hổng. `npm test` 109/109. `npm run test:e2e -- --workers=3` 252/252 trên bốn cấu hình, có nâng cấp từ R8. `node scripts/verify-catalog.mjs release/r11-check/catalog.json dist chromium --offline` 121/121, tải 124 tệp. Không lỗi hay bỏ qua trong các bộ test này. Tài nguyên trình duyệt và sw.js trùng R10 nên không có thay đổi service worker từ R10.

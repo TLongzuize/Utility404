@@ -1,5 +1,9 @@
 # Utility404 1.0.0 release readiness
 
+## R12 internal review
+
+See [R12 review](R12_REVIEW.md) for the local candidate. Public R11 history follows. No deployment has been requested for this candidate.
+
 Utility404 `v1.0.0-r11` updates the Node.js and npm build settings for Vercel. The browser assets match R10. The application, tool catalog and ZIP filenames use version `1.0.0`. Numbered Git tags identify separately verified rebuilds. R4 remains the audit baseline. The private Studio reviews have separate local packages.
 
 See [R8 review](R8_REVIEW.md) for the original ZIP digests, the fresh R7 upgrade replay and historical owner decisions. R9 includes the handoff and resolves the PNG quality control issue from that review. The existing R8 source archive, web assets and tag are unchanged.

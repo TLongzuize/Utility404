@@ -14,3 +14,8 @@ cross-reference bytes intact.
 
 `audit-5mp.png` is the synthetic raster from the supplied audit. The benchmark
 records its dimensions and input size directly from the PNG.
+
+## EVOLUTION synthetic corpus
+
+The project produced chromium-tagged.pdf using Chromium 159 print-to-PDF with tagged and outline enabled on a two-page heading, example.org link and paragraph. oriented.jpg is a 90 × 45 red-left, blue-right Pillow image with EXIF orientation 6 and the synthetic artist U404 Synthetic. Both are contributed under the project MIT license. The reliability and corpus suites generate their own forms, CSV, ZIP and mixed-geometry documents. No private documents are used.
+plain.jpg is the same synthetic raster saved without EXIF by Pillow.

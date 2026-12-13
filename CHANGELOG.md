@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.0-r12 · Local reliability candidate
+
+- Add an explicit PDF assembly mode that retains ordinary HTTP(S) links and drops bookmarks and structural tags. Forms, unsafe actions, unsupported annotations and protected files stay blocked.
+- Embed a local font for supported Vietnamese form values. Preserve eligible JPEG streams and use orientation-aware conversion otherwise.
+- Estimate PDF working sets by operation and account for retained outputs. Enable semicolon and tab CSV, portable ZIP names and optional Finder metadata filtering.
+- Add HTTP header policies for Vercel and self-hosting. No public deployment.
+
 ## v1.0.0-r11
 
 - Pin the build to Node.js 24.x and use the prebuilt ExifReader distribution with its optional npm postinstall disabled.

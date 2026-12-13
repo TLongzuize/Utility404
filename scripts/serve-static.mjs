@@ -12,6 +12,7 @@ const types = {
   '.md': 'text/plain; charset=utf-8',
 }
 const securityHeaders = {
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'Content-Security-Policy': "frame-ancestors 'none'",
   'X-Frame-Options': 'DENY',
   'X-Content-Type-Options': 'nosniff',

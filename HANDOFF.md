@@ -1,5 +1,9 @@
 # Maintainer handoff
 
+## R12 reliability
+
+Dùng Node 24. `npm test -- tests/integration/reliability.test.ts`, `npm run build`, `npm run test:e2e -- tests/e2e/corpus.spec.ts`. Hướng dẫn Cloud cho WebKit bên dưới. Kiểm nâng cấp với UTILITY404_UPGRADE_FROM trỏ tới Web/PWA R11 đã giải nén. Đóng gói từ bản sao sạch bằng `npm run release:packages -- v1.0.0-r12`. Giữ R11 nguyên trạng.
+
 ## v1.0.0-r11
 
 Dùng Node.js 24.x. ExifReader dùng bản dựng sẵn, không cần postinstall tùy biến. Khi cập nhật thư viện, kiểm tra lại bằng `npm install-scripts ls`. Trong vercel.json, hai lệnh chỉ gỡ biến NPM_CONFIG_CACHE_DIR và npm_config_cache_dir cho tiến trình npm. Giữ NPM_CONFIG_CACHE nếu cần đặt thư mục cache. Nếu còn cảnh báo trước lệnh cài đặt, kiểm tra biến môi trường trong dự án Vercel và nhật ký của nền tảng.

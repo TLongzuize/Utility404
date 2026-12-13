@@ -23,10 +23,10 @@ export async function zipFiles(files: File[], report: Report) {
 
 export function archivePath(path: string) {
   // eslint-disable-next-line no-control-regex -- reject control characters in untrusted entry names
-  if (/[\\:\u0000-\u001f\u007f]/.test(path) || path.startsWith('/')) throw new Error('The archive contains an unsafe entry name.')
+  if (/[\\\u0000-\u001f\u007f]/.test(path) || path.startsWith('/') || /(^|\/)[a-z]:/i.test(path)) throw new Error('The archive contains an unsafe entry name.')
   const items = path.replace(/\/$/, '').split('/')
   if (items.some(segment => !segment.trim() || segment === '.' || segment === '..' || segment.trim() === '..')) throw new Error('The archive contains an unsafe entry path.')
-  return safeName(items[items.length - 1])
+  return safeName(items[items.length - 1].normalize('NFC'))
 }
 
 function verifyEntry(entry: FileEntry, archiveSize: number, allowed: boolean) {
@@ -51,6 +51,16 @@ async function extractEntry(entry: FileEntry, filename: string) {
   }), { checkSignature: true, useWebWorkers: false })
   if (total !== entry.uncompressedSize) throw new Error('An entry did not match its declared size.')
   return new File(parts, filename, { type: inferredType(filename) })
+}
+
+async function isFinderMetadata(name: string, file: File) {
+  const leaf = name.split('/').at(-1)
+  if (!leaf?.startsWith('._') && leaf !== '.DS_Store') return false
+  if (file.size < 8) return false
+  const header = new DataView(await file.slice(0,8).arrayBuffer())
+  return leaf === '.DS_Store'
+    ? header.getUint32(0) === 1 && header.getUint32(4) === 0x42756431
+    : file.size >= 26 && header.getUint32(0) === 0x00051607 && [0x10000,0x20000].includes(header.getUint32(4))
 }
 
 export const archiveOperation: Processor = async (id, { files, options }, report) => {
@@ -78,16 +88,23 @@ export const archiveOperation: Processor = async (id, { files, options }, report
     if (!regular.length) return { text: 'This archive contains no files.' }
     checkMemory(total + regular.reduce((largest, item) => Math.max(largest, item.uncompressedSize), 0))
     const output: File[] = []
+    const changes: string[] = []
     const names = new Set<string>()
     for (const [index, entry] of regular.entries()) {
       const base = archivePath(entry.filename)
       let name = base
       let suffix = 2
       while (names.has(name.toLowerCase())) name = `${stem(base)}-${suffix++}${base.slice(stem(base).length)}`
-      names.add(name.toLowerCase())
-      output.push(await extractEntry(entry, name))
+      const file = await extractEntry(entry, name)
+      if (options.skipMac === 'true' && await isFinderMetadata(entry.filename, file)) {
+        changes.push(JSON.stringify(entry.filename) + ' → ∅')
+      } else {
+        names.add(name.toLowerCase())
+        output.push(file)
+        if (entry.filename !== name) changes.push(JSON.stringify(entry.filename) + ' → ' + JSON.stringify(name))
+      }
       report(index + 1, regular.length)
     }
-    return { files: output }
+    return { files: output, text: changes.length ? changes.join('\n') : undefined }
   } finally { await archive.close() }
 }

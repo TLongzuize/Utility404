@@ -5,6 +5,10 @@ import type { JobResult, Options, Processor, Report } from '../engine/types'
 import { number, safeName, stem } from '../engine/validation'
 import { messageDetail, userError } from '../engine/messages'
 
+import { prepareAssembly } from './pdf-assembly'
+import { plainJpeg } from './jpeg'
+import { checkMemory, MemoryLimitError } from '../engine/memory'
+
 const pdfMime = 'application/pdf'
 const range = (options: Options, document: PDFDocument, required = false) => pdfPages(options.pages ?? '', document.getPageCount(), required)
 
@@ -13,8 +17,10 @@ async function open(file: File) {
   try {
     const document = await PDFDocument.load(bytes, { updateMetadata: false, throwOnInvalidObject: true })
     if (!document.getPageCount()) throw new Error('No pages')
+    checkMemory(bytes.byteLength * 3 + document.getPageCount() * 8192 + document.context.enumerateIndirectObjects().length * 512)
     return document
-  } catch {
+  } catch (error) {
+    if (error instanceof MemoryLimitError) throw error
     throw userError('{file} could not be read. Choose a valid PDF without encryption.', { file: file.name })
   }
 }
@@ -27,18 +33,11 @@ function checkEditable(document: PDFDocument) {
   if (document.catalog.has(PDFName.of('Perms'))) throw new Error('This document has editing permissions or signatures that this tool cannot preserve.')
 }
 
-function checkAssembly(document: PDFDocument) {
-  const complexKeys = ['AcroForm', 'Outlines', 'StructTreeRoot', 'Names', 'Dests', 'OCProperties', 'PageLabels', 'Threads', 'Collection']
-  if (complexKeys.some(key => document.catalog.has(PDFName.of(key))) || document.getPages().some(page => (page.node.Annots()?.size() ?? 0) > 0)) {
-    throw new Error('This PDF contains interactive or structured content that page assembly cannot safely preserve.')
-  }
-}
-
-async function openForAssembly(file: File) {
+async function openForAssembly(file: File, options: Options) {
   const document = await open(file)
   try {
     checkEditable(document)
-    checkAssembly(document)
+    prepareAssembly(document, options.portableCopy === 'true')
   } catch (error) {
     throw userError('{file}: {reason}', { file: file.name, reason: messageDetail(error) })
   }
@@ -52,14 +51,26 @@ async function save(document: PDFDocument, name: string) {
 
 async function imagePdf(files: File[], options: Options, report: Report) {
   const document = await PDFDocument.create()
+  let retained = 0
   const margin = number(options.margin, 'a margin', 0, 200, false)
   for (const [index, file] of files.entries()) {
-    const { image } = await decodeRaster(file)
+    const { image, mime } = await decodeRaster(file)
     try {
-      const { canvas, context } = canvas2d(image.width, image.height)
-      context.drawImage(image, 0, 0)
-      const encoded = await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer()
-      const embedded = await document.embedPng(encoded)
+      checkMemory(retained * 3 + file.size * 2 + image.width * image.height * 16)
+      const jpeg = mime === 'image/jpeg' ? new Uint8Array(await file.arrayBuffer()) : undefined
+      let embedded
+      if (jpeg && await plainJpeg(jpeg)) {
+        embedded = await document.embedJpg(jpeg)
+        retained += jpeg.length
+      } else {
+        const { canvas, context } = canvas2d(image.width, image.height)
+        context.drawImage(image, 0, 0)
+        const encoded = await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer()
+        canvas.width = canvas.height = 0
+        embedded = await document.embedPng(encoded)
+        retained += image.width * image.height * 4
+      }
+      checkMemory(retained * 4)
       const paper: [number, number] = options.paper === 'image' ? [image.width * .75 + margin * 2, image.height * .75 + margin * 2] :
         options.paper === 'letter' ? [612, 792] : [595.28, 841.89]
       const page = document.addPage(paper)
@@ -74,27 +85,39 @@ async function imagePdf(files: File[], options: Options, report: Report) {
 }
 
 async function assemble(id: string, files: File[], options: Options, report: Report): Promise<File[]> {
-  const source = await openForAssembly(files[0])
   if (id === 'merge-pdf') {
     const result = await PDFDocument.create()
     for (const [index, file] of files.entries()) {
-      const input = index === 0 ? source : await openForAssembly(file)
+      const input = await openForAssembly(file, options)
       for (const page of await result.copyPages(input, input.getPageIndices())) result.addPage(page)
       report(index + 1, files.length)
     }
     return [await save(result, 'merged.pdf')]
   }
+  const source = await openForAssembly(files[0], options)
   const selected = range(options, source, id !== 'split-pdf')
   if (id === 'split-pdf') {
     const outputs: File[] = []
+    let retained = files[0].size * 4
     for (const [index, selection] of selected.entries()) {
       const result = await PDFDocument.create()
       const [page] = await result.copyPages(source, [selection])
       result.addPage(page)
       outputs.push(await save(result, `${stem(files[0].name)}-page-${selection + 1}.pdf`))
+      retained += outputs[index].size
+      checkMemory(retained)
       report(index + 1, selected.length)
     }
     return outputs
+  }
+  if (options.portableCopy === 'true' && (id === 'remove-pdf-pages' || id === 'reorder-pdf-pages')) {
+    const omit = new Set(selected)
+    const order = id === 'remove-pdf-pages' ? source.getPageIndices().filter(n => !omit.has(n)) : selected
+    if (!order.length) throw new Error('Keep at least one page in the output PDF.')
+    if (id === 'reorder-pdf-pages' && order.length !== source.getPageCount()) throw new Error('Enter every page exactly once to reorder the document.')
+    const result = await PDFDocument.create()
+    for (const page of await result.copyPages(source, order)) result.addPage(page)
+    return [await save(result, stem(files[0].name) + (id === 'remove-pdf-pages' ? '-pages-removed.pdf' : '-reordered.pdf'))]
   }
   if (id === 'remove-pdf-pages') {
     if (selected.length === source.getPageCount()) throw new Error('Keep at least one page in the output PDF.')
@@ -130,7 +153,7 @@ function editMetadata(doc: PDFDocument, options: Options) {
   if (options.keywords || clear) doc.setKeywords(options.keywords.split(',').map(value => value.trim()).filter(Boolean))
 }
 
-function useForm(doc: PDFDocument, source: string): JobResult | undefined {
+async function useForm(doc: PDFDocument, source: string): Promise<JobResult | undefined> {
   const form = doc.getForm()
   const fields = form.getFields()
   if (!fields.length) throw new Error('This document has no supported AcroForm fields.')
@@ -155,7 +178,22 @@ function useForm(doc: PDFDocument, source: string): JobResult | undefined {
       (typeof value === 'string' ? [value] : value).every(option => item.getOptions().includes(option))) item.select(value)
     else throw new Error(`The field “${name}” does not support that value.`)
   }
-  form.updateFieldAppearances()
+  const text = entries.flatMap(([, value]) => Array.isArray(value) ? value : [value]).filter(v => typeof v === 'string').join('')
+  const font = /[^ -~\r\n]/.test(text)
+    ? await (await import('./pdf-watermark-font')).embedWatermarkFont(doc)
+    : await doc.embedFont(StandardFonts.Helvetica)
+  const supported = new Set(font.getCharacterSet())
+  for (const char of text) {
+    const code = char.codePointAt(0)!
+    if (char !== '\n' && char !== '\r' && !supported.has(code)) {
+      throw userError('The form font cannot display {code}.', { code: 'U+' + code.toString(16).toUpperCase() })
+    }
+  }
+  for (const [name] of entries) {
+    const field = form.getField(name)
+    if (field instanceof PDFTextField || field instanceof PDFDropdown) field.updateAppearances(font)
+    else field.defaultUpdateAppearances(font)
+  }
 }
 
 function visibleBottom(page: PDFPage, offset: number) {
@@ -228,7 +266,7 @@ export const process: Processor = async (id, { files, options }, report) => {
     }
     case 'pdf-edit-metadata': editMetadata(doc, options); break
     case 'pdf-fill-form': {
-      const info = useForm(doc, options.data)
+      const info = await useForm(doc, options.data)
       if (info) return info
       break
     }

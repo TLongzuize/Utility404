@@ -51,7 +51,7 @@ function jwt(text: string): JobResult {
   return { facts: [['Signature', 'Unverified'], ['Algorithm claim', typeof header.alg === 'string' ? header.alg : 'Missing']], text: JSON.stringify({ header, payload }, null, 2) }
 }
 
-async function csv(id: string, source: string, escape: boolean) {
+async function csv(id: string, source: string, escape: boolean, choice = 'auto') {
   const { default: papa } = await import('papaparse')
   if (id === 'json-to-csv') {
     const data = jsonTree(source)
@@ -76,7 +76,20 @@ async function csv(id: string, source: string, escape: boolean) {
     }))
     return papa.unparse([fields.map(protectText), ...cells], { quotes: value => typeof value === 'object' })
   }
-  const parsed = papa.parse<string[]>(source, { delimiter: ',', skipEmptyLines: true })
+  const separators = new Map([['comma', ','], ['semicolon', ';'], ['tab', '\t']])
+  let delimiter = separators.get(choice)
+  if (choice === 'auto') {
+    // Only the header defines the schema. Never guess a different separator
+    // to make a malformed data row appear valid.
+    const candidates = [...separators.values()].filter(value => {
+      const header = papa.parse<string[]>(source, { delimiter: value, preview: 1, skipEmptyLines: true })
+      return header.data[0]?.length > 1 && !header.errors.length
+    })
+    if (candidates.length > 1) throw new Error('Ambiguous CSV header. Select a delimiter.')
+    delimiter = candidates[0] ?? ','
+  }
+  if (!delimiter) throw new Error('Select a supported CSV delimiter.')
+  const parsed = papa.parse<string[]>(source, { delimiter, skipEmptyLines: true })
   if (parsed.errors.length) throw new Error(parsed.errors[0].message)
   const [head, ...rows] = parsed.data
   if (!head?.length || new Set(head).size !== head.length || head.some(key => !key.trim())) throw new Error('Use unique, nonempty column names in the first row.')
@@ -124,7 +137,7 @@ export const process: Processor = async (id, { options }) => {
     case 'number-base': return { text: integerBetween(source, number(options.from, 'an input base', 2, 36), number(options.to, 'an output base', 2, 36)) }
     case 'jwt-inspector': return jwt(source)
     case 'json-to-csv':
-    case 'csv-to-json': return { text: await csv(id, source, options.spreadsheet === 'true') }
+    case 'csv-to-json': return { text: await csv(id, source, options.spreadsheet === 'true', options.delimiter) }
     case 'yaml-convert': return yaml(source, options.mode)
     case 'xml-format': {
       const { SaxesParser } = await import('saxes')

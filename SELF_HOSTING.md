@@ -36,3 +36,7 @@ curl --head https://utility.example.org/
 ```
 
 The offline resource ZIPs are tied to a build. Compare `PACK.json` to `site/RELEASE.json` before placing its `site/` files alongside the matching build. The complete Web/PWA and self-hosted ZIPs already include these assets. No extra resource ZIP is needed for GitHub Pages or localhost. For browser use while disconnected from the host, optionally save those assets in Settings → Advanced settings. Prepare temporary files for export before accepting a worker update and reloading the app.
+
+## R12 headers
+
+The included server and vercel.json set a response CSP limiting frame ancestors, DENY framing, nosniff, no-referrer and a Permissions-Policy disabling camera, microphone, geolocation, USB and payment. For a custom proxy add `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()` alongside the headers above. Check the response on the final origin. A meta policy cannot impose frame-ancestors. Standard GitHub Pages has no per-project custom response headers. The browser still enforces the document's self-hosted script and worker policy.
