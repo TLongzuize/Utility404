@@ -16,10 +16,12 @@ function imageFormat(options: Options, id: string): RasterMime {
   return 'image/png'
 }
 
-async function encoded(canvas: OffscreenCanvas, mime: RasterMime, quality: number, name: string) {
+async function encoded(canvas: OffscreenCanvas, mime: RasterMime, name: string, quality?: string) {
+  const settings: ImageEncodeOptions = { type: mime }
+  if (mime !== 'image/png') settings.quality = number(quality, 'quality', 1, 100) / 100
   let data: Blob
   try {
-    data = await canvas.convertToBlob({ type: mime, quality })
+    data = await canvas.convertToBlob(settings)
   } catch {
     throw new Error('The browser could not encode the result. Try smaller dimensions or a different format.')
   }
@@ -107,7 +109,7 @@ async function transform(id: string, file: File, options: Options) {
     if (id === 'image-watermark') watermark(context, options)
     context.globalAlpha = 1
     background(context, mime)
-    return await encoded(canvas, mime, number(options.quality ?? '100', 'quality', 1, 100) / 100, `${stem(file.name)}-${id.slice(6)}.${extension(mime)}`)
+    return await encoded(canvas, mime, `${stem(file.name)}-${id.slice(6)}.${extension(mime)}`, options.quality ?? '100')
   } finally {
     image.close()
   }
@@ -169,7 +171,7 @@ async function compare(files: File[]): Promise<JobResult> {
         candidate.data[index + 3] = 255
       }
       context.putImageData(candidate, 0, 0)
-      return { facts: [['Different pixels', `${changed} / ${width * height}`], ['Changed area', `${(100 * changed / (width * height)).toFixed(2)}%`]], files: [await encoded(canvas, 'image/png', 1, 'image-difference.png')] }
+      return { facts: [['Different pixels', `${changed} / ${width * height}`], ['Changed area', `${(100 * changed / (width * height)).toFixed(2)}%`]], files: [await encoded(canvas, 'image/png', 'image-difference.png')] }
     } finally { second.close() }
   } finally { first.close() }
 }
@@ -189,7 +191,7 @@ async function collage(files: File[], options: Options, report: Parameters<Proce
     report(index + 1, files.length)
   }
   const mime = imageFormat(options, '')
-  return { files: [await encoded(canvas, mime, number(options.quality, 'quality', 1, 100) / 100, `collage.${extension(mime)}`)] }
+  return { files: [await encoded(canvas, mime, `collage.${extension(mime)}`, options.quality)] }
 }
 
 async function favicon(file: File): Promise<JobResult> {
@@ -200,7 +202,7 @@ async function favicon(file: File): Promise<JobResult> {
     for (const size of sizes) {
       const { canvas, context } = canvas2d(size, size)
       drawFitted(context, image, 0, 0, size, size)
-      images.push(await encoded(canvas, 'image/png', 1, `icon-${size}.png`))
+      images.push(await encoded(canvas, 'image/png', `icon-${size}.png`))
     }
     const header = new DataView(new ArrayBuffer(6 + 3 * 16))
     header.setUint16(2, 1, true)

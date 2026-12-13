@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.0-r9 — PNG quality controls
+
+- Hide JPEG/WebP quality for PNG in seven image tools and all six corresponding Workflow Builder steps. Switching back restores the selected quality.
+- Omit quality when encoding PNG. Discard invalid hidden draft values when changing workflow formats while preserving strict import validation. The app, tools and workflow format retain their existing versions.
+
 ## 2026-12-13 — R8 verification and maintainer handoff
 
 - Documented the original R8 packages, offline and upgrade checks, release conditions and short regression commands. See [R8 review](R8_REVIEW.md).

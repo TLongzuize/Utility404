@@ -52,6 +52,21 @@ function validateOption(field: Field, value: string) {
   if (field.type === 'checkbox' && value !== '' && value !== 'true' && value !== 'false') throw userError('Choose a boolean value for {field}.', { field: { key: field.label } })
 }
 
+// Drop only invalid draft values when their controls disappear. Keep the
+// import validator strict and retain valid settings for switching back.
+export function editStepOption(step: Step, id: string, value: string): Step {
+  const options = { ...step.options, [id]: value }
+  for (const field of configFields(step.tool)) {
+    if (field.hiddenWhen?.field !== id || field.hiddenWhen.value !== value || !(field.id in options)) continue
+    try { validateOption(field, options[field.id]) }
+    catch (error) {
+      if (!(error instanceof UserError)) throw error
+      delete options[field.id]
+    }
+  }
+  return { ...step, options }
+}
+
 export function parseWorkflow(input: unknown): Workflow {
   if (!record(input)) throw new Error('Choose a Workflow JSON object.')
   keys(input, ['type', 'version', 'name', 'steps'])

@@ -1,8 +1,10 @@
 import { useLanguage } from '../app/LanguageProvider'
-import type { Field } from '../engine/types'
+import type { Field, Options } from '../engine/types'
 
-export function FieldControl({ field, value, update }: { field: Field; value: string; update: (value: string) => void }) {
+export function FieldControl({ field, options, update }: { field: Field; options: Options; update: (value: string) => void }) {
   const { t } = useLanguage()
+  if (field.hiddenWhen && options[field.hiddenWhen.field] === field.hiddenWhen.value) return null
+  const value = options[field.id] ?? ''
   const label = t(field.label)
   if (field.type === 'checkbox') return <label className="check-label"><input type="checkbox" checked={value === 'true'} onChange={event => update(String(event.target.checked))} />{label}</label>
   return <label className={`control ${field.type === 'textarea' ? 'control-wide' : ''}`}>

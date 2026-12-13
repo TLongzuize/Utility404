@@ -213,7 +213,7 @@ export default function ToolPage({ tool, favorites, toggleFavorite, toast, prese
             </li>)}</ul>}
             {!resourceIssue && <FilePreview file={files[0]} />}
           </>}
-          <div className="control-grid" ref={controls}>{tool.fields.map(field => <FieldControl key={field.id} field={field} value={options[field.id] ?? ''} update={value => { setOptions(current => ({ ...current, [field.id]: value })); setResult(undefined); setError(undefined) }} />)}</div>
+          <div className="control-grid" ref={controls}>{tool.fields.map(field => <FieldControl key={field.id} field={field} options={options} update={value => { setOptions(current => ({ ...current, [field.id]: value })); setResult(undefined); setError(undefined) }} />)}</div>
         </fieldset>
         {(error || resourceIssue) && <p className="error" role="alert"><Icon name="info" size={18} />{t(error ?? resourceIssue!)}</p>}
         {running && <div className="progress" role="status">{progress ? <><progress value={progress[0]} max={progress[1]} /> <span>{t('{done} / {total} processed', { done: progress[0], total: progress[1] })}</span></> : <span>{t('Processing…')}</span>}</div>}

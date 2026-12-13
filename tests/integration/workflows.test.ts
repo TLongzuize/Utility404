@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { loadProcessor } from '../../src/engine/packs'
-import { executeWorkflow, inspect, inspectWorkflow, parseWorkflow, workflow, workflowPresets } from '../../src/engine/workflow'
+import { editStepOption, executeWorkflow, inspect, inspectWorkflow, parseWorkflow, workflow, workflowPresets } from '../../src/engine/workflow'
 
 test('presets are valid and incompatible kinds and formats are rejected', () => {
   for (const preset of workflowPresets) {
@@ -58,4 +58,14 @@ test('U404-003 workflow analysis handles single, per-input, explicit page fan-ou
     return { files: files.files }
   })).rejects.toThrow('Step 2 (Merge PDF) needs at least 2 files')
   expect(calls).toEqual(['split-pdf'])
+})
+
+test('PNG switching discards only invalid hidden draft quality and still validates imports', () => {
+  const draft = { tool: 'image-resize', options: { format: 'jpeg', quality: '', width: '256' } }
+  const changed = editStepOption(draft, 'format', 'png')
+  expect(changed.options).toEqual({ format: 'png', width: '256' })
+  expect(draft.options.format).toBe('jpeg')
+  expect(parseWorkflow(workflow('PNG', [changed])).steps).toEqual([changed])
+  const invalid = { ...changed, options: { ...changed.options, quality: '101' } }
+  expect(() => parseWorkflow(workflow('Invalid', [invalid]))).toThrow('quality')
 })

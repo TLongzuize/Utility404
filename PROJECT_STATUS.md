@@ -2,17 +2,24 @@
 
 ## Bắt đầu từ đây
 
-**CONDITIONAL GO cho R8. Chưa được publish hoặc deploy.** Nhánh `redesign/utility404-studio`. Bản sản phẩm đã kiểm là `v1.0.0-r8` tại `12148cccf4c9afbd85af65947a32fde7993e938c`. App và 121 công cụ hiển thị `1.0.0`. Tag `v1.0.0` là bản cũ. Commit bàn giao chỉ đổi Markdown. Xem [HANDOFF.md](HANDOFF.md) để nhận diện ZIP, chạy app và chọn test.
+**Ứng viên cục bộ R9. Chưa được publish hoặc deploy.** Nhánh `fix/r9-png-quality` kế thừa commit bàn giao R8 `6770962373634d9f6df30497bf72b913d27421a3`. Xác định commit sản phẩm bằng `git rev-parse 'v1.0.0-r9^{commit}'` hoặc `RELEASE.json`. App và 121 công cụ hiển thị `1.0.0`. Tag `v1.0.0` là bản cũ. Xem [HANDOFF.md](HANDOFF.md) để nhận diện ZIP, chạy app và chọn test.
 
-Không phát hiện lỗi chặn phát hành trong phạm vi đã thử. Còn lỗi UX nhỏ ở mục 5. Chọn việc đầu tiên có đủ đầu vào. Các lệnh dưới đây chạy từ gốc repo sau bước chuẩn bị trong HANDOFF. Test cục bộ chỉ hỗ trợ kiểm tra, không đóng thay mục thực địa.
+Đã xử lý mục 5 của R8 về chất lượng ảnh khi xuất PNG. Chọn việc đầu tiên có đủ đầu vào. Các lệnh dưới đây chạy từ gốc repo sau bước chuẩn bị trong HANDOFF. Test cục bộ chỉ hỗ trợ kiểm tra, không đóng thay mục thực địa.
 
 | Ưu tiên | Đầu vào và tệp | Kết quả cần ghi | Kiểm nhanh |
 | --- | --- | --- | --- |
-| 1 | Chủ dự án chốt tên và cho phép kiểm đúng URL HTTPS, xem `RELEASE_READINESS.md`, `.github/workflows/pages.yml` | Xác nhận tên, phạm vi, quyền truy cập và URL gồm tiền tố dự án. Giữ phát hành ở trạng thái chờ duyệt | `git rev-parse 'v1.0.0-r8^{commit}'` hoặc xem mục nhận diện ZIP |
+| 1 | Chủ dự án chốt tên và cho phép kiểm đúng URL HTTPS, xem `RELEASE_READINESS.md`, `.github/workflows/pages.yml` | Xác nhận tên, phạm vi, quyền truy cập và URL gồm tiền tố dự án. Giữ phát hành ở trạng thái chờ duyệt | `git rev-parse 'v1.0.0-r9^{commit}'` hoặc xem mục nhận diện ZIP |
 | 2 | URL đã duyệt và hai phiên bản trên cùng đường dẫn, `SELF_HOSTING.md`, `scripts/service-worker.js` | Asset, scope, cập nhật cache, tải tệp, PWA và offline đạt theo [phiếu kiểm](R8_REVIEW.md) | `curl -fsSI "${BASE%/}/sw.js"` sau khi đặt BASE |
 | 3 | iPhone và Android thật, `tests/fixtures/red-blue-vfr.mp4`, `tests/e2e/offline.spec.ts` | PNG ở 0,75 giây đỏ trên Safari. Android cài, mở lại và xử lý ngoại tuyến được | `npm run test:e2e -- --project=webkit -g red-blue-vfr` |
 | 4 | Trình đọc màn hình thật, `tests/e2e/accessibility.spec.ts`, `src/components/` | Ghi thiết bị, trình đọc, thứ tự focus, nhãn, lỗi và kết quả được đọc | `npm run test:e2e -- --project=chromium -g 'selected axe'` |
-| 5 | Backlog sau R8, `src/tools/image-manifests.ts`, `src/app/ToolPage.tsx`, `tests/e2e/image.spec.ts` | Ô chất lượng JPEG/WebP còn hiện khi chọn PNG. Thêm ca chuyển định dạng, ẩn hoặc vô hiệu hóa ô khi xuất PNG, giữ giá trị khi đổi lại | `npm run test:e2e -- --project=chromium image.spec.ts` |
+
+**Phiên R9 · 13/12/2026** · Sửa manifest ảnh, FieldControl, ToolPage và WorkflowPage để ẩn chất lượng khi xuất PNG. Bộ mã hóa bỏ qua chất lượng PNG. Workflow giữ lại giá trị hợp lệ, loại giá trị nháp sai khi ẩn và vẫn kiểm tra chặt JSON nhập. Đã tái hiện trên R8 ở cả hai màn hình. Hai ca mới trong image.spec.ts và workflows.spec.ts đạt trên cả bốn cấu hình. Kiểm thêm sáu loại bước nhập từ workflow v1 trên giao diện tiếng Việt 320 px và đọc tệp JPEG, PNG, WebP xuất offline.
+
+`npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` đạt. `npm test` đạt 109/109. `npm run test:e2e -- --workers=3 --reporter=line,json` với FROM là Web/PWA R8 giải nén đạt 252/252, 63 trên mỗi Chromium, Pixel 7 giả lập, Firefox và WebKit. Không lỗi, không bỏ qua hay chạy lại. `node scripts/verify-catalog.mjs release/r9-check/catalog.json dist chromium --offline` đạt 121/121 mẫu, 124 tệp. Còn PENDING các mục 1–4 và quyền công khai. Việc tiếp theo là xác nhận tên và URL được phép kiểm.
+
+**Bằng chứng R9** · Test nằm trong repo. Kết quả phiên này nằm ở `release/r9-check/`. Các ZIP và SHA-256 nằm ngoài Git trong `release/v1.0.0-r9/`. Dùng cặp R8 → R9 để thử cập nhật. Xem [phiếu R8](R8_REVIEW.md) cho các yêu cầu thực địa còn mở.
+
+## Lịch sử bàn giao R8 · 12148cccf4c9afbd85af65947a32fde7993e938c
 
 **Bằng chứng** trong repo gồm [R8_REVIEW.md](R8_REVIEW.md), test và fixture. ZIP bàn giao có hướng dẫn này. ZIP nguồn gốc R8 giữ tài liệu tại thời điểm đóng gói. Bên ngoài Git có năm ZIP, `SHA256SUMS`, `RELEASE.json`, `VERIFICATION.json` trong `release/v1.0.0-r8/` và log phiên duyệt trong `release/closeout-r8/evidence/`. Chỉ chủ dự án được chốt tên và duyệt công khai.
 

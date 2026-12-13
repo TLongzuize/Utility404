@@ -8,6 +8,7 @@ export type Field = {
   label: string
   type: 'textarea' | 'text' | 'number' | 'select' | 'password' | 'checkbox'
   initial?: string
+  hiddenWhen?: { field: string; value: string }
   placeholder?: string
   options?: readonly (string | readonly [value: string, label: string])[]
   min?: number

@@ -91,3 +91,30 @@ test('remaining image tools generate the advertised result types', async ({ page
     await expect(page.getByLabel('Result text')).toHaveValue(expected)
   }
 })
+
+test('PNG hides lossy quality across image tools and restores the chosen value', async ({ page }) => {
+  const format = page.getByRole('combobox', { name: 'Output format', exact: true })
+  const quality = page.getByLabel('JPEG / WebP quality (%)')
+  for (const id of ['resize', 'crop', 'rotate', 'watermark', 'filter', 'collage', 'convert']) {
+    await page.goto('/#/tool/image-' + id)
+    await expect(page.locator('.tool-heading use[href$="#tool-image-' + id + '"]')).toBeAttached()
+    await expect(format).toHaveValue('png')
+    await expect(quality).toHaveCount(0)
+    await format.selectOption('jpeg')
+    await quality.fill('63')
+    await format.selectOption('png')
+    await expect(quality).toHaveCount(0)
+    await format.selectOption('webp')
+    await expect(quality).toHaveValue('63')
+  }
+  await quality.fill('')
+  await format.selectOption('png')
+  await page.getByLabel('Choose files', { exact: true }).setInputFiles(raster())
+  await page.getByRole('button', { name: 'Run tool' }).click()
+  const [file] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button', { name: /^Download .*\.png$/ }).click(),
+  ])
+  expect((await readFile((await file.path())!)).subarray(0, 8)).toEqual(png.subarray(0, 8))
+  await page.goto('/#/tool/image-compress')
+  await expect(page.getByLabel('Output quality (%)')).toBeVisible()
+})

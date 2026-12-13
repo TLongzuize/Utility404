@@ -4,10 +4,9 @@
 
 ## 1. Nhận diện sản phẩm
 
-- Git trên nhánh `redesign/utility404-studio` có thể ở commit tài liệu mới hơn sản phẩm. `git rev-parse 'v1.0.0-r8^{commit}'` phải ra `12148cccf4c9afbd85af65947a32fde7993e938c`. Dùng `git diff --name-status v1.0.0-r8..HEAD` để phân biệt. Tag `v1.0.0` trỏ bản cũ.
-- ZIP nguồn gốc có tên `utility404-source-v1.0.0.zip`. Dùng `unzip -z utility404-source-v1.0.0.zip` để xem commit và `sha256sum utility404-source-v1.0.0.zip` để đối chiếu [R8_REVIEW.md](R8_REVIEW.md). Nếu có bộ phát hành, kiểm thêm tag và commit trong `RELEASE.json`. Tên ZIP và version giao diện giống nhau ở nhiều bản.
-- ZIP bàn giao `utility404-r8-handoff.zip` chứa mã sản phẩm kèm tài liệu mới. Comment ZIP ghi commit tài liệu. Dùng SHA-256 riêng kèm bản bàn giao. Nếu chỉ còn cây đã giải nén thiếu Git và thiếu dữ liệu đối chiếu, ghi PENDING về nguồn gốc. Có thể chạy test bình thường.
-- Nếu dùng bộ review, giải nén và vào thư mục `utility404-r8-handoff`. Mọi lệnh dưới đây chạy từ thư mục có `package.json`. Nếu chỉ nhận ZIP nguồn hoặc clone Git, cần lấy riêng các gói trong `release/`.
+- Bản đang kiểm trên nhánh `fix/r9-png-quality` là `v1.0.0-r9`. Dùng `git rev-parse 'v1.0.0-r9^{commit}'` để xác định commit. Tag R8 vẫn trỏ tới `12148cccf4c9afbd85af65947a32fde7993e938c`. Tag `v1.0.0` là bản cũ.
+- ZIP nguồn R9 đã có tài liệu bàn giao. Chạy `unzip -z utility404-source-v1.0.0.zip` rồi so commit với `RELEASE.json`, kiểm tag và SHA-256 theo `SHA256SUMS` đi kèm R9. Tên tệp và phiên bản hiển thị giống nhau qua các bản. Nếu thiếu dữ liệu đối chiếu, ghi PENDING về nguồn gốc.
+- Vào thư mục có `package.json`. Nếu chỉ nhận ZIP nguồn hoặc clone Git, cần lấy riêng các gói trong `release/`.
 
 ## 2. Chạy nhanh và tìm tệp
 
@@ -32,18 +31,18 @@ Chỉ sửa logic thì bắt đầu bằng một tệp, ví dụ `npm test -- te
 | Đa tab, `src/engine/workflow-storage.ts` | `npm run test:e2e -- --project=chromium -g R2-02` | Tab B xóa, tab A giữ nháp rồi lưu mới. Sau reload mục cũ vẫn mất. Hai tab lưu liên tiếp giữ đủ hai mục. |
 | Nâng cấp, `tests/e2e/offline.spec.ts` | Lệnh bên dưới | Chạy đủ 4 cấu hình. Workflow cũ chạy offline, tệp tải khớp byte, cache cũ mất, cài lại gói PDF rồi ngắt mạng vẫn render được. |
 
-Cần hai ZIP Web/PWA gốc và SHA256SUMS tương ứng đặt đúng thư mục. Bộ review đã có sẵn cả hai. Dùng cùng một terminal, Bash và hai thư mục mới.
+Cần hai ZIP Web/PWA gốc và SHA256SUMS tương ứng đặt đúng thư mục. Dùng cùng một terminal, Bash và hai thư mục mới.
 
 ```sh
-old=release/v1.0.0-r7
-new=release/v1.0.0-r8
+old=release/v1.0.0-r8
+new=release/v1.0.0-r9
 tmp=$(mktemp -d)
 for dir in "$old" "$new"; do
   (cd "$dir" && grep 'utility404-web-pwa-' SHA256SUMS | sha256sum -c -) || exit 1
 done
-unzip -q "$old/utility404-web-pwa-v1.0.0.zip" -d "$tmp/r7"
-unzip -q "$new/utility404-web-pwa-v1.0.0.zip" -d "$tmp/r8"
-export UTILITY404_UPGRADE_FROM="$tmp/r7" UTILITY404_UPGRADE_TO="$tmp/r8"
+unzip -q "$old/utility404-web-pwa-v1.0.0.zip" -d "$tmp/r8"
+unzip -q "$new/utility404-web-pwa-v1.0.0.zip" -d "$tmp/r9"
+export UTILITY404_UPGRADE_FROM="$tmp/r8" UTILITY404_UPGRADE_TO="$tmp/r9"
 npm run test:e2e -- tests/e2e/offline.spec.ts -g 'Packed PWA upgrade'
 ```
 
@@ -55,17 +54,21 @@ Kiểm bộ có sẵn trên một bản sao. Verifier cần Chromium và ghi `VE
 
 ```sh
 verify=$(mktemp -d)
-cp release/v1.0.0-r8/{*.zip,SHA256SUMS,RELEASE.json} "$verify/"
+cp release/v1.0.0-r9/{*.zip,SHA256SUMS,RELEASE.json} "$verify/"
 (cd "$verify" && sha256sum -c SHA256SUMS) && node scripts/verify-artifacts.mjs "$verify"
 ```
 
-Tạo gói mới cần Git đầy đủ, Node, npm, zip, unzip và Chromium. Không đóng gói từ commit tài liệu. Chỉ khi có lỗi chặn phát hành, mở nhánh riêng từ R8, sửa và thêm regression, qua đủ gate ở mục Verification, commit rồi tạo tag ứng viên mới nếu còn trống. Ví dụ với tag R9 đã trỏ đúng HEAD sạch, chạy `npm run release:packages -- v1.0.0-r9`, sau đó `(cd release/v1.0.0-r9 && sha256sum -c SHA256SUMS)`. Lưu log và gói riêng theo tag. Giữ nguyên R8. Cần chủ dự án chốt tên và duyệt rõ trước khi công khai.
+Đóng gói từ checkout Git sạch có đầy đủ lịch sử, Node, npm, zip, unzip và Chromium. Lệnh cho R9 là `npm run release:packages -- v1.0.0-r9`. Chạy ở thư mục riêng để giữ nguyên gói gốc. Bản mới cần qua đủ gate ở mục Verification và dùng tag mới. Chờ chủ dự án chốt tên và duyệt trước khi công khai.
 
-## R8 stable candidate
+## 5. Kiểm nhanh lỗi PNG của R9
+
+Sau khi build, chạy `npm run test:e2e -- --project=chromium -g 'PNG hides'`. Kiểm quy trình lưu và nhập bằng `npm test -- tests/integration/workflows.test.ts`. Manifest ảnh khai báo `hiddenWhen` dùng chung trong `FieldControl`. Giữ chất lượng hợp lệ khi đổi lại JPEG hoặc WebP. `editStepOption` chỉ loại giá trị nháp không hợp lệ khi ẩn. Không nới kiểm tra tệp JSON nhập. `src/tools/image.ts` bỏ qua chất lượng khi mã hóa PNG.
+
+## Historical R8 stable candidate
 
 R8 builds on R7 at `996cb40ee35cfdb44f6c2d9283503d74ca870121`. The browser may expose a service worker getter that throws. Preserve the guarded access in `src/app/OfflineProvider.tsx`, the retry path and the registration deadline. Keep service worker cache names scoped to the build and project path. Consume each shell response as it arrives to avoid exhausting HTTP/1.1 connections. Test interruption, retry and stale messages in `tests/e2e/offline.spec.ts`.
 
-Extract the R7 Web/PWA ZIP and set `UTILITY404_UPGRADE_FROM` to its directory before the full browser run so that the upgrade test runs. After the production build, use the following additional checks from the repository root.
+For R8 → R9, extract the R8 Web/PWA ZIP and set `UTILITY404_UPGRADE_FROM` to its directory before the full browser run so that the upgrade test runs. After the production build, use the following additional checks from the repository root.
 
 ```sh
 for profile in chromium mobile firefox webkit

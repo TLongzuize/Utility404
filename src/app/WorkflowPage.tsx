@@ -6,7 +6,7 @@ import { FieldControl } from '../components/FieldControl'
 import { PickWorkspaceFiles, SendFiles } from '../components/WorkspaceTransfer'
 import { bundleFiles } from '../engine/export'
 import { initialOptions, safeName } from '../engine/validation'
-import { configFields, executeWorkflow, inspectWorkflow, parseWorkflow, workflow, workflowPresets, workflowTools, workflowIssueMessage, type Workflow, type WorkflowInput } from '../engine/workflow'
+import { configFields, editStepOption, executeWorkflow, inspectWorkflow, parseWorkflow, workflow, workflowPresets, workflowTools, workflowIssueMessage, type Workflow, type WorkflowInput } from '../engine/workflow'
 import { toolsById } from '../tools/registry'
 import { categories } from '../tools/manifests'
 import { Icon, ToolIcon } from './icons'
@@ -210,8 +210,8 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                       }}>{stepChoices}</select>
                     </label>
                   </details>
-                  <div className="control-grid">{configFields(entry.tool).map(field => <FieldControl key={field.id} field={field} value={options[field.id] ?? ''} update={value => update(current => ({
-                    ...current, steps: current.steps.map((step, other) => index === other ? { ...step, options: { ...step.options, [field.id]: value } } : step),
+                  <div className="control-grid">{configFields(entry.tool).map(field => <FieldControl key={field.id} field={field} options={options} update={value => update(current => ({
+                    ...current, steps: current.steps.map((step, other) => index === other ? editStepOption(step, field.id, value) : step),
                   }))} />)}</div>
                 </article>
               })}
