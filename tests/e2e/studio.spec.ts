@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+const catalog = JSON.parse(readFileSync('catalog/stable.json', 'utf8'))
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { raster } from './fixtures'
@@ -176,7 +178,7 @@ test.describe('Studio offline resources', () => {
     await page.goto('/#/tools')
     await page.reload()
     const cards = page.locator('.tool-card-link')
-    await expect(cards).toHaveCount(121)
+    await expect(cards).toHaveCount(Object.keys(catalog).length)
     await expect
       .poll(() =>
         cards.evaluateAll((links) => {
@@ -190,7 +192,7 @@ test.describe('Studio offline resources', () => {
           return ids.size
         }),
       )
-      .toBe(121)
+      .toBe(Object.keys(catalog).length)
   })
 })
 

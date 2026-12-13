@@ -1,3 +1,4 @@
+import { modules } from '../builtins'
 import { toolsById } from '../tools/registry'
 import { runTool } from './runner'
 import { messageDetail, renderMessage, userError, UserError, type UserMessage } from './messages'
@@ -49,6 +50,7 @@ const supported = [
   'text-cleaner',
   'sort-lines',
   'line-dedupe',
+  ...modules.filter((m) => m.workflow === 'text').map((m) => m.id),
 ]
 export const workflowTools = supported.flatMap((id) => toolsById.get(id) ?? [])
 

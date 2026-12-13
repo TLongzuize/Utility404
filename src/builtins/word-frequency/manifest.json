@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "word-frequency",
+  "category": "text",
+  "glyph": "WF",
+  "name": ["Word Frequency", "Tần suất từ"],
+  "description": ["Count repeated words and rank them by frequency.", "Đếm từ và xếp theo số lần xuất hiện."],
+  "limits": [
+    "Groups letters and digits, ignoring case. Spaces separate syllables.",
+    "Gộp chữ và số, bỏ qua hoa thường. Khoảng trắng ngăn cách các tiếng."
+  ],
+  "keywords": ["counts", "top", "words", "histogram"],
+  "input": ["Text"],
+  "output": "Text",
+  "sample": {
+    "text": "Bình minh, bình yên."
+  },
+  "workflow": "text"
+}

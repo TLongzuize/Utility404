@@ -266,13 +266,11 @@ test('installs the shell and PDF pack, processes offline, and clears tool caches
   })
   await page.goto('/#/tool/preview-pdf')
   await expect(page.getByText('Ready offline', { exact: true })).toBeVisible()
-  await page
-    .getByLabel('Choose files', { exact: true })
-    .setInputFiles({
-      name: 'offline.pdf',
-      mimeType: 'application/pdf',
-      buffer: Buffer.from(await pdf.save()),
-    })
+  await page.getByLabel('Choose files', { exact: true }).setInputFiles({
+    name: 'offline.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(await pdf.save()),
+  })
   await page.getByRole('button', { name: 'Run tool', exact: true }).click()
   await expect(page.getByAltText('Preview of offline-page-1.png')).toBeVisible({ timeout: 9_000 })
   await context.setOffline(false)
@@ -528,13 +526,11 @@ if (baseline)
       await expect(page.getByText('Ready offline', { exact: true })).toBeVisible()
       const document = await PDFDocument.create()
       document.addPage([160, 90])
-      await page
-        .getByLabel('Choose files', { exact: true })
-        .setInputFiles({
-          name: 'upgrade.pdf',
-          mimeType: 'application/pdf',
-          buffer: Buffer.from(await document.save()),
-        })
+      await page.getByLabel('Choose files', { exact: true }).setInputFiles({
+        name: 'upgrade.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from(await document.save()),
+      })
       await page.getByRole('button', { name: 'Run tool', exact: true }).click()
       await expect(page.getByAltText('Preview of upgrade-page-1.png')).toBeVisible({ timeout: 9_000 })
       expect(external).toEqual([])

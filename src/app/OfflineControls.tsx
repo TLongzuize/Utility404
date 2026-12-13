@@ -147,12 +147,22 @@ export default function OfflineControls({ showOffline }: { showOffline: boolean 
       ) : null}
       {status?.packs
         .filter(
-          (pack) => pack.id !== 'pdf' || !status.packs.some((other) => other.id === 'all' && other.installed),
+          (pack) => pack.id === 'all' || !status.packs.some((other) => other.id === 'all' && other.installed),
         )
         .map((pack) => (
           <div key={pack.id} className="preference-row" data-installed={pack.installed}>
             <div>
-              <h2>{t(pack.id === 'pdf' ? 'PDF offline pack' : 'All tool engines')}</h2>
+              <h2>
+                {t(
+                  pack.id === 'ocr-eng'
+                    ? 'English OCR'
+                    : pack.id === 'ocr-vie'
+                      ? 'Vietnamese OCR'
+                      : pack.id === 'pdf'
+                        ? 'PDF offline pack'
+                        : 'All tool engines',
+                )}
+              </h2>
               <p>
                 {pack.installed
                   ? t('Installed')
@@ -165,7 +175,15 @@ export default function OfflineControls({ showOffline }: { showOffline: boolean 
               onClick={() => void perform('install-pack', pack.id)}
             >
               {t(
-                pack.installed ? 'Installed' : pack.id === 'pdf' ? 'Install PDF pack' : 'Install all engines',
+                pack.installed
+                  ? 'Installed'
+                  : pack.id === 'ocr-eng'
+                    ? 'Install English OCR'
+                    : pack.id === 'ocr-vie'
+                      ? 'Install Vietnamese OCR'
+                      : pack.id === 'pdf'
+                        ? 'Install PDF pack'
+                        : 'Install all engines',
               )}
             </button>
           </div>

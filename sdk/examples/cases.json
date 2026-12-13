@@ -1,0 +1,22 @@
+[
+  {
+    "id": "forge404.clean-list",
+    "input": "b\na\n\na",
+    "expected": "a\nb"
+  },
+  {
+    "id": "forge404.json-lines",
+    "input": "a\n\nĐức",
+    "expected": "[\"a\",\"Đức\"]"
+  },
+  {
+    "id": "forge404.fraction",
+    "input": " 12.5% ",
+    "expected": "0.125"
+  },
+  {
+    "id": "forge404.agenda",
+    "input": "A\n\nB",
+    "expected": "1. A\n2. B"
+  }
+]

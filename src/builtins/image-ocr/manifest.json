@@ -1,0 +1,42 @@
+{
+  "api": 1,
+  "id": "image-ocr",
+  "category": "image",
+  "glyph": "OT",
+  "name": ["Image to Text", "Nhận dạng chữ trong ảnh"],
+  "description": [
+    "Recognize printed text in one or more images locally.",
+    "Nhận dạng chữ in trong một hoặc nhiều ảnh trên thiết bị."
+  ],
+  "limits": [
+    "Downloads local OCR resources on first use. Check accents and numbers carefully.",
+    "Tải tài nguyên OCR khi dùng lần đầu. Kiểm tra kỹ dấu và số."
+  ],
+  "keywords": ["ocr", "scan", "tesseract"],
+  "input": ["Image"],
+  "output": "Text",
+  "files": {
+    "min": 1,
+    "batch": true,
+    "accept": "image/jpeg,image/png,image/webp"
+  },
+  "fields": [
+    {
+      "id": "language",
+      "type": "select",
+      "label": "Recognition language",
+      "initial": "eng",
+      "options": [
+        ["eng", "English"],
+        ["vie", "Vietnamese"],
+        ["vie+eng", "Vietnamese + English"]
+      ]
+    }
+  ],
+  "labels": {
+    "Recognition language": "Ngôn ngữ nhận dạng",
+    "Vietnamese + English": "Tiếng Việt + Tiếng Anh",
+    "Vietnamese": "Tiếng Việt",
+    "English": "Tiếng Anh"
+  }
+}

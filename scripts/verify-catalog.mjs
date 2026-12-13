@@ -40,10 +40,23 @@ const digest = createHash('sha256').update(data.buffer).digest('hex')
 const saved = new Map()
 const server = await startStatic({ root, prefix: 'utility404' })
 const browser = await engine.launch()
+const catalog = JSON.parse(await readFile('catalog/stable.json', 'utf8'))
 const results = []
 const problems = []
 
+const ocrImage = await fixture('ocr-eng.png', 'image/png')
+const pageDoc = await PDFDocument.create()
+const scan = await pageDoc.embedPng(ocrImage.buffer)
+pageDoc.addPage([740, 82.5]).drawImage(scan, { width: 740, height: 82.5 })
+const ocrPdf = { name: 'ocr.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await pageDoc.save()) }
+const docx = await fixture(
+  'paragraph.docx',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+)
 function inputs(id) {
+  if (id === 'docx-text') return docx
+  if (id === 'image-ocr') return ocrImage
+  if (id === 'pdf-ocr') return ocrPdf
   if (id === 'pdf-fill-form') return form
   if (id === 'merge-pdf') return [pages, { ...pages, name: 'second.pdf' }]
   if (id === 'image-to-pdf') return png
@@ -81,7 +94,7 @@ async function configure(page, id) {
     await page.locator('form input[type=password]').fill(secret)
   if (['remove-pdf-pages', 'extract-pdf-pages', 'reorder-pdf-pages'].includes(id)) {
     await page
-      .locator('form .control-grid input')
+      .locator('form .control-grid input:not([type=checkbox])')
       .first()
       .fill(id === 'reorder-pdf-pages' ? '2,1' : '1')
   }
@@ -140,6 +153,14 @@ async function verify(page, id, button) {
   ) {
     const text = new TextDecoder('utf-8', { fatal: true }).decode(buffer)
     assert(text.trim().length > 0)
+    if (id.endsWith('-ocr')) assert.equal(text, 'The quick brown fox jumps over the lazy dog')
+    if (id === 'docx-text') assert.equal(text, 'Nguyễn Đức & Alice\nSecond')
+    if (id === 'word-frequency') assert.equal(text, 'bình\t2\nminh\t1\nyên\t1')
+    if (id === 'slug-maker') assert.equal(text, 'duong-den-da-nang')
+    if (id === 'json-paths') assert.deepEqual(JSON.parse(text), ['/a~1b/0', '/a~1b/1/~0'])
+    if (id === 'loan-payment') assert.equal(JSON.parse(text).monthly.toFixed(2), '365.06')
+    if (id === 'descriptive-stats') assert.equal(JSON.parse(text).median, 6.5)
+    if (id === 'pdf-inspect') assert.equal(JSON.parse(text).length, 2)
     if (extension === '.json') JSON.parse(text)
     if (id === 'file-checksum' || id === 'file-integrity') assert(text.startsWith(digest))
     if (id === 'hmac-generator') assert(text === createHmac('sha256', secret).update('local').digest('hex'))
@@ -189,7 +210,7 @@ try {
   const ids = await page
     .locator('.tool-card-link')
     .evaluateAll((links) => links.map((link) => link.hash.slice(7)))
-  assert.equal(new Set(ids).size, 121)
+  assert.deepEqual([...ids].sort(), Object.keys(catalog).sort())
   for (const id of ids) {
     try {
       await page.goto(server.url + '#/tool/' + id)
@@ -225,7 +246,7 @@ try {
     ),
   )
   assert.deepEqual(problems, [])
-  assert.equal(passed, 121)
+  assert.equal(passed, Object.keys(catalog).length)
 } finally {
   await browser.close()
   await server.close()

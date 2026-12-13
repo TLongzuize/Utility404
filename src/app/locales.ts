@@ -1,0 +1,79 @@
+export const copy = {
+  'extensions.title': ['Extension Center', 'Trung tâm tiện ích'],
+  'extensions.review': ['Review permissions', 'Xem quyền truy cập'],
+  'extensions.catalog': ['Official extensions', 'Tiện ích chính thức'],
+  'extensions.import': ['Open a local .u404plugin package', 'Mở gói .u404plugin trên thiết bị'],
+  'extensions.storage': ['Installed on this device', 'Đã cài trên thiết bị'],
+  'extensions.details': [
+    'Text only · API 1 · Offline after installation',
+    'Chỉ xử lý văn bản · API 1 · Dùng ngoại tuyến sau khi cài',
+  ],
+  'extensions.permission': [
+    'Read the text you enter here and return text. No file, clipboard, workspace or network access.',
+    'Đọc nội dung bạn nhập tại đây và trả về văn bản. Không truy cập tệp, bộ nhớ tạm, không gian làm việc hay mạng.',
+  ],
+  'extensions.community': [
+    'Community package · Unreviewed. A checksum only verifies integrity.',
+    'Gói cộng đồng · Chưa được duyệt. Mã băm chỉ xác minh tính toàn vẹn.',
+  ],
+  'extensions.install': ['Approve and install', 'Đồng ý và cài đặt'],
+  'extensions.update': ['Approve update', 'Đồng ý cập nhật'],
+  'extensions.rollback': ['Restore previous version', 'Khôi phục phiên bản trước'],
+  'extensions.enable': ['Enable text access', 'Cho phép đọc văn bản'],
+  'extensions.disable': ['Disable', 'Tắt'],
+  'extensions.remove': ['Uninstall', 'Gỡ cài đặt'],
+  'extensions.use': ['Open extension', 'Mở tiện ích'],
+  'extensions.run': ['Run extension', 'Chạy tiện ích'],
+  'extensions.empty': [
+    'No extensions installed. Choose a package below to review its steps.',
+    'Chưa cài tiện ích nào. Chọn một gói bên dưới để xem các bước.',
+  ],
+  'extensions.ready': ['Verified package · SHA-256', 'Đã xác minh gói · SHA-256'],
+  'extensions.files': [
+    'Manage installed extensions and revoke text access',
+    'Quản lý tiện ích đã cài và thu hồi quyền đọc văn bản',
+  ],
+  'plugin.failed': ['Processing stopped. Try a smaller input.', 'Đã dừng xử lý. Hãy thử nội dung ngắn hơn.'],
+  'plugin.denied': [
+    'This operation or permission is not allowed.',
+    'Thao tác hoặc quyền này không được phép.',
+  ],
+  'plugin.corrupt': ['Damaged package. Check its source.', 'Gói bị hỏng. Kiểm tra nguồn tải.'],
+  'plugin.crypto': [
+    'Open via HTTPS or localhost to verify packages.',
+    'Mở bằng HTTPS hoặc localhost để xác minh gói.',
+  ],
+  'plugin.incompatible': [
+    'Unsupported package format or API version.',
+    'Không hỗ trợ định dạng gói hoặc phiên bản API.',
+  ],
+  'plugin.invalid': ['Invalid extension package.', 'Gói tiện ích không hợp lệ.'],
+  'plugin.unavailable': ['Extension unavailable or disabled.', 'Tiện ích không có sẵn hoặc đã bị tắt.'],
+  'plugin.version': [
+    'Only newer versions can be installed over an existing one.',
+    'Chỉ có thể cài đè bằng phiên bản mới hơn.',
+  ],
+  'plugin.percent': ['Enter one percentage, such as 25%.', 'Nhập một tỷ lệ phần trăm, ví dụ 25%.'],
+  'plugin.changed': [
+    'Another tab changed this extension. Reopen it.',
+    'Thẻ khác đã thay đổi tiện ích. Hãy mở lại.',
+  ],
+  'plugin.large': [
+    'Extension safety limit exceeded. Check package or input size.',
+    'Vượt ngưỡng an toàn của tiện ích. Kiểm tra kích thước gói hoặc đầu vào.',
+  ],
+  'plugin.storage': ['Browser storage unavailable or full.', 'Bộ nhớ trình duyệt đầy hoặc không khả dụng.'],
+  'workspace.search': ['Search file names', 'Tìm theo tên tệp'],
+  'workspace.sort': ['Sort files', 'Sắp xếp tệp'],
+  'workspace.original': ['Added order', 'Thứ tự thêm'],
+  'workspace.largest': ['Largest first', 'Tệp lớn trước'],
+  'workspace.name': ['File name', 'Tên tệp'],
+  'workspace.noMatch': ['No matching files', 'Không có tệp phù hợp'],
+  'workflow.duplicate': ['Duplicate step', 'Nhân bản bước'],
+  'workflow.copy': ['Duplicate workflow', 'Nhân bản quy trình'],
+  'workflow.copyName': ['Copy of {name}', 'Bản sao của {name}'],
+  'workflow.find': ['Find a step', 'Tìm bước'],
+} as const
+export function localCopy(id: string, vi: boolean) {
+  if (Object.hasOwn(copy, id)) return copy[id as keyof typeof copy][vi ? 1 : 0]
+}

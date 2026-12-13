@@ -1,11 +1,36 @@
+import { moduleStrings } from '../builtins'
 import { catalogStrings } from './vi-catalog'
 import { auditStrings } from './vi-audit'
 
 export { names } from './vi-names'
 
 export const strings: Record<string, string> = {
+  ...moduleStrings,
   ...auditStrings,
   ...catalogStrings,
+  'English OCR': 'OCR tiếng Anh',
+  'Vietnamese OCR': 'OCR tiếng Việt',
+  'Install English OCR': 'Tải OCR tiếng Anh',
+  'Install Vietnamese OCR': 'Tải OCR tiếng Việt',
+  'OCR confidence (0–100)': 'Độ tin cậy OCR (0–100)',
+  'Enter at least one word.': 'Nhập ít nhất một từ.',
+  'Enter Latin letters or digits.': 'Nhập chữ Latinh hoặc chữ số.',
+  'Enter a list of numbers.': 'Nhập danh sách số.',
+  'Values exceed the supported numeric range.': 'Giá trị vượt quá phạm vi số được hỗ trợ.',
+  'Choose an unencrypted DOCX document.': 'Chọn tài liệu DOCX không mã hóa.',
+  'No readable DOCX text.': 'Không tìm thấy văn bản DOCX đọc được.',
+  'Invalid document size.': 'Kích thước tài liệu không hợp lệ.',
+  'No text recognized. Try a sharper, upright scan.':
+    'Không nhận dạng được chữ. Thử bản quét rõ hơn, đúng chiều.',
+  'Install the OCR pack or reconnect and try again.': 'Tải gói OCR hoặc kết nối lại rồi thử lại.',
+  'OCR integrity check failed. Clear cached tools and reinstall.':
+    'Tệp OCR bị lỗi. Xóa bộ nhớ đệm công cụ và tải lại.',
+  'OCR could not initialize.': 'Không khởi tạo được OCR.',
+  'Insufficient memory for OCR.': 'Không đủ bộ nhớ để nhận dạng chữ.',
+  'DTD is unsupported.': 'Không hỗ trợ tài liệu chứa DTD.',
+  'Choose a recognition language.': 'Chọn ngôn ngữ nhận dạng.',
+  'OCR requires HTTPS or localhost, WebAssembly and gzip support.':
+    'OCR cần HTTPS hoặc localhost, WebAssembly và hỗ trợ gzip.',
   'CSV delimiter': 'Dấu phân cách CSV',
   'Detect from header': 'Nhận diện từ hàng tiêu đề',
   Comma: 'Dấu phẩy',

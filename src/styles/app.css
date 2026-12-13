@@ -1870,3 +1870,61 @@ body:has(dialog[open]) {
     flex-wrap: wrap;
   }
 }
+
+.workspace-filter,
+.extension-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--gutter);
+  margin-block: 1rem;
+}
+.extensions {
+  display: grid;
+  gap: var(--gutter);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.extensions .panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(14px, 2.3vw, 26px);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.extensions :is(input, button, code, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+.extensions .review {
+  border-color: var(--accent);
+  box-shadow: inset 4px 0 var(--accent);
+}
+.extensions :is(p, h3, label, small, code) {
+  width: 100%;
+  margin: 0;
+}
+.extensions :is(p, small) {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.extensions textarea {
+  display: block;
+  width: 100%;
+  min-height: 10rem;
+  margin-top: 8px;
+}
+.extensions .page-heading {
+  display: block;
+}
+.extensions .page-heading p {
+  margin-top: 0.5rem;
+}
+.extensions button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.workflow-step-actions {
+  flex-wrap: wrap;
+}

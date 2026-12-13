@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "api": 1,
+  "kind": "text-pipeline",
+  "id": "forge404.fraction",
+  "version": "1.0.0",
+  "author": "FORGE404 STUDIOS",
+  "license": "MIT",
+  "name": {
+    "en": "Percent to decimal",
+    "vi": "Phần trăm sang số thập phân"
+  },
+  "description": {
+    "en": "Convert one percentage to a decimal.",
+    "vi": "Đổi một tỷ lệ phần trăm sang số thập phân."
+  },
+  "permissions": ["input.text", "output.text"],
+  "steps": ["trim", "percent.fraction"]
+}

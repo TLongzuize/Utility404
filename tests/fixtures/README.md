@@ -19,3 +19,5 @@ records its dimensions and input size directly from the PNG.
 
 The project produced chromium-tagged.pdf using Chromium 159 print-to-PDF with tagged and outline enabled on a two-page heading, example.org link and paragraph. oriented.jpg is a 90 × 45 red-left, blue-right Pillow image with EXIF orientation 6 and the synthetic artist U404 Synthetic. Both are contributed under the project MIT license. The reliability and corpus suites generate their own forms, CSV, ZIP and mixed-geometry documents. No private documents are used.
 plain.jpg is the same synthetic raster saved without EXIF by Pillow.
+
+EVOLUTION uses synthetic MIT fixtures. ocr-eng.png and ocr-vie.png are single lines of general English prose and a fictional Vietnamese example rendered with Liberation Sans. They contain no user data. paragraph.docx is a minimal manually generated OOXML ZIP with two paragraphs and an escaped ampersand. It tests extraction, not Office compatibility. Expected text is in tests/integration/modules.test.ts and tests/e2e/ocr.spec.ts. PDF scans are generated from these pixels. Large PDF stress samples are generated in memory.

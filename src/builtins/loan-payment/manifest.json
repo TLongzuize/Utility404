@@ -1,0 +1,49 @@
+{
+  "api": 1,
+  "id": "loan-payment",
+  "category": "calculators",
+  "glyph": "LN",
+  "name": ["Loan Payment", "Tính khoản trả góp"],
+  "description": [
+    "Estimate fixed monthly payments and total interest.",
+    "Ước tính khoản trả hằng tháng và tổng tiền lãi."
+  ],
+  "limits": [
+    "Fixed nominal annual rate, equal monthly periods, no fees or taxes.",
+    "Lãi suất danh nghĩa cố định, kỳ hạn đều, chưa tính phí và thuế."
+  ],
+  "keywords": [],
+  "input": ["Numbers"],
+  "output": "JSON",
+  "fields": [
+    {
+      "id": "principal",
+      "label": "Principal",
+      "type": "number",
+      "min": 0,
+      "step": "any",
+      "initial": "12000"
+    },
+    {
+      "id": "rate",
+      "label": "Annual rate (%)",
+      "type": "number",
+      "min": 0,
+      "step": "any",
+      "initial": "6"
+    },
+    {
+      "id": "months",
+      "label": "Months",
+      "type": "number",
+      "min": 1,
+      "step": "1",
+      "initial": "36"
+    }
+  ],
+  "labels": {
+    "Principal": "Tiền gốc",
+    "Annual rate (%)": "Lãi suất năm (%)",
+    "Months": "Số tháng"
+  }
+}

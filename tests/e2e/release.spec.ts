@@ -25,13 +25,13 @@ test('manifest icons, responsive shell and workflow navigation are deployable', 
   }
 })
 
-test('web and tool details display the same 1.0.0 version', async ({ page }) => {
+test('web and tool details display the same 1.1.0 version', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/#/tool/video-frame')
-  await expect(page.locator('.sidebar .version')).toHaveText('v1.0.0')
+  await expect(page.locator('.sidebar .version')).toHaveText('v1.1.0')
   await page.getByText('About this tool', { exact: true }).click()
-  await expect(page.locator('.tool-details')).toContainText('1.0.0 · stable')
+  await expect(page.locator('.tool-details')).toContainText('1.1.0 · stable')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Open navigation' }).click()
-  await expect(page.getByRole('dialog', { name: 'Navigation' }).locator('.version')).toHaveText('v1.0.0')
+  await expect(page.getByRole('dialog', { name: 'Navigation' }).locator('.version')).toHaveText('v1.1.0')
 })

@@ -1,0 +1,17 @@
+{
+  "core.wasm": {
+    "path": "tesseract.js-core/tesseract-core-lstm.wasm",
+    "bytes": 2871085,
+    "sha256": "220e2e87551edccb85519796a170469f8ab2a8055216789e3b8b1ada18b7bc2b"
+  },
+  "eng.bin": {
+    "path": "@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz",
+    "bytes": 2952873,
+    "sha256": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91"
+  },
+  "vie.bin": {
+    "path": "@tesseract.js-data/vie/4.0.0_best_int/vie.traineddata.gz",
+    "bytes": 1423003,
+    "sha256": "2284f610f262a1b19ec8df9f196b9ff6ce38ddb4a66329e998941df4b8961c8d"
+  }
+}

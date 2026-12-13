@@ -1,5 +1,8 @@
 # Maintainer handoff
 
+## EVOLUTION · Đang phát triển
+Xem PROJECT_STATUS.md trước. Dùng Node 24, npm ci, npm run build, npm run test:e2e. Chạy npm run tool:validate và npm run plugin:test khi sửa hợp đồng. Bản ghi R11 trở về trước nằm bên dưới. Không dùng tag v1.1.0 có từ lịch sử cũ để đóng gói nhánh này.
+
 ## R12 reliability
 
 Dùng Node 24. `npm test -- tests/integration/reliability.test.ts`, `npm run build`, `npm run test:e2e -- tests/e2e/corpus.spec.ts`. Hướng dẫn Cloud cho WebKit bên dưới. Kiểm nâng cấp với UTILITY404_UPGRADE_FROM trỏ tới Web/PWA R11 đã giải nén. Đóng gói từ bản sao sạch bằng `npm run release:packages -- v1.0.0-r12`. Giữ R11 nguyên trạng.

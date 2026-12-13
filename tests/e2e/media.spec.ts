@@ -276,22 +276,16 @@ test('U404-001 H.264 pixels when available and bounded fallback without frame ca
     () => !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42C01E"'),
   )
   const extension = mp4 ? 'mp4' : 'webm'
-  test
-    .info()
-    .annotations.push({
-      type: 'codec',
-      description: mp4
-        ? 'H.264 Baseline via seek/paint fallback'
-        : 'VP9 fallback because H.264 is unavailable',
-    })
+  test.info().annotations.push({
+    type: 'codec',
+    description: mp4 ? 'H.264 Baseline via seek/paint fallback' : 'VP9 fallback because H.264 is unavailable',
+  })
   const name = `audit-red-blue.${extension}`
-  await page
-    .getByLabel('Choose files', { exact: true })
-    .setInputFiles({
-      name,
-      mimeType: `video/${extension}`,
-      buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)),
-    })
+  await page.getByLabel('Choose files', { exact: true }).setInputFiles({
+    name,
+    mimeType: `video/${extension}`,
+    buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)),
+  })
   await page.getByLabel('Frame time (seconds)').fill('1.4')
   await page.getByRole('button', { name: 'Run tool' }).click()
   expectVideoColor((await readVideoPng(page, 'audit-red-blue-frame.png', [[32, 24]])).pixels[0], 'blue')
@@ -341,13 +335,11 @@ test('R3-01 a late duplicate presentation cannot confirm a seek, and cancel remo
     }
   })
   await page.goto('/#/tool/video-frame')
-  await page
-    .getByLabel('Choose files', { exact: true })
-    .setInputFiles({
-      name: 'audit-red-blue.webm',
-      mimeType: 'video/webm',
-      buffer: await readFile(new URL('../fixtures/audit-red-blue.webm', import.meta.url)),
-    })
+  await page.getByLabel('Choose files', { exact: true }).setInputFiles({
+    name: 'audit-red-blue.webm',
+    mimeType: 'video/webm',
+    buffer: await readFile(new URL('../fixtures/audit-red-blue.webm', import.meta.url)),
+  })
   await page.getByLabel('Frame time (seconds)').fill('1.4')
   await page.getByRole('button', { name: 'Run tool' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-audit-decoder', /blob:/)

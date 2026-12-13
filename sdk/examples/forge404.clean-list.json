@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "api": 1,
+  "kind": "text-pipeline",
+  "id": "forge404.clean-list",
+  "version": "1.0.0",
+  "author": "FORGE404 STUDIOS",
+  "license": "MIT",
+  "name": {
+    "en": "Clean list",
+    "vi": "Dọn danh sách"
+  },
+  "description": {
+    "en": "Remove blank and duplicate lines, then sort.",
+    "vi": "Bỏ dòng trống, dòng trùng rồi sắp xếp."
+  },
+  "permissions": ["input.text", "output.text"],
+  "steps": ["text.nfc", "lines.nonempty", "lines.unique", "lines.sort"]
+}

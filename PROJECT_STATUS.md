@@ -2,6 +2,8 @@
 
 ## Bắt đầu từ đây
 
+**13/12/2026 · evolution/platform · Đang kiểm EVOLUTION**. Giữ R11 d3fb0b1 và ứng viên R12 5931e0c. Thêm src/builtins, src/extensions, src/ocr, sdk, catalog, giao diện và CI. npm ci, format:check, lint, typecheck, build và audit đạt. npm test 129/129. Chromium thử bốn ca mới 4/4 và danh mục ngoại tuyến 130/130, 133 tệp. Sửa bước nạp JSON của Playwright. Kiểm ma trận, layout, nâng cấp, giấy phép và đóng gói còn mở. Bằng chứng cục bộ tại release/evo/final. Chưa phát hành.
+
 **13/12/2026 · R12 cục bộ** · Nhánh evolution/reliability từ d3fb0b1. Xem R12_REVIEW.md. Không đẩy mã hoặc phát hành. Thư mục release/evo/base chứa số liệu gốc, release/evo/r12 chứa kiểm tra ứng viên. Tiếp theo xác minh gói và chuyển sang EVOLUTION.
 
 **13/12/2026 · Hậu kiểm v1.0.0-r11** · Commit d3fb0b1 đã phát hành. Verify main và Pages thành công. Verify tag lần đầu 247 đạt, 1 lỗi Firefox khi xác nhận khung hình WebM 1 FPS ở 0,500 s. `npm run test:e2e -- --project=firefox -g 'R2-01 red-blue-1fps' --repeat-each=10 --workers=1` đạt 10/10, chạy lại Verify tag đạt 248/248, 0 bỏ qua. Chưa kết luận nguyên nhân, đã ghi trong Release. `curl`, `cmp`, `sha256sum -c SHA256SUMS` xác minh 8 tệp công khai và 5 ZIP. Cả 3 tên miền tải PDF ngoại tuyến thành công. Vercel báo success, PENDING log Vercel riêng để kiểm cảnh báo. Bằng chứng tại release/r11-check/ (failed.log, firefox.log, tag.log, latest.json, public/). Ghi chú cục bộ sau khi phát hành, giữ nguyên tag.

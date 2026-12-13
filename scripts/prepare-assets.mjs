@@ -15,3 +15,14 @@ cpSync(new URL('../vendor/liberation-sans/', import.meta.url), new URL('standard
   recursive: true,
 })
 cpSync(new URL('../node_modules/pdfjs-dist/LICENSE', import.meta.url), new URL('LICENSE-PDF.js', target))
+
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import ocr from '../src/ocr/assets.json' with { type: 'json' }
+mkdirSync(new URL('../public/ocr/', import.meta.url), { recursive: true })
+for (const [name, entry] of Object.entries(ocr)) {
+  const source = new URL('../node_modules/' + entry.path, import.meta.url)
+  if (createHash('sha256').update(readFileSync(source)).digest('hex') !== entry.sha256)
+    throw Error('Unexpected OCR resource ' + name)
+  cpSync(source, new URL('../public/ocr/' + name, import.meta.url))
+}

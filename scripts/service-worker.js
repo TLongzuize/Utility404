@@ -178,6 +178,14 @@ async function installPack(id, progress) {
               throw new Error(
                 'An offline pack asset could not be downloaded. Reconnect and try installing the pack again.',
               )
+            const digest = UTILITY_BUILD.integrity[name]
+            if (digest) {
+              const bytes = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer())
+              if (
+                Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('') !== digest
+              )
+                throw Error('Corrupt OCR resource')
+            }
             await cache.put(url, response)
           }
           progress(++done, pack.files.length)

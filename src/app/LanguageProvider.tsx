@@ -1,3 +1,4 @@
+import { localCopy } from './locales'
 import { names } from './vi-names'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Tool } from '../engine/types'
@@ -53,7 +54,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const vi = language === 'vi'
   const languageTag = vi ? 'vi-VN' : 'en-US'
   const lookup = (label: string) =>
-    vi ? (dictionary?.strings[label] ?? dictionary?.names[toolNames.get(label) ?? ''] ?? label) : label
+    localCopy(label, vi) ??
+    (vi ? (dictionary?.strings[label] ?? dictionary?.names[toolNames.get(label) ?? ''] ?? label) : label)
   const t: Locale['t'] = (label, values) =>
     renderMessage(typeof label === 'string' ? { key: label, values } : label, lookup, (value) =>
       value.toLocaleString(languageTag),

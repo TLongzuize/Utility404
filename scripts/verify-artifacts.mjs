@@ -17,6 +17,8 @@ assert(matchesReleaseTag(release.version, release.tag))
 const versionName = `v${release.version}`
 assert.deepEqual(release.packages.map((file) => file.kind).sort(), [
   'offline-all',
+  'offline-ocr-eng',
+  'offline-ocr-vie',
   'offline-pdf',
   'self-hosted',
   'source',

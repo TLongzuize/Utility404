@@ -1,7 +1,7 @@
 // Original Utility404 pixel glyphs. Run with Node to regenerate the static sprite.
 // Most tool marks occupy a 14 × 12 window inside a 24 × 24 family silhouette.
 // Flatten the drawings for browsers that cannot resolve nested external <use>.
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, writeFile, readdir } from 'node:fs/promises'
 
 const source = await readFile(new URL('studio-categories.svg', import.meta.url), 'utf8')
 const symbols = [source.slice(source.indexOf('  <symbol'), source.indexOf('</svg>')).trimEnd()]
@@ -391,6 +391,14 @@ function draw(category, mark) {
     frame +
     `<g transform="translate(5 ${offset})">${typeof mark === 'string' ? path(color, mark) : mark.join('')}</g>`
   )
+}
+const dir = new URL('../src/builtins/', import.meta.url)
+for (const folder of (await readdir(dir, { withFileTypes: true }))
+  .filter((f) => f.isDirectory())
+  .map((f) => f.name)
+  .sort()) {
+  const spec = JSON.parse(await readFile(new URL(folder + '/manifest.json', dir), 'utf8'))
+  symbol('tool-' + spec.id, draw(spec.category, label(spec.glyph)))
 }
 for (const [group, entries] of Object.entries(groups)) {
   for (const [id, mark] of Object.entries(entries)) symbol('tool-' + id, draw(group, mark))

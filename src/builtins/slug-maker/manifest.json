@@ -1,0 +1,22 @@
+{
+  "api": 1,
+  "id": "slug-maker",
+  "category": "developer",
+  "glyph": "SL",
+  "name": ["URL Slug Maker", "Tạo slug URL"],
+  "description": [
+    "Turn a title into a lowercase URL segment.",
+    "Chuyển tiêu đề thành một phần đường dẫn viết thường."
+  ],
+  "limits": [
+    "Uses Latin letters and digits, including Vietnamese transliteration.",
+    "Dùng chữ Latinh và số, hỗ trợ bỏ dấu tiếng Việt."
+  ],
+  "keywords": [],
+  "input": ["Text"],
+  "output": "Text",
+  "sample": {
+    "text": "Đường đến Đà Nẵng"
+  },
+  "workflow": "text"
+}

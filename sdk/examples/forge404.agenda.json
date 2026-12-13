@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "api": 1,
+  "kind": "text-pipeline",
+  "id": "forge404.agenda",
+  "version": "1.0.0",
+  "author": "FORGE404 STUDIOS",
+  "license": "MIT",
+  "name": {
+    "en": "Meeting agenda",
+    "vi": "Chương trình họp"
+  },
+  "description": {
+    "en": "Turn notes into numbered agenda items.",
+    "vi": "Biến ghi chú thành danh sách mục đánh số."
+  },
+  "permissions": ["input.text", "output.text"],
+  "steps": ["trim", "lines.nonempty", "lines.number"]
+}

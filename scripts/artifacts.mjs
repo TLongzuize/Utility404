@@ -75,7 +75,7 @@ try {
 
   const packs = JSON.parse(await readFile(join(dist, 'offline-packs.json'), 'utf8'))
   for (const pack of packs) {
-    if (!['pdf', 'all'].includes(pack.id) || !pack.files.every(safeMember))
+    if (!['pdf', 'ocr-eng', 'ocr-vie', 'all'].includes(pack.id) || !pack.files.every(safeMember))
       throw new Error('Invalid offline pack manifest.')
     const directory = join(temp, `pack-${pack.id}`)
     const files = []
@@ -92,7 +92,7 @@ try {
     )
     await writeFile(
       join(directory, 'README.txt'),
-      `Utility404 ${versionName} offline resources\n\nCopy site/ into the static assets of the matching Utility404 build.\nPACK.json identifies the build and resource hashes. Choose the corresponding\npack in Utility404's Privacy Center to cache it in your browser.\n`,
+      `Utility404 ${versionName} offline resources\n\nCopy site/ into the static assets of the matching Utility404 build.\nPACK.json identifies the build and resource hashes. Choose the corresponding\npack in Utility404's advanced settings to cache it in your browser.\n`,
     )
     zip(`offline-${pack.id}`, directory)
   }

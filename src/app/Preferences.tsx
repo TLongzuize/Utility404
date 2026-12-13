@@ -180,6 +180,7 @@ export function Privacy({ settings, setSettings, toast }: PreferenceProps) {
         </span>
         <div>
           <h2>{t('Processing stays on this device')}</h2>
+          <a href="#/extensions">{t('extensions.files')}</a>
           <p>
             {t(
               'All {count} tools process data in this browser. The app loads code and assets from its own host. Utility404 has no accounts, analytics, ads, or file uploads.',

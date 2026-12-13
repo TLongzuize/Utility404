@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "api": 1,
+  "kind": "text-pipeline",
+  "id": "forge404.json-lines",
+  "version": "1.0.0",
+  "author": "FORGE404 STUDIOS",
+  "license": "MIT",
+  "name": {
+    "en": "Lines to JSON array",
+    "vi": "Dòng thành mảng JSON"
+  },
+  "description": {
+    "en": "Collect nonempty lines as JSON strings.",
+    "vi": "Chuyển các dòng có nội dung thành chuỗi JSON."
+  },
+  "permissions": ["input.text", "output.text"],
+  "steps": ["lines.nonempty", "json.stringifyLines"]
+}

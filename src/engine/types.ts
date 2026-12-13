@@ -2,7 +2,7 @@ import type { UserMessage } from './messages'
 
 export type Category =
   'pdf' | 'image' | 'audio' | 'video' | 'files' | 'developer' | 'text' | 'security' | 'design' | 'calculators'
-export type Pack = 'foundation' | 'image' | 'pdf' | 'audio' | 'video' | 'files' | 'extras'
+export type Pack = 'foundation' | 'image' | 'pdf' | 'audio' | 'video' | 'files' | 'extras' | 'modules'
 
 export type Field = {
   id: string

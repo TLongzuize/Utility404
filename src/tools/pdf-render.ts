@@ -26,7 +26,14 @@ class WorkerCanvasFactory {
   }
 }
 
-export async function readPdf(id: string, file: File, options: Options, report: Report): Promise<JobResult> {
+export async function readPdf(
+  id: string,
+  file: File,
+  options: Options,
+  report: Report,
+  consume?: (ctx: OffscreenCanvasRenderingContext2D) => void,
+  reserve = 0,
+): Promise<JobResult> {
   const data = await pdfBytes(file)
   const nested = new Worker(new URL(workerUrl, self.location.href), { type: 'module' })
   const worker = PDFWorker.create({ port: nested, verbosity: VerbosityLevel.ERRORS })
@@ -68,18 +75,23 @@ export async function readPdf(id: string, file: File, options: Options, report: 
         } else {
           const scale = id === 'preview-pdf' ? 1.25 : number(options.dpi, 'resolution', 96, 288) / 72
           const viewport = page.getViewport({ scale })
-          checkMemory(retained + Math.ceil(viewport.width) * Math.ceil(viewport.height) * 16)
+          checkMemory((reserve || retained) + Math.ceil(viewport.width) * Math.ceil(viewport.height) * 16)
           const { canvas, context } = canvas2d(Math.ceil(viewport.width), Math.ceil(viewport.height))
           await page.render({
             canvas: null,
             canvasContext: context as unknown as CanvasRenderingContext2D,
             viewport,
           }).promise
-          const blob = await canvas.convertToBlob({ type: 'image/png' })
-          retained += blob.size
-          outputs.push(
-            new File([blob], safeName(`${stem(file.name)}-page-${pageIndex + 1}.png`), { type: 'image/png' }),
-          )
+          if (consume) consume(context)
+          else {
+            const blob = await canvas.convertToBlob({ type: 'image/png' })
+            retained += blob.size
+            outputs.push(
+              new File([blob], safeName(`${stem(file.name)}-page-${pageIndex + 1}.png`), {
+                type: 'image/png',
+              }),
+            )
+          }
           canvas.width = 0
           canvas.height = 0
         }

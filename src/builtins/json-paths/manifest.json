@@ -1,0 +1,22 @@
+{
+  "api": 1,
+  "id": "json-paths",
+  "category": "developer",
+  "glyph": "JP",
+  "name": ["JSON Pointer Index", "Chỉ mục JSON Pointer"],
+  "description": [
+    "List RFC 6901 pointers to the leaves of a JSON document.",
+    "Liệt kê đường dẫn RFC 6901 tới từng giá trị JSON."
+  ],
+  "limits": [
+    "Duplicate keys follow JSON.parse. A blank pointer denotes the root.",
+    "Khóa trùng theo JSON.parse. Đường dẫn trống chỉ phần tử gốc."
+  ],
+  "keywords": [],
+  "input": ["JSON"],
+  "output": "JSON",
+  "sample": {
+    "text": "{\"a/b\":[1,{\"~\":true}]}"
+  },
+  "workflow": "text"
+}

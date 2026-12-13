@@ -13,9 +13,10 @@ for (const path of await readdir(root('pdf-assets'), { recursive: true })) {
   if ((await stat(root(`pdf-assets/${path}`))).isFile()) resources.push(`pdf-assets/${path}`)
 }
 resources.sort()
-const all = [...assets, ...resources, 'app.webmanifest', 'index.html']
+const ocr = ['ocr/core.wasm', 'ocr/eng.bin', 'ocr/vie.bin']
+const all = [...assets, ...resources, ...ocr, 'app.webmanifest', 'index.html']
 const initial =
-  /^(?:index|ToolPage|WorkflowPage|WorkspacePage|OfflineControls|FieldControl|WorkspaceTransfer|StructuredOutput|processor\.worker|foundation|rolldown-runtime|workspace-db|export|download|vi)-/
+  /^(?:index|Center|extension\.worker|ToolPage|WorkflowPage|WorkspacePage|OfflineControls|FieldControl|WorkspaceTransfer|StructuredOutput|processor\.worker|foundation|rolldown-runtime|workspace-db|export|download|vi)-/
 const helpers =
   /^(?:mark\.svg|sprites\.svg|studio-(?:day|night)\.png|app-\d+(?:-maskable)?\.png|(?:inter|space-grotesk)-(?:latin|latin-ext|vietnamese)-)/
 const staticModules = new Map()
@@ -49,6 +50,7 @@ const other = all.filter((name) => !coreSet.has(name))
 // imports (PDF rendering, formatters, codecs) still load when actually used.
 const engines = {}
 for (const id of [
+  'modules',
   'audio',
   'image',
   'video',
@@ -89,13 +91,39 @@ for (const file of [
   ...assets.filter((name) => /\.(png|svg|webp)$/.test(name)),
 ])
   hash.update(await readFile(root(file)))
+for (const file of ocr) hash.update(await readFile(root(file)))
 const identifier = hash.digest('hex').slice(0, 16)
+const languagePack = (lang) =>
+  pack('ocr-' + lang, [
+    ...withImports(
+      assets.filter((n) => /^(modules|processor|recognize|raster|tesseract-core-lstm)-/.test(basename(n))),
+    ).filter((n) => !coreSet.has(n)),
+    ocr[0],
+    'ocr/' + lang + '.bin',
+  ])
+const integrity = Object.fromEntries(
+  await Promise.all(
+    ocr.map(async (path) => [
+      path,
+      createHash('sha256')
+        .update(await readFile(root(path)))
+        .digest('hex'),
+    ]),
+  ),
+)
+
 const config = {
+  integrity,
   identifier,
   core,
   assets: all,
   engines,
-  packs: [await pack('pdf', pdf), await pack('all', other)],
+  packs: [
+    await pack('pdf', pdf),
+    await languagePack('eng'),
+    await languagePack('vie'),
+    await pack('all', other),
+  ],
 }
 await writeFile(root('sw.js'), `const UTILITY_BUILD = ${JSON.stringify(config)};\n${serviceWorker}`)
 await writeFile(root('offline-packs.json'), JSON.stringify(config.packs, null, 2))

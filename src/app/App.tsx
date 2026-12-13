@@ -11,6 +11,7 @@ import { useOffline } from './OfflineProvider'
 import { useRoute, useSettings } from './state'
 import { displayVersion } from '../version'
 
+const Center = lazy(() => import('../extensions/Center'))
 const WorkflowPage = lazy(() => import('./WorkflowPage'))
 const WorkspacePage = lazy(() => import('./WorkspacePage'))
 const ToolPage = lazy(() => import('./ToolPage'))
@@ -23,6 +24,7 @@ const nav = [
   { route: 'workflows', label: 'Workflows', icon: 'nav-workflow' },
 ]
 const secondary = [
+  { route: 'extensions', label: 'extensions.title', icon: 'nav-grid' },
   { route: 'privacy', label: 'Privacy Center', icon: 'nav-shield' },
   { route: 'settings', label: 'Settings', icon: 'nav-settings' },
 ]
@@ -112,6 +114,13 @@ function GlobalSearch({
       name: 'Processing History',
       badge: 'Session history',
       icon: 'nav-clock',
+    },
+    {
+      id: 'extensions',
+      route: 'extensions',
+      name: 'extensions.title',
+      badge: 'extensions.catalog',
+      icon: 'nav-grid',
     },
     {
       id: 'privacy',
@@ -479,6 +488,10 @@ export function App() {
               settings={settings}
               {...favorite}
             />
+          ) : route === 'extensions' ? (
+            <Suspense fallback={<p role="status">{t('extensions.title')}…</p>}>
+              <Center />
+            </Suspense>
           ) : route === 'settings' ? (
             <Preferences key={routeWithQuery} {...preferences} showOffline={showOffline} />
           ) : route === 'privacy' ? (

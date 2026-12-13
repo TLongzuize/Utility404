@@ -16,7 +16,17 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: node scripts/catalog.mjs
+      - run: npm run plugin:test
+      - run: npm run plugin:pack
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
+      - run: npm run catalog:verify
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-traces
+          path: test-results
+          retention-days: 5
       - run: npm audit --omit=dev --audit-level=high

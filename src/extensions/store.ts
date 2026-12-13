@@ -1,0 +1,65 @@
+import { assertId, inspect, newer, pack, type Bundle } from '../../sdk'
+const prefix = 'utility404.extension.v1.'
+const examples = import.meta.glob('../../sdk/examples/forge404.*.json', { eager: true, import: 'default' })
+export const official = () => Promise.all(Object.values(examples).map(pack))
+export type Installed = { active: Bundle; previous?: Bundle; enabled: boolean }
+export function ids() {
+  const entries: string[] = []
+  for (let n = 0; n < localStorage.length; n++) {
+    const key = localStorage.key(n)
+    if (key?.startsWith(prefix)) entries.push(key.slice(prefix.length))
+  }
+  return entries.sort()
+}
+export async function read(id: string): Promise<Installed | undefined> {
+  assertId(id)
+  const raw = localStorage.getItem(prefix + id)
+  if (raw === null) return
+  if (raw.length > 140000) throw Error('plugin.corrupt')
+  const state = JSON.parse(raw)
+  const active = await inspect(JSON.stringify(state.active))
+  const previous = state.previous ? await inspect(JSON.stringify(state.previous)) : undefined
+  if (
+    active.definition.id !== id ||
+    (previous && previous.definition.id !== id) ||
+    typeof state.enabled !== 'boolean'
+  )
+    throw Error('plugin.corrupt')
+  return { active, previous, enabled: state.enabled }
+}
+export type Action = 'remove' | 'rollback' | 'enable' | 'disable' | 'install'
+export async function change(id: string, action: Action, bundle?: Bundle) {
+  if (action === 'remove') {
+    localStorage.removeItem(prefix + id)
+    return
+  }
+  const original = localStorage.getItem(prefix + id)
+  const old = await read(id)
+  let next: Installed
+  if (action === 'install' && bundle) {
+    const active = await inspect(JSON.stringify(bundle))
+    if (active.definition.id !== id) throw Error('plugin.invalid')
+    if (old && !newer(active.definition.version, old.active.definition.version)) throw Error('plugin.version')
+    next = { active, previous: old?.active, enabled: true }
+  } else {
+    if (!old) throw Error('plugin.unavailable')
+    if (action === 'rollback' && old.previous)
+      next = { active: old.previous, previous: old.active, enabled: false }
+    else if (action === 'enable' || action === 'disable') next = { ...old, enabled: action === 'enable' }
+    else throw Error('plugin.unavailable')
+  }
+  if (localStorage.getItem(prefix + id) !== original) throw Error('plugin.changed')
+  localStorage.setItem(prefix + id, JSON.stringify(next))
+}
+export function subscribe(stop: () => void) {
+  const listener = (event: StorageEvent) => {
+    if (event.key === null || event.key.startsWith(prefix)) stop()
+  }
+  window.addEventListener('storage', listener)
+  return () => window.removeEventListener('storage', listener)
+}
+export async function approved(bundle: Bundle) {
+  const record = await read(bundle.definition.id)
+  if (!record?.enabled || record.active.sha256 !== bundle.sha256) throw Error('plugin.unavailable')
+  return record.active
+}

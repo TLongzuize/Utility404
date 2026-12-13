@@ -1,0 +1,21 @@
+{
+  "api": 1,
+  "id": "descriptive-stats",
+  "category": "calculators",
+  "glyph": "ST",
+  "name": ["Descriptive Statistics", "Thống kê mô tả"],
+  "description": [
+    "Find a median, range and population standard deviation.",
+    "Tính trung vị, khoảng biến thiên và độ lệch chuẩn tổng thể."
+  ],
+  "limits": [
+    "Space or comma separated numbers. Uses floating-point arithmetic.",
+    "Ngăn cách các số bằng dấu cách hoặc dấu phẩy. Tính bằng số dấu phẩy động."
+  ],
+  "keywords": [],
+  "input": ["Numbers"],
+  "output": "JSON",
+  "sample": {
+    "text": "1, 4, 9, 16"
+  }
+}

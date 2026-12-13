@@ -24,7 +24,14 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
   const activeTab = useRef<HTMLAnchorElement>(null)
   const zipController = useRef<AbortController | null>(null)
   useEffect(() => () => zipController.current?.abort(), [])
-  const selected = state.files.filter((item) => checked.includes(item.id))
+  const [query, search] = useState('')
+  const [order, sort] = useState('original')
+  const visible = state.files.filter(({ file }) =>
+    file.name.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)),
+  )
+  if (order === 'name') visible.sort((a, b) => a.file.name.localeCompare(b.file.name, locale))
+  if (order === 'largest') visible.sort((a, b) => b.file.size - a.file.size)
+  const selected = visible.filter((item) => checked.includes(item.id))
   const total = state.files.reduce((size, item) => size + item.file.size, 0)
   const queued = state.queue.filter((item) => item.status === 'Running' || item.status === 'Queued').length
   const finished = state.queue.filter((item) => item.status !== 'Queued' && item.status !== 'Running')
@@ -129,16 +136,38 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
             </div>
             {state.files.length ? (
               <>
+                <div className="workspace-filter">
+                  <label className="control">
+                    {t('workspace.search')}
+                    <input
+                      type="search"
+                      value={query}
+                      onChange={(event) => {
+                        search(event.target.value)
+                        setChecked([])
+                      }}
+                    />
+                  </label>
+                  <label className="control">
+                    {t('workspace.sort')}
+                    <select value={order} onChange={(event) => sort(event.target.value)}>
+                      {['original', 'name', 'largest'].map((key) => (
+                        <option key={key} value={key}>
+                          {t('workspace.' + key)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                {!visible.length && <p role="status">{t('workspace.noMatch')}</p>}
                 <div className="selection-bar">
                   <button
                     className="quiet-button"
                     onClick={() =>
-                      setChecked(
-                        selected.length === state.files.length ? [] : state.files.map((item) => item.id),
-                      )
+                      setChecked(selected.length === visible.length ? [] : visible.map((item) => item.id))
                     }
                   >
-                    {t(selected.length === state.files.length ? 'Deselect all files' : 'Select all files')}
+                    {t(selected.length === visible.length ? 'Deselect all files' : 'Select all files')}
                   </button>
                   <span role="status">{t('{count} selected', { count: selected.length })}</span>
                 </div>
@@ -178,7 +207,7 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
                   </button>
                 </div>
                 <ul className="file-list workspace-list">
-                  {state.files.slice(0, pageSize).map((item) => (
+                  {visible.slice(0, pageSize).map((item) => (
                     <li key={item.id} data-saved={item.saved}>
                       <label className="workspace-pick">
                         <input
@@ -206,7 +235,7 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
                     </li>
                   ))}
                 </ul>
-                {pageSize < state.files.length && (
+                {pageSize < visible.length && (
                   <button className="button secondary" onClick={() => setPageSize((size) => size + 60)}>
                     {t('Show more files')}
                   </button>

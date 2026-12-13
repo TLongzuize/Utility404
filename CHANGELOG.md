@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 — EVOLUTION (local candidate)
+- Preserved the R11 catalog and incorporated the R12 reliability changes.
+- Added nine tools covering OCR, DOCX paragraphs, PDF page inspection, data, text and calculations.
+- Added local text extensions, tool scaffolding, bilingual search improvements, draft duplication and workspace filtering. Executable third-party plugins remain unsupported.
+
 ## v1.0.0-r12 · Local reliability candidate
 
 - Add an explicit PDF assembly mode that retains ordinary HTTP(S) links and drops bookmarks and structural tags. Forms, unsafe actions, unsupported annotations and protected files stay blocked.

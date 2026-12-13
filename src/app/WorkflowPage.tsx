@@ -1,3 +1,4 @@
+import { editOrder } from './workflow-editor'
 import { ConfirmDialog, type Confirmation } from '../components/ConfirmDialog'
 import { useLanguage } from './LanguageProvider'
 import { useEffect, useRef, useState } from 'react'
@@ -19,7 +20,7 @@ import {
   type Workflow,
   type WorkflowInput,
 } from '../engine/workflow'
-import { toolsById } from '../tools/registry'
+import { normalizeSearch, toolsById } from '../tools/registry'
 import { categories } from '../tools/manifests'
 import { Icon, ToolIcon } from './icons'
 import { useWorkspace } from './WorkspaceProvider'
@@ -81,15 +82,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
     update(() => ({ ...next, steps: next.steps.map((step) => ({ ...step, options: { ...step.options } })) }))
   }
   const choosePreset = (preset: Workflow) => choose({ ...preset, name: t(preset.name) })
-  const move = (index: number, direction: number) =>
-    update((current) => {
-      const steps = [...current.steps]
-      const other = index + direction
-      const moved = steps[index]
-      steps[index] = steps[other]
-      steps[other] = moved
-      return { ...current, steps }
-    })
+  const move = (index: number, direction: number) => update((current) => editOrder(current, index, direction))
   const add = () => {
     if (!selection) return
     update((current) => ({ ...current, steps: [...current.steps, { tool: selection, options: {} }] }))
@@ -184,18 +177,24 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
   const editor = useRef<HTMLElement>(null)
   const library = useRef<HTMLElement>(null)
   const [confirmation, confirm] = useState<Confirmation>()
-  const stepChoices = Object.entries(categories).map(([category, group]) => {
-    const matches = workflowTools.filter((tool) => tool.category === category)
-    return matches.length ? (
-      <optgroup key={category} label={t(group.name)}>
-        {matches.map((tool) => (
-          <option key={tool.id} value={tool.id}>
-            {name(tool)}
-          </option>
-        ))}
-      </optgroup>
-    ) : null
-  })
+  const [filter, setFilter] = useState('')
+  const stepChoices = (query = '') =>
+    Object.entries(categories).map(([category, group]) => {
+      const matches = workflowTools.filter(
+        (tool) =>
+          tool.category === category &&
+          normalizeSearch(tool.name + ' ' + name(tool) + ' ' + tool.id).includes(normalizeSearch(query)),
+      )
+      return matches.length ? (
+        <optgroup key={category} label={t(group.name)}>
+          {matches.map((tool) => (
+            <option key={tool.id} value={tool.id}>
+              {name(tool)}
+            </option>
+          ))}
+        </optgroup>
+      ) : null
+    })
   const runControls = (
     <div className="workspace-actions workflow-run-actions">
       {first?.files && (
@@ -484,6 +483,14 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                       <div className="workflow-step-actions">
                         <button
                           className="icon-button"
+                          title={t('workflow.duplicate')}
+                          aria-label={t('workflow.duplicate') + ' ' + (index + 1)}
+                          onClick={() => move(index, 0)}
+                        >
+                          <Icon name="copy" size={17} />
+                        </button>
+                        <button
+                          className="icon-button"
                           aria-label={t('Move step {index} up', { index: index + 1 })}
                           disabled={index === 0}
                           onClick={() => move(index, -1)}
@@ -531,7 +538,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                             )
                           }}
                         >
-                          {stepChoices}
+                          {stepChoices()}
                         </select>
                       </label>
                     </details>
@@ -556,12 +563,23 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                 )
               })}
             </div>
+            <label className="control">
+              {t('workflow.find')}
+              <input
+                type="search"
+                value={filter}
+                onChange={(event) => {
+                  setFilter(event.target.value)
+                  setSelection('')
+                }}
+              />
+            </label>
             <div className="workspace-actions workflow-picker">
               <label className="control">
                 <span>{t('Choose a step')}</span>
                 <select value={selection} onChange={(event) => setSelection(event.target.value)}>
                   <option value="">{t('Select a compatible tool')}</option>
-                  {stepChoices}
+                  {stepChoices(filter)}
                 </select>
               </label>
               <button className="button primary" disabled={!selection} onClick={add}>
@@ -657,6 +675,17 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
               <ul className="file-list">
                 {saved.map((item) => (
                   <li key={item.name}>
+                    <button
+                      className="icon-button"
+                      disabled={busy}
+                      aria-label={t('workflow.copy') + ' ' + item.name}
+                      onClick={() => {
+                        choose({ ...item, name: t('workflow.copyName', { name: item.name }) })
+                        editor.current?.focus()
+                      }}
+                    >
+                      <Icon name="copy" size={17} />
+                    </button>
                     <button
                       className="quiet-button"
                       onClick={() => {

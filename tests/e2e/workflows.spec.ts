@@ -89,13 +89,11 @@ test('imports a declared workflow, runs its file steps and downloads a valid PDF
     ],
   }
   await page.goto('/#/workflows')
-  await page
-    .getByLabel('Import workflow file')
-    .setInputFiles({
-      name: 'workflow.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(json)),
-    })
+  await page.getByLabel('Import workflow file').setInputFiles({
+    name: 'workflow.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(json)),
+  })
   await expect(page.getByLabel('Workflow name')).toHaveValue('Resize then PDF')
   const definitionDownload = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export JSON' }).click()
@@ -136,13 +134,11 @@ test('U404-003 catches the audit PDF chain before a job and runs the corrected P
     ],
   }
   await page.goto('/#/workflows')
-  await page
-    .getByLabel('Import workflow file')
-    .setInputFiles({
-      name: 'audit-workflow.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(definition)),
-    })
+  await page.getByLabel('Import workflow file').setInputFiles({
+    name: 'audit-workflow.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(definition)),
+  })
   await page.getByLabel('Choose workflow files').setInputFiles([raster(), raster('second.png')])
   await expect(page.locator('.workflow-step-invalid')).toContainText('Merge PDF')
   await expect(page.getByText(/Step 2 \(Merge PDF\) needs at least 2 files/)).toBeVisible()
@@ -200,12 +196,10 @@ test('U404-003 audit image, audio and archive chains preserve expected outputs',
     canvas.getContext('2d')!.fillRect(0, 0, 1, 1)
     return (await canvas.convertToBlob({ type: 'image/webp' })).type === 'image/webp' ? 'webp' : 'png'
   })
-  test
-    .info()
-    .annotations.push({
-      type: 'codec',
-      description: `Workflow image pipeline exported ${imageFormat.toUpperCase()}`,
-    })
+  test.info().annotations.push({
+    type: 'codec',
+    description: `Workflow image pipeline exported ${imageFormat.toUpperCase()}`,
+  })
   const images = await run(
     'Audit images',
     [

@@ -1,8 +1,8 @@
 {
   "name": "utility404",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Utility404 — Everything you need. Nothing to pay.",
+  "description": "Utility404 \u2014 Everything you need. Nothing to pay.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -21,8 +21,22 @@
     "postbuild": "node scripts/build-licenses.mjs && node scripts/build-offline.mjs",
     "benchmark": "node scripts/benchmark.mjs",
     "release:packages": "node scripts/artifacts.mjs",
-    "format": "prettier --write src tests scripts",
-    "format:check": "prettier --check src tests scripts"
+    "format": "prettier --write src tests scripts sdk",
+    "format:check": "prettier --check src tests scripts sdk",
+    "tool:create": "node scripts/tdk.mjs create",
+    "tool:list": "node scripts/catalog.mjs --list",
+    "tool:validate": "node scripts/catalog.mjs && vitest run tests/integration/registry.test.ts tests/integration/release.test.ts tests/integration/modules.test.ts",
+    "tool:test": "node scripts/tdk.mjs test",
+    "test:tool": "node scripts/tdk.mjs test",
+    "test:category": "node scripts/tdk.mjs category",
+    "test:changed": "node scripts/tdk.mjs changed",
+    "catalog:verify": "node scripts/catalog.mjs && node scripts/verify-catalog.mjs release/catalog.json dist chromium --offline",
+    "catalog:update": "node scripts/catalog.mjs --write && node scripts/studio-icons.mjs",
+    "plugin:create": "node scripts/plugin.mjs create",
+    "plugin:test": "node scripts/plugin.mjs test",
+    "plugin:build": "node scripts/plugin.mjs build",
+    "plugin:pack": "node scripts/plugin.mjs pack",
+    "plugin:validate": "node scripts/plugin.mjs validate"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
@@ -44,12 +58,15 @@
     "react-dom": "^19.3.1",
     "saxes": "^6.0.0",
     "sql-formatter": "^15.10.0",
+    "tesseract.js-core": "6.1.2",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/vie": "1.0.0",
     "@types/node": "^24.19.4",
     "@types/papaparse": "^5.5.2",
     "@types/react": "^19.3.3",

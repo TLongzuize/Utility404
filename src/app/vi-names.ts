@@ -1,4 +1,6 @@
+import { moduleNames } from '../builtins'
 export const names: Record<string, string> = {
+  ...moduleNames,
   'json-formatter': 'Định dạng JSON',
   'json-validator': 'Kiểm tra JSON',
   'json-minifier': 'Rút gọn JSON',

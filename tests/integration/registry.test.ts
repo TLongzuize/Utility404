@@ -4,7 +4,7 @@ import { loadProcessor } from '../../src/engine/packs'
 
 test('registered tools have unique routes, metadata and loadable engines', async () => {
   expect(tools.length).toBe(toolsById.size)
-  expect([...new Set(tools.map((tool) => tool.version))]).toEqual(['1.0.0'])
+  expect([...new Set(tools.map((tool) => tool.version))]).toEqual(['1.1.0'])
   const packs = new Set(tools.map((tool) => tool.engine))
   for (const pack of packs) {
     const process =

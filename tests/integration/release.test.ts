@@ -1,32 +1,31 @@
+import catalog from '../../catalog/stable.json'
+import legacy from '../../catalog/r11.json'
 import { readFile } from 'node:fs/promises'
 import { expect, test } from 'vitest'
 import { names, strings } from '../../src/app/vi'
 import { activeCategories, tools } from '../../src/tools/registry'
 
-test('the 121-tool release matches the documented catalog and Vietnamese name coverage', () => {
+test('the stable release matches the documented catalog and Vietnamese name coverage', () => {
   const counts: Record<string, number> = {}
   for (const tool of tools) {
     expect(tool.status).toBe('stable')
     expect(tool.limitations.length).toBeGreaterThan(0)
     counts[tool.category] = (counts[tool.category] ?? 0) + 1
   }
-  expect(counts).toEqual({
-    pdf: 15,
-    image: 15,
-    audio: 12,
-    video: 3,
-    files: 13,
-    developer: 22,
-    text: 12,
-    security: 9,
-    design: 10,
-    calculators: 10,
-  })
+  expect(Object.fromEntries(tools.map((t) => [t.id, t.category]))).toEqual(catalog)
+  expect(catalog).toMatchObject(legacy)
+  expect(Object.keys(legacy)).toHaveLength(121)
+  expect(counts).toEqual(
+    Object.values(catalog).reduce<Record<string, number>>((n, c) => {
+      n[c] = (n[c] ?? 0) + 1
+      return n
+    }, {}),
+  )
   expect(Object.keys(names).sort()).toEqual(tools.map((tool) => tool.id).sort())
 })
 
 test('the Studio catalog covers descriptions and field names in Vietnamese', () => {
-  expect(tools).toHaveLength(121)
+  expect(tools).toHaveLength(Object.keys(catalog).length)
   for (const tool of tools) {
     expect(strings[tool.description], tool.id).toBeTruthy()
     for (const field of tool.fields) {

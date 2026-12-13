@@ -1,3 +1,4 @@
+import { useToolOffline } from './useToolOffline'
 import { useLanguage } from './LanguageProvider'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PickWorkspaceFiles, SendFiles } from '../components/WorkspaceTransfer'
@@ -12,12 +13,9 @@ import type { JobResult, Tool } from '../engine/types'
 import { initialOptions, safeName, stem, validateJob } from '../engine/validation'
 import { messageDetail, type UserMessage } from '../engine/messages'
 import { estimateJobMemory, memoryIssue } from '../engine/memory'
-import { extraEngine } from '../tools/extra-engine'
 import { categories } from '../tools/manifests'
 import type { FavoriteProps } from './Catalog'
 import { Icon, ToolIcon } from './icons'
-import { requestCache } from './offline-cache'
-import { useOffline } from './OfflineProvider'
 
 const StructuredOutput = lazy(() => import('../components/StructuredOutput'))
 
@@ -35,7 +33,6 @@ export default function ToolPage({
   savePreset: (options: Options) => void
 } & FavoriteProps) {
   const { t, name, size, locale } = useLanguage()
-  const offline = useOffline()
   const { workspace, state } = useWorkspace()
   const [options, setOptions] = useState(() => initialOptions(tool.fields))
   const [files, setFiles] = useState<File[]>(() => workspace.receive(tool.id))
@@ -191,39 +188,7 @@ export default function ToolPage({
   const output = renamedFiles()
   const failures = result?.items?.filter((item) => 'error' in item).length ?? 0
   const rows = result?.items ?? output.map((_, index) => ({ input: index, output: index }))
-  const engine = tool.engine === 'extras' ? extraEngine(tool.id) : tool.engine
-  useEffect(() => {
-    if (!offline.ready || engine === 'foundation') return
-    const prepare = () => {
-      if (
-        navigator.onLine &&
-        !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
-      ) {
-        void requestCache('prepare-engine', engine).catch(() => {
-          /* Running the tool can still load assets on demand. */
-        })
-      }
-    }
-    const timer = setTimeout(prepare, 350)
-    window.addEventListener('online', prepare)
-    return () => {
-      clearTimeout(timer)
-      window.removeEventListener('online', prepare)
-    }
-  }, [engine, offline.ready])
-  // A cached entry point alone cannot guarantee availability of dynamic imports.
-  const selfContained =
-    ['audio', 'video', 'calculators', 'text-extras'].includes(engine) ||
-    (engine === 'image' && tool.id !== 'image-metadata') ||
-    (engine === 'pdf' && !['preview-pdf', 'pdf-to-text', 'pdf-to-image', 'pdf-watermark'].includes(tool.id))
-  const packReady = offline.status?.packs.some(
-    (pack) => pack.installed && (pack.id === 'all' || (pack.id === 'pdf' && tool.engine === 'pdf')),
-  )
-  const offlineReady =
-    offline.status?.shell &&
-    (tool.engine === 'foundation' ||
-      packReady ||
-      (selfContained && offline.status.prepared?.includes(engine)))
+  const offlineReady = useToolOffline(tool, options.language)
 
   return (
     <>

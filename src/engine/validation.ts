@@ -29,9 +29,9 @@ export function initialOptions(fields: readonly Field[]) {
 }
 
 export function safeName(name: string) {
-  // eslint-disable-next-line no-control-regex -- remove control characters from download names.
   const cleaned = name
     .trim()
+    // eslint-disable-next-line no-control-regex -- remove control characters from download names.
     .replace(/[\\/:*?"<>|\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '_')
     .replace(/^\.+|[. ]+$/g, '')
     .trim()

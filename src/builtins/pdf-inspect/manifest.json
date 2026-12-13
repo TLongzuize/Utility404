@@ -1,0 +1,23 @@
+{
+  "api": 1,
+  "id": "pdf-inspect",
+  "category": "pdf",
+  "glyph": "PI",
+  "name": ["PDF Page Inspector", "Kiểm tra trang PDF"],
+  "description": [
+    "Inspect page geometry, rotation and annotation counts.",
+    "Kiểm tra kích thước, góc xoay và số chú thích của từng trang."
+  ],
+  "limits": [
+    "Units are PDF user space units. No decryption or signature verification.",
+    "Đơn vị theo hệ tọa độ PDF. Không giải mã hoặc xác thực chữ ký."
+  ],
+  "keywords": [],
+  "input": ["PDF"],
+  "output": "JSON",
+  "files": {
+    "min": 1,
+    "max": 1,
+    "accept": ".pdf,application/pdf"
+  }
+}
