@@ -4,6 +4,13 @@
 <p align="center">121 công cụ · 10 nhóm · Xử lý ngay trong trình duyệt · MIT</p>
 <p align="center"><a href="README.md">English</a> · <strong>Tiếng Việt</strong>　|　<a href="#bắt-đầu">Bắt đầu</a> · <a href="#danh-mục">Công cụ</a> · <a href="#các-gói-zip">Gói ZIP</a></p>
 
+<p align="center">
+  <strong>Mở Utility404</strong><br>
+  <a href="https://utility404.vercel.app/">utility404.vercel.app</a> ·
+  <a href="https://tienich404.vercel.app/">tienich404.vercel.app</a> ·
+  <a href="https://tlongzuize.github.io/Utility404/">GitHub Pages</a>
+</p>
+
 ![Trang chủ Utility404 ở chế độ tối với ô tìm kiếm và công cụ phổ biến](docs/images/utility404-vi.png)
 
 **Utility404** là bộ công cụ miễn phí, mã nguồn mở của **FORGE404 STUDIOS™**. Bạn có thể gom ảnh hóa đơn thành một tệp PDF, kiểm tra mã băm của tệp vừa tải hoặc làm sạch dữ liệu CSV. Trình duyệt xử lý dữ liệu ngay trên thiết bị của bạn. Không cần tài khoản, không quảng cáo, không thuê bao và không cần API trả phí.

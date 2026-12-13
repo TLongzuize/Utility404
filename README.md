@@ -4,6 +4,13 @@
 <p align="center">121 tools · 10 categories · Browser-local processing · MIT</p>
 <p align="center"><strong>English</strong> · <a href="README.vi.md">Tiếng Việt</a>　|　<a href="#quick-start">Quick start</a> · <a href="#tool-catalog">Tools</a> · <a href="#packages">Packages</a></p>
 
+<p align="center">
+  <strong>Open Utility404</strong><br>
+  <a href="https://utility404.vercel.app/">utility404.vercel.app</a> ·
+  <a href="https://tienich404.vercel.app/">tienich404.vercel.app</a> ·
+  <a href="https://tlongzuize.github.io/Utility404/">GitHub Pages</a>
+</p>
+
 ![Utility404 home in light mode with search and popular tools](docs/images/utility404-en.png)
 
 **Utility404** is a free, open-source toolbox by **FORGE404 STUDIOS™**. Turn a folder of receipt photos into one PDF, check a download against a checksum or clean up a CSV. Your browser does the work on your device. No account, ads, subscriptions or paid APIs.
