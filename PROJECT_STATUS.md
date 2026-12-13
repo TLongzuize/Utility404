@@ -2,6 +2,15 @@
 
 ## Bắt đầu từ đây
 
+**13/12/2026 · v1.0.0-r11** · Nhánh release/r11, tag và tên phát hành `v1.0.0-r11`. Cập nhật package.json, package-lock.json, vercel.json, README hai ngôn ngữ, HANDOFF, CHANGELOG, RELEASE_READINESS và PROJECT_STATUS. Node 24.x, không chạy script build tùy biến ExifReader. Lệnh cài và build Vercel loại bỏ riêng hai biến cache-dir không được npm hỗ trợ. Giữ phiên bản ứng dụng và 121 công cụ là 1.0.0.
+
+- Chạy `npm ci` và `npm run build` theo vercel.json với hai biến cache-dir mô phỏng, không còn npm warn. `npm install-scripts ls`, `npm run lint`, `npm run typecheck` đạt. `npm audit --audit-level=high` 0 lỗ hổng. `npm test` 109/109. `npm run test:e2e -- --workers=3` 252/252 trên bốn cấu hình, có nâng cấp từ R8. `node scripts/verify-catalog.mjs release/r11-check/catalog.json dist chromium --offline` 121/121, tải 124 tệp. Không lỗi hay bỏ qua trong các bộ test này. Tài nguyên trình duyệt và sw.js trùng R10 nên không có thay đổi service worker từ R10.
+- Nhật ký cục bộ ở `release/r11-check/`. Gói và bằng chứng phát hành ở `release/v1.0.0-r11/`. Tiếp theo kiểm trạng thái triển khai và nhật ký build Vercel thực tế khi có quyền xem. Cần thiết bị thật và trình đọc màn hình cho kiểm thử thực địa.
+
+**13/12/2026 · Liên kết website** · Đã đẩy README.md và README.vi.md lên main tại cf783d5, giữ tag phát hành. `node release/readme-links/test.mjs` đạt 5/5, 0 lỗi, 0 bỏ qua (2 bản ở 320 px và 3 địa chỉ trả HTTP 200 với 121 công cụ). Bằng chứng `release/readme-links/result.log`. `git diff --check` đạt, `gh api` và `cmp` xác nhận cả hai README trên main khớp. Không có blocker cho tài liệu, chưa chạy lại bộ test ứng dụng cục bộ. Tiếp theo kiểm trên thiết bị thật.
+
+**13/12/2026 · Đã phát hành** · [Freedom](https://github.com/TLongzuize/Utility404/releases/tag/v1.0.0-r10) là bản stable mới nhất tại thời điểm kiểm, main và tag cùng commit `be86031e7f5b44bec15a86cb3d06cfce56279b8d`. [Verify](https://github.com/TLongzuize/Utility404/actions/runs/49058897760) đạt 248/248 E2E, [Pages](https://github.com/TLongzuize/Utility404/actions/runs/49058898557) thành công. `node release/freedom/pages.mjs --public` đạt kiểm tra tải PDF ngoại tuyến. `curl`, `cmp`, `sha256sum -c SHA256SUMS` xác nhận 8/8 tệp tải từ GitHub khớp, 5/5 ZIP đúng SHA-256, 0 lỗi, 0 bỏ qua. Bằng chứng ngoài repo tại `release/freedom/public/`, `live.log` và `remote-verify.log` trong `release/freedom/`. Pages không trả header chống nhúng của máy chủ đi kèm. Tiếp theo kiểm thiết bị thật và trình đọc màn hình. Ghi chú hậu kiểm cục bộ, giữ nguyên tag và gói đã phát hành.
+
 **13/12/2026 · Utility404 v1.0.0 — Freedom** · Chủ dự án đã chốt tên và duyệt push, Pages và GitHub Release. Nhánh `release/freedom` hợp nhất main de8c5c7 và mã R9 9ea731a. Tag phát hành `v1.0.0-r10` nhận diện commit qua RELEASE.json. Giữ cả hai thông báo MIT. Cập nhật hai README, ảnh chụp, HANDOFF, CHANGELOG, RELEASE_READINESS và PROJECT_STATUS. Không đổi mã ứng dụng.
 
 - `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` đạt. `npm test` 109/109. `npm audit --audit-level=high` 0 lỗ hổng tại thời điểm kiểm.

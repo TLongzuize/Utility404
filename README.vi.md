@@ -15,7 +15,7 @@
 
 **Utility404** là bộ công cụ miễn phí, mã nguồn mở của **FORGE404 STUDIOS™**. Bạn có thể gom ảnh hóa đơn thành một tệp PDF, kiểm tra mã băm của tệp vừa tải hoặc làm sạch dữ liệu CSV. Trình duyệt xử lý dữ liệu ngay trên thiết bị của bạn. Không cần tài khoản, không quảng cáo, không thuê bao và không cần API trả phí.
 
-> **v1.0.0 — Freedom** · Bản phát hành ổn định
+> **v1.0.0-r11** · Bản phát hành ổn định
 
 ## Bắt đầu
 
@@ -299,7 +299,7 @@ npm run test:e2e
 npm audit --omit=dev
 ```
 
-Để thử nâng cấp, làm theo [HANDOFF.md](HANDOFF.md) với bản Web/PWA trước đó. Để dựng lại các gói phát hành, dùng bản sao Git sạch riêng tại `v1.0.0-r10` có Git, Zip, UnZip và Playwright Chromium. Chạy `npm run release:packages -- v1.0.0-r10`. Kết quả nằm trong `release/v1.0.0-r10/`. Giữ riêng các gói gốc.
+Để thử nâng cấp, làm theo [HANDOFF.md](HANDOFF.md) với bản Web/PWA trước đó. Để dựng lại các gói phát hành, dùng bản sao Git sạch riêng tại `v1.0.0-r11` có Git, Zip, UnZip và Playwright Chromium. Chạy `npm run release:packages -- v1.0.0-r11`. Kết quả nằm trong `release/v1.0.0-r11/`. Giữ riêng các gói gốc.
 
 ## Cộng đồng và giấy phép
 

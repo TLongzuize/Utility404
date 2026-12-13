@@ -1,8 +1,12 @@
 # Maintainer handoff
 
-## Freedom · v1.0.0
+## v1.0.0-r11
 
-Dùng tag `v1.0.0-r10` để tái tạo gói phát hành bằng `npm run release:packages -- v1.0.0-r10` trong bản sao sạch. Đầu ra ở `release/v1.0.0-r10/`. Mã ứng dụng giữ nguyên từ R9. Đối chiếu commit trong RELEASE.json. Tag `v1.0.0` thuộc lần dựng cũ. Các hướng dẫn R9 bên dưới dùng để kiểm lại lịch sử.
+Dùng Node.js 24.x. ExifReader dùng bản dựng sẵn, không cần postinstall tùy biến. Khi cập nhật thư viện, kiểm tra lại bằng `npm install-scripts ls`. Trong vercel.json, hai lệnh chỉ gỡ biến NPM_CONFIG_CACHE_DIR và npm_config_cache_dir cho tiến trình npm. Giữ NPM_CONFIG_CACHE nếu cần đặt thư mục cache. Nếu còn cảnh báo trước lệnh cài đặt, kiểm tra biến môi trường trong dự án Vercel và nhật ký của nền tảng.
+
+R10 và R11 có cùng service worker. Đối chiếu `sw.js` và tài nguyên tĩnh với Web/PWA R10. Dùng Web/PWA R8 cho ca nâng cấp có thay đổi service worker.
+
+Dùng tag `v1.0.0-r11` để tái tạo gói phát hành bằng `npm run release:packages -- v1.0.0-r11` trong bản sao sạch. Đầu ra ở `release/v1.0.0-r11/`. Mã ứng dụng giữ nguyên từ R9. Đối chiếu commit trong RELEASE.json. Tag `v1.0.0` thuộc lần dựng cũ. Các hướng dẫn R9 bên dưới dùng để kiểm lại lịch sử.
 
 
 Đọc mục “Bắt đầu từ đây” trong [PROJECT_STATUS.md](PROJECT_STATUS.md). Dừng sau phần phù hợp với việc đang làm. Các mục lịch sử bên dưới chỉ cần khi truy lỗi phiên bản cũ.

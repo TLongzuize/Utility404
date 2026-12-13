@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.0-r11
+
+- Pin the build to Node.js 24.x and use the prebuilt ExifReader distribution with its optional npm postinstall disabled.
+- Run Vercel installation and builds without the unsupported npm cache-dir environment setting. Keep the supported npm cache setting and warnings enabled.
+- Preserve R10 browser assets, local data and the 121-tool catalog. The source ZIP includes the three website links.
+
 ## v1.0.0 — Freedom
 
 - Ship 121 browser-local utilities across ten categories, six workflow presets, Workspace and optional offline engines.

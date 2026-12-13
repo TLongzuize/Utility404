@@ -15,7 +15,7 @@
 
 **Utility404** is a free, open-source toolbox by **FORGE404 STUDIOS™**. Turn a folder of receipt photos into one PDF, check a download against a checksum or clean up a CSV. Your browser does the work on your device. No account, ads, subscriptions or paid APIs.
 
-> **v1.0.0 — Freedom** · Stable Release
+> **v1.0.0-r11** · Stable Release
 
 ## Quick start
 
@@ -299,7 +299,7 @@ npm run test:e2e
 npm audit --omit=dev
 ```
 
-For an upgrade test, follow [HANDOFF.md](HANDOFF.md) with a previous Web/PWA build. To reproduce the release packages, use a separate clean checkout of `v1.0.0-r10` with Git, Zip, UnZip and Playwright Chromium installed. Run `npm run release:packages -- v1.0.0-r10`. Output goes to `release/v1.0.0-r10/`. Keep original archives separate.
+For an upgrade test, follow [HANDOFF.md](HANDOFF.md) with a previous Web/PWA build. To reproduce the release packages, use a separate clean checkout of `v1.0.0-r11` with Git, Zip, UnZip and Playwright Chromium installed. Run `npm run release:packages -- v1.0.0-r11`. Output goes to `release/v1.0.0-r11/`. Keep original archives separate.
 
 ## Community and license
 
