@@ -3,8 +3,13 @@ import { runTool } from './runner'
 import type { Report } from './types'
 
 const packOutputs = define({
-  id: 'package-outputs', name: 'Package outputs', description: '', icon: 'archive', engine: 'files',
-  category: 'files', files: { min: 1, empty: true },
+  id: 'package-outputs',
+  name: 'Package outputs',
+  description: '',
+  icon: 'archive',
+  engine: 'files',
+  category: 'files',
+  files: { min: 1, empty: true },
 })
 
 export async function bundleFiles(files: File[], signal: AbortSignal, report: Report = () => {}) {

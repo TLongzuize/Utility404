@@ -10,12 +10,18 @@ import { startStatic } from './serve-static.mjs'
 const input = process.argv[2]
 if (!input) throw new Error('Pass the release directory containing RELEASE.json.')
 const directory = resolve(input)
-const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
+const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'))
 const release = await readJson(join(directory, 'RELEASE.json'))
 assert.match(release.commit, /^[a-f\d]{40,64}$/)
 assert(matchesReleaseTag(release.version, release.tag))
 const versionName = `v${release.version}`
-assert.deepEqual(release.packages.map(file => file.kind).sort(), ['offline-all', 'offline-pdf', 'self-hosted', 'source', 'web-pwa'])
+assert.deepEqual(release.packages.map((file) => file.kind).sort(), [
+  'offline-all',
+  'offline-pdf',
+  'self-hosted',
+  'source',
+  'web-pwa',
+])
 const temp = await mkdtemp(join(tmpdir(), 'utility404-verify-'))
 const checks = []
 
@@ -25,10 +31,13 @@ async function checkSite(site) {
   assert.equal(manifest.tag, release.tag)
   assert.equal(manifest.commit, release.commit)
   assert.deepEqual(manifest.files, release.files)
-  assert.deepEqual((await inventory(site)).filter(file => file.path !== 'RELEASE.json'), release.files)
+  assert.deepEqual(
+    (await inventory(site)).filter((file) => file.path !== 'RELEASE.json'),
+    release.files,
+  )
   const licenses = await readJson(join(site, 'licenses/runtime.json'))
-  assert(licenses.some(item => item.name === 'pdfjs-dist'))
-  assert(licenses.some(item => item.name === '@pdf-lib/fontkit'))
+  assert(licenses.some((item) => item.name === 'pdfjs-dist'))
+  assert(licenses.some((item) => item.name === '@pdf-lib/fontkit'))
   for (const record of licenses) {
     assert(record.license && record.notices.length)
     for (const name of record.notices) {
@@ -39,7 +48,7 @@ async function checkSite(site) {
 }
 
 try {
-  const expectedSums = release.packages.map(file => `${file.sha256}  ${file.name}\n`).join('')
+  const expectedSums = release.packages.map((file) => `${file.sha256}  ${file.name}\n`).join('')
   assert.equal(await readFile(join(directory, 'SHA256SUMS'), 'utf8'), expectedSums)
   for (const file of release.packages) {
     assert.equal(file.name, `utility404-${file.kind}-${versionName}.zip`)
@@ -56,15 +65,25 @@ try {
     const web = file.kind === 'web-pwa'
     if (web || file.kind === 'self-hosted') {
       await checkSite(web ? destination : join(destination, 'site'))
-      if (!web) assert(files.some(file => file.path === 'serve.mjs'))
+      if (!web) assert(files.some((file) => file.path === 'serve.mjs'))
     } else if (file.kind === 'source') {
       const prefix = `utility404-${versionName}/`
-      assert(names.every(name => name.startsWith(prefix)))
-      const required = ['LICENSE', 'README.md', 'package-lock.json', 'src/app/App.tsx', 'AUDIT_REMEDIATION.md', 'tests/e2e/stabilization.spec.ts']
+      assert(names.every((name) => name.startsWith(prefix)))
+      const required = [
+        'LICENSE',
+        'README.md',
+        'package-lock.json',
+        'src/app/App.tsx',
+        'AUDIT_REMEDIATION.md',
+        'tests/e2e/stabilization.spec.ts',
+      ]
       for (const name of required) assert(names.includes(prefix + name), `Missing source file ${name}`)
       assert.equal((await readJson(join(destination, prefix, 'package.json'))).version, release.version)
       assert.deepEqual(await fileDigest(join(destination, prefix, 'package-lock.json')), release.packageLock)
-      const archiveComment = execFileSync('unzip', ['-z', path], { encoding: 'utf8' }).trimEnd().split('\n').at(-1)
+      const archiveComment = execFileSync('unzip', ['-z', path], { encoding: 'utf8' })
+        .trimEnd()
+        .split('\n')
+        .at(-1)
       assert.equal(archiveComment, release.commit)
     } else {
       const pack = await readJson(join(destination, 'PACK.json'))
@@ -74,17 +93,31 @@ try {
       assert.equal(pack.build, release.entrypoint.sha256)
       assert.equal(file.kind, `offline-${pack.pack}`)
       const manifest = await readJson(join(temp, 'web-pwa', 'offline-packs.json'))
-      assert.deepEqual(pack.files.map(entry => entry.path), manifest.find(entry => entry.id === pack.pack).files)
-      const byPath = new Map(release.files.map(entry => [entry.path, entry]))
+      assert.deepEqual(
+        pack.files.map((entry) => entry.path),
+        manifest.find((entry) => entry.id === pack.pack).files,
+      )
+      const byPath = new Map(release.files.map((entry) => [entry.path, entry]))
       for (const entry of pack.files) {
         assert.deepEqual(entry, byPath.get(entry.path))
-        assert.deepEqual(await fileDigest(join(destination, 'site', entry.path)), { bytes: entry.bytes, sha256: entry.sha256 })
+        assert.deepEqual(await fileDigest(join(destination, 'site', entry.path)), {
+          bytes: entry.bytes,
+          sha256: entry.sha256,
+        })
       }
       for (const [name, entry] of byPath) {
-        if (name.startsWith('licenses/')) assert.deepEqual(await fileDigest(join(destination, 'site', name)), { bytes: entry.bytes, sha256: entry.sha256 })
+        if (name.startsWith('licenses/'))
+          assert.deepEqual(await fileDigest(join(destination, 'site', name)), {
+            bytes: entry.bytes,
+            sha256: entry.sha256,
+          })
       }
     }
-    checks.push({ package: file.name, files: files.length, validity: 'SHA-256, CRC, safe relative paths, declared contents' })
+    checks.push({
+      package: file.name,
+      files: files.length,
+      validity: 'SHA-256, CRC, safe relative paths, declared contents',
+    })
   }
 
   const browser = await chromium.launch()
@@ -103,7 +136,8 @@ try {
         assert.equal(headers.headers.get('x-content-type-options'), 'nosniff')
         const embedding = await context.newPage()
         const blocked = embedding.waitForEvent('console', {
-          predicate: message => message.text().includes("frame-ancestors 'none'") && message.text().includes('blocked'),
+          predicate: (message) =>
+            message.text().includes("frame-ancestors 'none'") && message.text().includes('blocked'),
           timeout: 8000,
         })
         await embedding.setContent(`<iframe src="${server.url}"></iframe>`)
@@ -113,21 +147,47 @@ try {
         await page.goto(`${server.url}#/tool/json-formatter`)
         await page.getByLabel('JSON input', { exact: true }).fill('{"packed":true}')
         await page.getByRole('button', { name: 'Run tool', exact: true }).click()
-        await page.waitForFunction(() => document.querySelector('[aria-label="Result text"]')?.value.includes('"packed": true'))
+        await page.waitForFunction(() =>
+          document.querySelector('[aria-label="Result text"]')?.value.includes('"packed": true'),
+        )
         await page.waitForFunction(() => navigator.serviceWorker?.controller)
-        assert.equal(await page.evaluate(async () => (await (await fetch('./app.webmanifest')).json()).name), 'Utility404')
+        assert.equal(
+          await page.evaluate(async () => (await (await fetch('./app.webmanifest')).json()).name),
+          'Utility404',
+        )
         await context.setOffline(true)
         await page.reload()
         await page.getByLabel('JSON input', { exact: true }).fill('{"offline":true}')
         await page.getByRole('button', { name: 'Run tool', exact: true }).click()
-        await page.waitForFunction(() => document.querySelector('[aria-label="Result text"]')?.value.includes('"offline": true'))
-        smoke.push({ package: kind, prefix: prefix || '/', checks: ['worker output', 'manifest', 'offline reload and processing', 'anti-embedding response headers', 'Chromium blocked a frame'] })
+        await page.waitForFunction(() =>
+          document.querySelector('[aria-label="Result text"]')?.value.includes('"offline": true'),
+        )
+        smoke.push({
+          package: kind,
+          prefix: prefix || '/',
+          checks: [
+            'worker output',
+            'manifest',
+            'offline reload and processing',
+            'anti-embedding response headers',
+            'Chromium blocked a frame',
+          ],
+        })
       } finally {
         await context.close()
         await server.close()
       }
     }
-    await writeFile(join(directory, 'VERIFICATION.json'), writeJson({ commit: release.commit, chromium: browser.version(), checks, smoke }))
-    console.log(`Verified ${checks.length} archives and ${smoke.length} packed site installs, including subdirectory offline processing and response headers.`)
-  } finally { await browser.close() }
-} finally { await rm(temp, { recursive: true, force: true }) }
+    await writeFile(
+      join(directory, 'VERIFICATION.json'),
+      writeJson({ commit: release.commit, chromium: browser.version(), checks, smoke }),
+    )
+    console.log(
+      `Verified ${checks.length} archives and ${smoke.length} packed site installs, including subdirectory offline processing and response headers.`,
+    )
+  } finally {
+    await browser.close()
+  }
+} finally {
+  await rm(temp, { recursive: true, force: true })
+}

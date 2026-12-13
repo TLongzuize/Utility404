@@ -11,18 +11,24 @@ test('creates a scannable QR PNG and reads exact UTF-8 text', async ({ page }) =
   const file = await readFile((await (await pending).path())!)
   expect(file.subarray(0, 8)).toEqual(png.subarray(0, 8))
   await page.goto('/#/tool/qr-reader')
-  await page.getByLabel('Choose files', { exact: true }).setInputFiles({ name: 'qr-code.png', mimeType: 'image/png', buffer: file })
+  await page
+    .getByLabel('Choose files', { exact: true })
+    .setInputFiles({ name: 'qr-code.png', mimeType: 'image/png', buffer: file })
   await page.getByRole('button', { name: 'Run tool' }).click()
   await expect(page.getByLabel('Result text')).toHaveValue('Utility404 — tiếng Việt')
 })
 
 test('Markdown renders content locally and excludes network-capable elements', async ({ page }) => {
   const external: string[] = []
-  page.context().on('request', request => {
+  page.context().on('request', (request) => {
     if (new URL(request.url()).origin !== 'http://127.0.0.1:4173') external.push(request.url())
   })
   await page.goto('/#/tool/markdown-preview')
-  await page.getByLabel('Markdown source').fill('# Local notes\n\n![Demo](https://example.invalid/pixel.png)\n\n[Link](https://example.invalid/)\n\n**A safe preview**')
+  await page
+    .getByLabel('Markdown source')
+    .fill(
+      '# Local notes\n\n![Demo](https://example.invalid/pixel.png)\n\n[Link](https://example.invalid/)\n\n**A safe preview**',
+    )
   await page.getByRole('button', { name: 'Run tool' }).click()
   const preview = page.getByLabel('Markdown preview')
   await expect(preview.getByRole('heading', { name: 'Local notes' })).toBeVisible()
@@ -41,7 +47,9 @@ test('JSON tree expands with keyboard access and preserves exact numeric data', 
   await expect(page.getByText('9007199254740993', { exact: true })).toBeVisible()
 })
 
-test('R2-03 exact CSV download bytes for numeric tokens and protected multiline text in both entry points', async ({ page }) => {
+test('R2-03 exact CSV download bytes for numeric tokens and protected multiline text in both entry points', async ({
+  page,
+}) => {
   const input = String.raw`[{"n":0.123456789012345678901,"=heading, \"quoted\"\ncontinued":"+cell, \"quoted\"\r\ncontinued"},{"n":1e-400},{"n":-12.3400},{"n":9007199254740993},{"n":"0001"},{"n":18}]`
   const expected = `n,"'=heading, ""quoted""\ncontinued"\r\n0.123456789012345678901,"'+cell, ""quoted""\r\ncontinued"\r\n1e-400,\r\n-12.3400,\r\n9007199254740993,\r\n0001,\r\n18,`
   await page.goto('/#/tool/json-to-csv')

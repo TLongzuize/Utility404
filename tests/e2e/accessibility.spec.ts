@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test'
 
 test('overview, dark tool screen and Privacy Center pass the selected axe checks', async ({ page }) => {
   await page.goto('/')
-  const audit = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  const audit = () =>
+    new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect((await audit()).violations).toEqual([])
   await page.getByRole('button', { name: 'Toggle color theme' }).click()
   await page.goto('/#/tool/json-formatter')

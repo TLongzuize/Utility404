@@ -62,7 +62,9 @@ test('temporary files can be undone and only explicit saves survive reload', asy
   await expect(page.getByText('keep.png', { exact: true })).toHaveCount(0)
 })
 
-test('U404-018 clearing confirms exact file scopes and queue entries remain separately managed', async ({ page }) => {
+test('U404-018 clearing confirms exact file scopes and queue entries remain separately managed', async ({
+  page,
+}) => {
   await page.goto('/#/tool/image-resize')
   await page.getByLabel('Choose files', { exact: true }).setInputFiles(raster('from-queue.png'))
   await page.getByRole('button', { name: 'Add to queue' }).click()

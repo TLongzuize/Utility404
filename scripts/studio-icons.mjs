@@ -153,7 +153,8 @@ function lettering(str, x, y, scale = 1) {
     const glyph = font[c]
     if (!glyph) throw Error(c)
     for (let j = 0; j < 5; j++)
-      for (let k = 0; k < 3; k++) if (Number(glyph[j]) & (4 >> k)) d += rect(x + k * scale, y + j * scale, scale, scale)
+      for (let k = 0; k < 3; k++)
+        if (Number(glyph[j]) & (4 >> k)) d += rect(x + k * scale, y + j * scale, scale, scale)
     x += 4 * scale
   }
   return d
@@ -265,7 +266,8 @@ const groups = {
   },
   audio: {
     'audio-convert': swap,
-    'audio-cut': ring(0, 0, 5, 5, 1) + ring(0, 7, 5, 5, 1) + 'M5 3h2v1h2V2h2V0h3v2h-2v2h-2v4h2v2h2v2h-3v-2H9V8H7v1H5z',
+    'audio-cut':
+      ring(0, 0, 5, 5, 1) + ring(0, 7, 5, 5, 1) + 'M5 3h2v1h2V2h2V0h3v2h-2v2h-2v4h2v2h2v2h-3v-2H9V8H7v1H5z',
     'audio-merge': join,
     'audio-compress': inward,
     'audio-volume': 'M0 4h3V2h2V0h2v12H5v-2H3V8H0z' + rect(9, 4, 2, 4) + rect(12, 2, 2, 8),
@@ -349,10 +351,14 @@ const groups = {
   },
   design: {
     'qr-reader': [path(ink, qr), path('#ea2963', rect(0, 5, 14, 2))],
-    'color-converter': [path(blue, rect(0, 2, 8, 8)), path(red, rect(6, 2, 8, 8)), path('#8848b3', rect(6, 2, 2, 8))],
+    'color-converter': [
+      path(blue, rect(0, 2, 8, 8)),
+      path(red, rect(6, 2, 8, 8)),
+      path('#8848b3', rect(6, 2, 2, 8)),
+    ],
     'color-palette': swatches,
-    'css-gradient': ['#351664', '#763398', '#bc4ab2', '#e95d8c', '#ff8352', '#ffad36', '#ffd342'].map((c, i) =>
-      path(c, rect(i * 2, 1, 2, 10)),
+    'css-gradient': ['#351664', '#763398', '#bc4ab2', '#e95d8c', '#ff8352', '#ffad36', '#ffd342'].map(
+      (c, i) => path(c, rect(i * 2, 1, 2, 10)),
     ),
     'css-shadow': [
       path('#8c649d', rect(4, 3, 10, 9)),
@@ -372,7 +378,8 @@ const groups = {
     temperature: 'M5 1h2v6h1v4H2V7h1V1h2z' + ring(9, 0, 5, 5, 1),
     'time-zone': clock,
     'date-difference': ring(0, 1, 14, 11) + rect(4, 5, 6, 2),
-    'age-calculator': 'M1 5h12v5h1v2H0v-2h1zM3 7v1h8V7z' + rect(3, 1, 2, 3) + rect(6, 0, 2, 4) + rect(9, 1, 2, 3),
+    'age-calculator':
+      'M1 5h12v5h1v2H0v-2h1zM3 7v1h8V7z' + rect(3, 1, 2, 3) + rect(6, 0, 2, 4) + rect(9, 1, 2, 3),
     'ratio-calculator': label('1:2'),
     average: label('X') + rect(1, 0, 12, 1),
   },
@@ -381,7 +388,8 @@ function draw(category, mark) {
   const [color, frame] = frames[category]
   const offset = { developer: 7, security: 8, calculators: 3, files: 7, pdf: 8 }[category] ?? 6
   return (
-    frame + `<g transform="translate(5 ${offset})">${typeof mark === 'string' ? path(color, mark) : mark.join('')}</g>`
+    frame +
+    `<g transform="translate(5 ${offset})">${typeof mark === 'string' ? path(color, mark) : mark.join('')}</g>`
   )
 }
 for (const [group, entries] of Object.entries(groups)) {
@@ -415,7 +423,11 @@ symbol(
     .map((c, i) => {
       const x = 1 + (i % 2) * 12,
         y = 1 + Math.floor(i / 2) * 12
-      return path(ink, rect(x, y, 10, 10)) + path(c, rect(x + 2, y + 2, 6, 6)) + path(white, rect(x + 2, y + 2, 3, 1))
+      return (
+        path(ink, rect(x, y, 10, 10)) +
+        path(c, rect(x + 2, y + 2, 6, 6)) +
+        path(white, rect(x + 2, y + 2, 3, 1))
+      )
     })
     .join(''),
 )

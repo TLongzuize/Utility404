@@ -1,4 +1,17 @@
-import { degrees, PDFCheckBox, PDFDict, PDFDocument, PDFDropdown, PDFName, PDFRadioGroup, PDFSignature, PDFTextField, rgb, StandardFonts, type PDFPage } from 'pdf-lib'
+import {
+  degrees,
+  PDFCheckBox,
+  PDFDict,
+  PDFDocument,
+  PDFDropdown,
+  PDFName,
+  PDFRadioGroup,
+  PDFSignature,
+  PDFTextField,
+  rgb,
+  StandardFonts,
+  type PDFPage,
+} from 'pdf-lib'
 import { canvas2d, decodeRaster } from '../engine/raster'
 import { pdfBytes, pdfPages } from '../engine/pdf-pages'
 import type { JobResult, Options, Processor, Report } from '../engine/types'
@@ -10,14 +23,19 @@ import { plainJpeg } from './jpeg'
 import { checkMemory, MemoryLimitError } from '../engine/memory'
 
 const pdfMime = 'application/pdf'
-const range = (options: Options, document: PDFDocument, required = false) => pdfPages(options.pages ?? '', document.getPageCount(), required)
+const range = (options: Options, document: PDFDocument, required = false) =>
+  pdfPages(options.pages ?? '', document.getPageCount(), required)
 
 async function open(file: File) {
   const bytes = await pdfBytes(file)
   try {
     const document = await PDFDocument.load(bytes, { updateMetadata: false, throwOnInvalidObject: true })
     if (!document.getPageCount()) throw new Error('No pages')
-    checkMemory(bytes.byteLength * 3 + document.getPageCount() * 8192 + document.context.enumerateIndirectObjects().length * 512)
+    checkMemory(
+      bytes.byteLength * 3 +
+        document.getPageCount() * 8192 +
+        document.context.enumerateIndirectObjects().length * 512,
+    )
     return document
   } catch (error) {
     if (error instanceof MemoryLimitError) throw error
@@ -27,10 +45,18 @@ async function open(file: File) {
 
 function checkEditable(document: PDFDocument) {
   const forms = document.catalog.lookupMaybe(PDFName.of('AcroForm'), PDFDict)
-  if (forms && (forms.has(PDFName.of('XFA')) || document.getForm().getFields().some(item => item instanceof PDFSignature))) {
+  if (
+    forms &&
+    (forms.has(PDFName.of('XFA')) ||
+      document
+        .getForm()
+        .getFields()
+        .some((item) => item instanceof PDFSignature))
+  ) {
     throw new Error('This tool cannot edit signed PDFs, signature fields or XFA forms.')
   }
-  if (document.catalog.has(PDFName.of('Perms'))) throw new Error('This document has editing permissions or signatures that this tool cannot preserve.')
+  if (document.catalog.has(PDFName.of('Perms')))
+    throw new Error('This document has editing permissions or signatures that this tool cannot preserve.')
 }
 
 async function openForAssembly(file: File, options: Options) {
@@ -59,7 +85,7 @@ async function imagePdf(files: File[], options: Options, report: Report) {
       checkMemory(retained * 3 + file.size * 2 + image.width * image.height * 16)
       const jpeg = mime === 'image/jpeg' ? new Uint8Array(await file.arrayBuffer()) : undefined
       let embedded
-      if (jpeg && await plainJpeg(jpeg)) {
+      if (jpeg && (await plainJpeg(jpeg))) {
         embedded = await document.embedJpg(jpeg)
         retained += jpeg.length
       } else {
@@ -71,14 +97,20 @@ async function imagePdf(files: File[], options: Options, report: Report) {
         retained += image.width * image.height * 4
       }
       checkMemory(retained * 4)
-      const paper: [number, number] = options.paper === 'image' ? [image.width * .75 + margin * 2, image.height * .75 + margin * 2] :
-        options.paper === 'letter' ? [612, 792] : [595.28, 841.89]
+      const paper: [number, number] =
+        options.paper === 'image'
+          ? [image.width * 0.75 + margin * 2, image.height * 0.75 + margin * 2]
+          : options.paper === 'letter'
+            ? [612, 792]
+            : [595.28, 841.89]
       const page = document.addPage(paper)
       const factor = Math.min((paper[0] - 2 * margin) / image.width, (paper[1] - 2 * margin) / image.height)
       const width = image.width * factor
       const height = image.height * factor
       page.drawImage(embedded, { x: (paper[0] - width) / 2, y: (paper[1] - height) / 2, width, height })
-    } finally { image.close() }
+    } finally {
+      image.close()
+    }
     report(index + 1, files.length)
   }
   return save(document, 'images.pdf')
@@ -112,21 +144,29 @@ async function assemble(id: string, files: File[], options: Options, report: Rep
   }
   if (options.portableCopy === 'true' && (id === 'remove-pdf-pages' || id === 'reorder-pdf-pages')) {
     const omit = new Set(selected)
-    const order = id === 'remove-pdf-pages' ? source.getPageIndices().filter(n => !omit.has(n)) : selected
+    const order = id === 'remove-pdf-pages' ? source.getPageIndices().filter((n) => !omit.has(n)) : selected
     if (!order.length) throw new Error('Keep at least one page in the output PDF.')
-    if (id === 'reorder-pdf-pages' && order.length !== source.getPageCount()) throw new Error('Enter every page exactly once to reorder the document.')
+    if (id === 'reorder-pdf-pages' && order.length !== source.getPageCount())
+      throw new Error('Enter every page exactly once to reorder the document.')
     const result = await PDFDocument.create()
     for (const page of await result.copyPages(source, order)) result.addPage(page)
-    return [await save(result, stem(files[0].name) + (id === 'remove-pdf-pages' ? '-pages-removed.pdf' : '-reordered.pdf'))]
+    return [
+      await save(
+        result,
+        stem(files[0].name) + (id === 'remove-pdf-pages' ? '-pages-removed.pdf' : '-reordered.pdf'),
+      ),
+    ]
   }
   if (id === 'remove-pdf-pages') {
-    if (selected.length === source.getPageCount()) throw new Error('Keep at least one page in the output PDF.')
+    if (selected.length === source.getPageCount())
+      throw new Error('Keep at least one page in the output PDF.')
     for (const index of selected.toSorted((a, b) => b - a)) source.removePage(index)
     return [await save(source, `${stem(files[0].name)}-pages-removed.pdf`)]
   }
   if (id === 'reorder-pdf-pages') {
     const original = source.getPages()
-    if (selected.length !== original.length) throw new Error('Enter every page exactly once to reorder the document.')
+    if (selected.length !== original.length)
+      throw new Error('Enter every page exactly once to reorder the document.')
     for (let index = original.length - 1; index >= 0; index--) source.removePage(index)
     for (const index of selected) source.addPage(original[index])
     return [await save(source, `${stem(files[0].name)}-reordered.pdf`)]
@@ -138,9 +178,15 @@ async function assemble(id: string, files: File[], options: Options, report: Rep
 
 function metadata(document: PDFDocument): JobResult {
   const facts: [string, string][] = [
-    ['Pages', String(document.getPageCount())], ['Title', document.getTitle() ?? ''], ['Author', document.getAuthor() ?? ''],
-    ['Subject', document.getSubject() ?? ''], ['Creator', document.getCreator() ?? ''], ['Producer', document.getProducer() ?? ''],
-    ['Keywords', document.getKeywords() ?? ''], ['Created', document.getCreationDate()?.toISOString() ?? ''], ['Modified', document.getModificationDate()?.toISOString() ?? ''],
+    ['Pages', String(document.getPageCount())],
+    ['Title', document.getTitle() ?? ''],
+    ['Author', document.getAuthor() ?? ''],
+    ['Subject', document.getSubject() ?? ''],
+    ['Creator', document.getCreator() ?? ''],
+    ['Producer', document.getProducer() ?? ''],
+    ['Keywords', document.getKeywords() ?? ''],
+    ['Created', document.getCreationDate()?.toISOString() ?? ''],
+    ['Modified', document.getModificationDate()?.toISOString() ?? ''],
   ]
   return { facts, text: facts.map(([key, value]) => `${key}: ${value}`).join('\n') }
 }
@@ -150,7 +196,13 @@ function editMetadata(doc: PDFDocument, options: Options) {
   if (options.title || clear) doc.setTitle(options.title)
   if (options.author || clear) doc.setAuthor(options.author)
   if (options.subject || clear) doc.setSubject(options.subject)
-  if (options.keywords || clear) doc.setKeywords(options.keywords.split(',').map(value => value.trim()).filter(Boolean))
+  if (options.keywords || clear)
+    doc.setKeywords(
+      options.keywords
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean),
+    )
 }
 
 async function useForm(doc: PDFDocument, source: string): Promise<JobResult | undefined> {
@@ -158,14 +210,28 @@ async function useForm(doc: PDFDocument, source: string): Promise<JobResult | un
   const fields = form.getFields()
   if (!fields.length) throw new Error('This document has no supported AcroForm fields.')
   const input: unknown = JSON.parse(source)
-  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Enter a JSON object with field names and values.')
+  if (!input || typeof input !== 'object' || Array.isArray(input))
+    throw new Error('Enter a JSON object with field names and values.')
   const entries = Object.entries(input)
-  if (!entries.length) return { text: JSON.stringify(Object.fromEntries(fields.map(item => {
-    if (item instanceof PDFCheckBox) return [item.getName(), item.isChecked()]
-    if (item instanceof PDFRadioGroup) return [item.getName(), item.getSelected() ?? '']
-    if (item instanceof PDFDropdown) return [item.getName(), item.getSelected().length > 1 ? item.getSelected() : item.getSelected()[0] ?? '']
-    return [item.getName(), item instanceof PDFTextField ? item.getText() ?? '' : null]
-  })), null, 2) }
+  if (!entries.length)
+    return {
+      text: JSON.stringify(
+        Object.fromEntries(
+          fields.map((item) => {
+            if (item instanceof PDFCheckBox) return [item.getName(), item.isChecked()]
+            if (item instanceof PDFRadioGroup) return [item.getName(), item.getSelected() ?? '']
+            if (item instanceof PDFDropdown)
+              return [
+                item.getName(),
+                item.getSelected().length > 1 ? item.getSelected() : (item.getSelected()[0] ?? ''),
+              ]
+            return [item.getName(), item instanceof PDFTextField ? (item.getText() ?? '') : null]
+          }),
+        ),
+        null,
+        2,
+      ),
+    }
   for (const [name, value] of entries) {
     const item = form.getFieldMaybe(name)
     if (!item || item.isReadOnly()) throw new Error(`The field “${name}” is missing or read-only.`)
@@ -173,12 +239,24 @@ async function useForm(doc: PDFDocument, source: string): Promise<JobResult | un
     else if (item instanceof PDFCheckBox && typeof value === 'boolean') {
       if (value) item.check()
       else item.uncheck()
-    } else if (item instanceof PDFRadioGroup && typeof value === 'string' && item.getOptions().includes(value)) item.select(value)
-    else if (item instanceof PDFDropdown && (typeof value === 'string' || Array.isArray(value)) &&
-      (typeof value === 'string' ? [value] : value).every(option => item.getOptions().includes(option))) item.select(value)
+    } else if (
+      item instanceof PDFRadioGroup &&
+      typeof value === 'string' &&
+      item.getOptions().includes(value)
+    )
+      item.select(value)
+    else if (
+      item instanceof PDFDropdown &&
+      (typeof value === 'string' || Array.isArray(value)) &&
+      (typeof value === 'string' ? [value] : value).every((option) => item.getOptions().includes(option))
+    )
+      item.select(value)
     else throw new Error(`The field “${name}” does not support that value.`)
   }
-  const text = entries.flatMap(([, value]) => Array.isArray(value) ? value : [value]).filter(v => typeof v === 'string').join('')
+  const text = entries
+    .flatMap(([, value]) => (Array.isArray(value) ? value : [value]))
+    .filter((v) => typeof v === 'string')
+    .join('')
   const font = /[^ -~\r\n]/.test(text)
     ? await (await import('./pdf-watermark-font')).embedWatermarkFont(doc)
     : await doc.embedFont(StandardFonts.Helvetica)
@@ -186,7 +264,9 @@ async function useForm(doc: PDFDocument, source: string): Promise<JobResult | un
   for (const char of text) {
     const code = char.codePointAt(0)!
     if (char !== '\n' && char !== '\r' && !supported.has(code)) {
-      throw userError('The form font cannot display {code}.', { code: 'U+' + code.toString(16).toUpperCase() })
+      throw userError('The form font cannot display {code}.', {
+        code: 'U+' + code.toString(16).toUpperCase(),
+      })
     }
   }
   for (const [name] of entries) {
@@ -200,10 +280,19 @@ function visibleBottom(page: PDFPage, offset: number) {
   const crop = page.getCropBox()
   const angle = ((page.getRotation().angle % 360) + 360) % 360
   switch (angle) {
-    case 90: return { x: crop.x + crop.width - offset, y: crop.y, rotate: degrees(90), full: crop.height }
-    case 180: return { x: crop.x + crop.width, y: crop.y + crop.height - offset, rotate: degrees(180), full: crop.width }
-    case 270: return { x: crop.x + offset, y: crop.y + crop.height, rotate: degrees(270), full: crop.height }
-    default: return { x: crop.x, y: crop.y + offset, rotate: degrees(0), full: crop.width }
+    case 90:
+      return { x: crop.x + crop.width - offset, y: crop.y, rotate: degrees(90), full: crop.height }
+    case 180:
+      return {
+        x: crop.x + crop.width,
+        y: crop.y + crop.height - offset,
+        rotate: degrees(180),
+        full: crop.width,
+      }
+    case 270:
+      return { x: crop.x + offset, y: crop.y + crop.height, rotate: degrees(270), full: crop.height }
+    default:
+      return { x: crop.x, y: crop.y + offset, rotate: degrees(0), full: crop.width }
   }
 }
 
@@ -212,34 +301,51 @@ async function overlay(id: string, doc: PDFDocument, options: Options, report: R
   const selection = watermark ? range(options, doc) : doc.getPageIndices()
   const text = watermark ? options.watermark.trim().normalize('NFC') : ''
   if (watermark && !text) throw new Error('Enter watermark text.')
-  const codePoints = Array.from(text, character => character.codePointAt(0)!)
+  const codePoints = Array.from(text, (character) => character.codePointAt(0)!)
   let font = await doc.embedFont(StandardFonts.Helvetica)
   const standard = new Set(font.getCharacterSet())
-  if (codePoints.some(code => !standard.has(code))) {
+  if (codePoints.some((code) => !standard.has(code))) {
     try {
       const { embedWatermarkFont } = await import('./pdf-watermark-font')
       font = await embedWatermarkFont(doc)
     } catch {
-      throw new Error('The watermark font could not load. Install the PDF offline pack or reconnect and retry.')
+      throw new Error(
+        'The watermark font could not load. Install the PDF offline pack or reconnect and retry.',
+      )
     }
     const supported = new Set(font.getCharacterSet())
-    const missing = codePoints.find(code => !supported.has(code))
+    const missing = codePoints.find((code) => !supported.has(code))
     if (missing !== undefined) {
-      throw userError('The watermark font cannot display {code}. Remove that character and try again.', { code: `U+${missing.toString(16).toUpperCase().padStart(4, '0')}` })
+      throw userError('The watermark font cannot display {code}. Remove that character and try again.', {
+        code: `U+${missing.toString(16).toUpperCase().padStart(4, '0')}`,
+      })
     }
   }
   const requested = number(options.size, 'font size', 1, 500, false)
   const opacity = watermark ? number(options.opacity, 'opacity', 1, 100) / 100 : 1
-  const start = watermark ? 0 : number(options.start, 'a starting number', 0, Number.MAX_SAFE_INTEGER - selection.length + 1)
+  const start = watermark
+    ? 0
+    : number(options.start, 'a starting number', 0, Number.MAX_SAFE_INTEGER - selection.length + 1)
   for (const [index, pageIndex] of selection.entries()) {
     const page = doc.getPage(pageIndex)
     const label = watermark ? text : String(start + index)
     const crop = page.getCropBox()
-    const base = visibleBottom(page, watermark ? Math.min(crop.width, crop.height) / 2 : Math.min(20, crop.height / 5))
-    const size = Math.min(requested, base.full * .9 / font.widthOfTextAtSize(label, 1))
+    const base = visibleBottom(
+      page,
+      watermark ? Math.min(crop.width, crop.height) / 2 : Math.min(20, crop.height / 5),
+    )
+    const size = Math.min(requested, (base.full * 0.9) / font.widthOfTextAtSize(label, 1))
     const adjustment = (base.full - font.widthOfTextAtSize(label, size)) / 2
-    const radians = base.rotate.angle * Math.PI / 180
-    page.drawText(label, { x: base.x + Math.cos(radians) * adjustment, y: base.y + Math.sin(radians) * adjustment, size, font, opacity, rotate: base.rotate, color: rgb(.18, .21, .26) })
+    const radians = (base.rotate.angle * Math.PI) / 180
+    page.drawText(label, {
+      x: base.x + Math.cos(radians) * adjustment,
+      y: base.y + Math.sin(radians) * adjustment,
+      size,
+      font,
+      opacity,
+      rotate: base.rotate,
+      color: rgb(0.18, 0.21, 0.26),
+    })
     report(index + 1, selection.length)
   }
 }
@@ -250,7 +356,8 @@ export const process: Processor = async (id, { files, options }, report) => {
     return readPdf(id, files[0], options, report)
   }
   if (id === 'image-to-pdf') return { files: [await imagePdf(files, options, report)] }
-  if (['merge-pdf', 'split-pdf', 'extract-pdf-pages', 'remove-pdf-pages', 'reorder-pdf-pages'].includes(id)) return { files: await assemble(id, files, options, report) }
+  if (['merge-pdf', 'split-pdf', 'extract-pdf-pages', 'remove-pdf-pages', 'reorder-pdf-pages'].includes(id))
+    return { files: await assemble(id, files, options, report) }
   const doc = await open(files[0])
   if (id === 'pdf-metadata') return metadata(doc)
   checkEditable(doc)
@@ -264,15 +371,20 @@ export const process: Processor = async (id, { files, options }, report) => {
       }
       break
     }
-    case 'pdf-edit-metadata': editMetadata(doc, options); break
+    case 'pdf-edit-metadata':
+      editMetadata(doc, options)
+      break
     case 'pdf-fill-form': {
       const info = await useForm(doc, options.data)
       if (info) return info
       break
     }
     case 'pdf-page-numbers':
-    case 'pdf-watermark': await overlay(id, doc, options, report); break
-    default: throw new Error('Unknown PDF utility.')
+    case 'pdf-watermark':
+      await overlay(id, doc, options, report)
+      break
+    default:
+      throw new Error('Unknown PDF utility.')
   }
   return { files: [await save(doc, `${stem(files[0].name)}-${id.replace(/^pdf-/, '')}.pdf`)] }
 }

@@ -5,7 +5,11 @@ import { foundationTools } from '../../src/tools/manifests'
 
 const run = (id: string, options: Record<string, string>) => process(id, { options, files: [] }, () => {})
 const examples = [
-  ['json-formatter', { text: '{"huge":9007199254740993,"unicode":"é","empty":[]}', indent: '2' }, '{\n  "huge": 9007199254740993,\n  "unicode": "é",\n  "empty": []\n}'],
+  [
+    'json-formatter',
+    { text: '{"huge":9007199254740993,"unicode":"é","empty":[]}', indent: '2' },
+    '{\n  "huge": 9007199254740993,\n  "unicode": "é",\n  "empty": []\n}',
+  ],
   ['json-minifier', { text: '{ "x": -0, "x": 1e700 }' }, '{"x":-0,"x":1e700}'],
   ['json-validator', { text: '[null,true,42]' }, 'Valid JSON.'],
   ['base64', { text: '你好👋', mode: 'encode' }, '5L2g5aW98J+Riw=='],
@@ -31,7 +35,9 @@ describe('foundation processors', () => {
   test('generates RFC 9562 version 4 UUIDs', async () => {
     const ids = (await run('uuid-generator', { count: '8' })).text?.split('\n') ?? []
     expect(new Set(ids).size).toBe(8)
-    ids.forEach(id => expect(id).toMatch(/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/))
+    ids.forEach((id) =>
+      expect(id).toMatch(/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/),
+    )
   })
   test('rejects malformed JSON, encoding and calendar dates', () => {
     expect(() => run('json-validator', { text: '[' })).toThrow()
@@ -43,7 +49,7 @@ describe('foundation processors', () => {
     expect(safeName('../foo/bar:txt\0')).toBe('_foo_bar_txt_')
     expect(safeName('..')).toBe('output')
   })
-  test.each(foundationTools)('$name has runnable default or sample options', async tool => {
+  test.each(foundationTools)('$name has runnable default or sample options', async (tool) => {
     const result = await run(tool.id, { ...initialOptions(tool.fields), ...tool.sample })
     expect(typeof result.text).toBe('string')
   })

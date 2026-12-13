@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 
 test('responsive overview, keyboard search, worker output and downloads stay local', async ({ page }) => {
   const attemptedExternal: string[] = []
-  await page.context().route('**/*', route => {
+  await page.context().route('**/*', (route) => {
     const request = route.request()
     if (!request.url().startsWith('http://127.0.0.1:4173/') || request.method() !== 'GET') {
       attemptedExternal.push(request.url())
@@ -13,7 +13,9 @@ test('responsive overview, keyboard search, worker output and downloads stay loc
   })
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Everything you need. Nothing to pay.' })).toBeVisible()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    page.viewportSize()!.width,
+  )
   await page.keyboard.press('Control+k')
   const search = page.getByRole('combobox', { name: 'Search by tool name or keyword' })
   await search.fill('json formatter')
@@ -44,7 +46,10 @@ test('invalid data can be corrected and preferences survive a reload', async ({ 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await expect(page.getByRole('button', { name: 'Favorite JSON Validator' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Favorite JSON Validator' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   if (page.viewportSize()!.width <= 920) await page.getByRole('button', { name: 'Open navigation' }).click()
   await page.getByRole('link', { name: 'Privacy Center' }).first().click()
   await page.getByRole('button', { name: 'Clear history' }).click()

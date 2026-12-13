@@ -7,7 +7,8 @@ export const catalogStrings: Record<string, string> = {
   'Convert Unix seconds or milliseconds to UTC, and back.':
     'Đổi thời gian Unix (giây hoặc mili giây) sang UTC và ngược lại.',
   'Generate random, standards-based version 4 UUIDs.': 'Tạo UUID ngẫu nhiên theo chuẩn phiên bản 4.',
-  'Count words, characters, lines and estimated reading time.': 'Đếm từ, ký tự, dòng và ước tính thời gian đọc.',
+  'Count words, characters, lines and estimated reading time.':
+    'Đếm từ, ký tự, dòng và ước tính thời gian đọc.',
   'Switch between uppercase, lowercase, title case and more.':
     'Đổi chữ hoa, chữ thường, viết hoa tiêu đề và các kiểu khác.',
   'Keep the first occurrence of each unique line.': 'Chỉ giữ lần xuất hiện đầu tiên của mỗi dòng.',
@@ -20,7 +21,8 @@ export const catalogStrings: Record<string, string> = {
   'Inspect code points and UTF-8 bytes for any character.': 'Xem điểm mã và các byte UTF-8 của từng ký tự.',
   'Convert one or many images to PNG, JPEG or WebP.': 'Đổi một hoặc nhiều ảnh sang PNG, JPEG hoặc WebP.',
   'Crop an image using pixel coordinates.': 'Cắt ảnh theo tọa độ điểm ảnh.',
-  'Rotate by right angles or flip any number of images.': 'Xoay ảnh theo góc vuông hoặc lật nhiều ảnh cùng lúc.',
+  'Rotate by right angles or flip any number of images.':
+    'Xoay ảnh theo góc vuông hoặc lật nhiều ảnh cùng lúc.',
   'Inspect dimensions, EXIF and other embedded tags.': 'Xem kích thước, EXIF và các thẻ nhúng khác.',
   'Export fresh PNG files without the original embedded metadata.':
     'Xuất PNG mới và bỏ siêu dữ liệu nhúng của ảnh gốc.',
@@ -33,25 +35,32 @@ export const catalogStrings: Record<string, string> = {
   'Arrange your images on a customizable grid.': 'Sắp xếp ảnh theo lưới tùy chỉnh.',
   'Encode a raster image as a Base64 data URL.': 'Mã hóa ảnh bitmap thành URL dữ liệu Base64.',
   'Decode and download an image from Base64 or a data URL.': 'Giải mã và tải ảnh từ Base64 hoặc URL dữ liệu.',
-  'Create a multi-size ICO and a 180 px PNG from your image.': 'Tạo ICO nhiều kích thước và PNG 180 px từ ảnh.',
+  'Create a multi-size ICO and a 180 px PNG from your image.':
+    'Tạo ICO nhiều kích thước và PNG 180 px từ ảnh.',
   'Rotate selected pages in right-angle increments.': 'Xoay các trang đã chọn theo bội số của 90°.',
   'Render a selected page as a previewable PNG.': 'Xem trước một trang dưới dạng PNG.',
   'Place sequential page numbers at the bottom of each page.': 'Đánh số thứ tự ở chân mỗi trang.',
-  'Read page count, title, author, creator and dates.': 'Xem số trang, tiêu đề, tác giả, phần mềm tạo và ngày tháng.',
+  'Read page count, title, author, creator and dates.':
+    'Xem số trang, tiêu đề, tác giả, phần mềm tạo và ngày tháng.',
   'Inspect supported form fields and fill them from JSON.': 'Xem các trường hỗ trợ và điền biểu mẫu từ JSON.',
   'Decode supported recordings and export PCM WAV.': 'Giải mã bản ghi được hỗ trợ và xuất PCM WAV.',
   'Keep an exact time range from each recording.': 'Giữ lại một khoảng thời gian cụ thể trong mỗi bản ghi.',
-  'Join recordings with matching sample rates and channels.': 'Ghép bản ghi có cùng tần số lấy mẫu và số kênh.',
+  'Join recordings with matching sample rates and channels.':
+    'Ghép bản ghi có cùng tần số lấy mẫu và số kênh.',
   'Downsample audio and optionally mix it to mono for a smaller PCM file.':
     'Giảm tần số lấy mẫu và có thể trộn về mono để giảm dung lượng PCM.',
   'Increase or decrease audio gain in decibels.': 'Tăng hoặc giảm âm lượng theo decibel.',
   'Apply linear fade-in and fade-out envelopes.': 'Tăng dần âm đầu và giảm dần âm cuối theo đường thẳng.',
   'Change playback speed and pitch together.': 'Thay đổi đồng thời tốc độ và cao độ.',
-  'Adjust peak level to a target without changing dynamics.': 'Đưa mức đỉnh về giá trị mong muốn, giữ nguyên dải động.',
-  'Visualize the amplitude envelope and download it as PNG.': 'Hiển thị đường bao biên độ và tải dưới dạng PNG.',
-  'Inspect decoded duration, channels and sample rate.': 'Xem thời lượng, số kênh và tần số lấy mẫu sau giải mã.',
+  'Adjust peak level to a target without changing dynamics.':
+    'Đưa mức đỉnh về giá trị mong muốn, giữ nguyên dải động.',
+  'Visualize the amplitude envelope and download it as PNG.':
+    'Hiển thị đường bao biên độ và tải dưới dạng PNG.',
+  'Inspect decoded duration, channels and sample rate.':
+    'Xem thời lượng, số kênh và tần số lấy mẫu sau giải mã.',
   'Remove quiet samples from the start and end.': 'Cắt khoảng lặng ở đầu và cuối bản ghi.',
-  'Mix channels to mono or duplicate mono as stereo.': 'Trộn các kênh về mono hoặc nhân đôi mono thành stereo.',
+  'Mix channels to mono or duplicate mono as stereo.':
+    'Trộn các kênh về mono hoặc nhân đôi mono thành stereo.',
   'Read playback duration, dimensions, detected container and declared MIME type.':
     'Xem thời lượng, kích thước, định dạng vùng chứa và kiểu MIME khai báo.',
   'Package files in a ZIP archive. Duplicate names stay distinct.':
@@ -60,11 +69,14 @@ export const catalogStrings: Record<string, string> = {
     'Xem tên, dung lượng và trạng thái mã hóa mà không cần giải nén.',
   'Validate and download the files in a ZIP archive.': 'Kiểm tra và tải các tệp trong gói ZIP.',
   'Compare bytes and find the first difference.': 'So sánh từng byte và tìm vị trí khác nhau đầu tiên.',
-  'Apply a common base name and sequence to a group of files.': 'Đặt tên chung kèm số thứ tự cho một nhóm tệp.',
+  'Apply a common base name and sequence to a group of files.':
+    'Đặt tên chung kèm số thứ tự cho một nhóm tệp.',
   'Sort files by size and inspect individual and total bytes.':
     'Sắp xếp theo dung lượng, xem số byte từng tệp và tổng cộng.',
-  'Group matching files by size and SHA-256 digest.': 'Nhóm tệp trùng nhau theo dung lượng và mã băm SHA-256.',
-  'Inspect header bytes and identify recognizable file formats.': 'Kiểm tra các byte đầu để nhận diện định dạng tệp.',
+  'Group matching files by size and SHA-256 digest.':
+    'Nhóm tệp trùng nhau theo dung lượng và mã băm SHA-256.',
+  'Inspect header bytes and identify recognizable file formats.':
+    'Kiểm tra các byte đầu để nhận diện định dạng tệp.',
   'Read filename, declared type, size and browser modification time.':
     'Xem tên, kiểu khai báo, dung lượng và thời gian sửa theo trình duyệt.',
   'Export the exact bytes of a file as Base64 text.': 'Xuất chính xác các byte của tệp dưới dạng Base64.',
@@ -84,20 +96,24 @@ export const catalogStrings: Record<string, string> = {
     'Xác thực văn bản bằng khóa bí mật với HMAC-SHA-256 hoặc SHA-512.',
   'Protect local files with a passphrase and authenticated AES-GCM.':
     'Bảo vệ tệp bằng cụm mật khẩu và mã hóa có xác thực AES-GCM.',
-  'Recover original bytes from a Utility404 AES-GCM envelope.': 'Khôi phục dữ liệu gốc từ tệp AES-GCM của Utility404.',
+  'Recover original bytes from a Utility404 AES-GCM envelope.':
+    'Khôi phục dữ liệu gốc từ tệp AES-GCM của Utility404.',
   'Explore nested objects and arrays, with original number tokens preserved.':
     'Duyệt đối tượng và mảng lồng nhau, giữ nguyên cách viết số.',
-  'Convert an array of objects into spreadsheet-friendly CSV.': 'Chuyển mảng đối tượng sang CSV dùng cho bảng tính.',
+  'Convert an array of objects into spreadsheet-friendly CSV.':
+    'Chuyển mảng đối tượng sang CSV dùng cho bảng tính.',
   'Turn CSV rows into JSON objects using the header row.':
     'Dùng hàng tiêu đề để chuyển các dòng CSV thành đối tượng JSON.',
   'Format YAML or convert between YAML and JSON.': 'Định dạng YAML hoặc chuyển đổi giữa YAML và JSON.',
   'Validate XML and optionally format markup with indentation.': 'Kiểm tra XML và tùy chọn thụt lề các thẻ.',
   'Format HTML source locally with adjustable indentation.':
     'Định dạng mã HTML trên thiết bị với mức thụt lề tùy chọn.',
-  'Format CSS source locally with adjustable indentation.': 'Định dạng mã CSS trên thiết bị với mức thụt lề tùy chọn.',
+  'Format CSS source locally with adjustable indentation.':
+    'Định dạng mã CSS trên thiết bị với mức thụt lề tùy chọn.',
   'Format JavaScript source locally with adjustable indentation.':
     'Định dạng mã JavaScript trên thiết bị với mức thụt lề tùy chọn.',
-  'Format SQL source locally with adjustable indentation.': 'Định dạng mã SQL trên thiết bị với mức thụt lề tùy chọn.',
+  'Format SQL source locally with adjustable indentation.':
+    'Định dạng mã SQL trên thiết bị với mức thụt lề tùy chọn.',
   'Find JavaScript regex matches and inspect captured groups.':
     'Tìm kết quả khớp biểu thức chính quy JavaScript và xem nhóm bắt được.',
   'Compare two inputs and read a unified line-by-line patch.':
@@ -113,7 +129,8 @@ export const catalogStrings: Record<string, string> = {
     'Đảo thứ tự ký tự Unicode, giữ nguyên các cụm ký tự kết hợp.',
   'Normalize Unicode to NFC, NFD, NFKC or NFKD.': 'Chuẩn hóa Unicode về NFC, NFD, NFKC hoặc NFKD.',
   'Generate complete placeholder paragraphs for layouts.': 'Tạo đoạn văn mẫu để thử bố cục.',
-  'Inspect UTF-8 bytes as hexadecimal or decode them to text.': 'Xem byte UTF-8 ở dạng hex hoặc giải mã thành văn bản.',
+  'Inspect UTF-8 bytes as hexadecimal or decode them to text.':
+    'Xem byte UTF-8 ở dạng hex hoặc giải mã thành văn bản.',
   'Compute a SHA-256 or SHA-512 digest of UTF-8 text.': 'Tính mã băm SHA-256 hoặc SHA-512 của văn bản UTF-8.',
   'Generate cryptographic random bytes as hexadecimal or Base64.':
     'Tạo byte ngẫu nhiên an toàn ở dạng hex hoặc Base64.',
@@ -125,7 +142,8 @@ export const catalogStrings: Record<string, string> = {
   'Compose a box shadow with offsets, blur, spread and transparency.':
     'Tạo bóng hộp với độ lệch, độ mờ, độ lan và độ trong suốt tùy chọn.',
   'Measure the WCAG contrast ratio of two opaque colors.': 'Đo tỷ lệ tương phản WCAG của hai màu đục.',
-  'Simplify a rectangle’s ratio and find its scaled height.': 'Rút gọn tỷ lệ khung hình và tính chiều cao theo tỷ lệ.',
+  'Simplify a rectangle’s ratio and find its scaled height.':
+    'Rút gọn tỷ lệ khung hình và tính chiều cao theo tỷ lệ.',
   'Inspect a URL’s origin, path, fragment and query parameters.':
     'Xem nguồn gốc, đường dẫn, đoạn neo và tham số truy vấn của URL.',
   'Set, append or delete a query parameter on a URL.': 'Đặt, thêm hoặc xóa tham số truy vấn trên URL.',
@@ -134,10 +152,12 @@ export const catalogStrings: Record<string, string> = {
   'Calculate a percentage, a share of a total or percentage change.':
     'Tính phần trăm, tỷ trọng trong tổng hoặc phần trăm thay đổi.',
   'Convert length, mass and time between standard units.': 'Đổi đơn vị độ dài, khối lượng và thời gian.',
-  'Convert between bits, bytes and decimal or binary units.': 'Đổi bit, byte và các đơn vị thập phân hoặc nhị phân.',
+  'Convert between bits, bytes and decimal or binary units.':
+    'Đổi bit, byte và các đơn vị thập phân hoặc nhị phân.',
   'Convert Celsius, Fahrenheit and Kelvin.': 'Chuyển đổi giữa độ C, độ F và Kelvin.',
   'Display an ISO timestamp in an IANA time zone.': 'Hiển thị thời điểm ISO theo múi giờ IANA.',
-  'Count signed calendar days and weeks between two dates.': 'Tính chênh lệch ngày và tuần có dấu giữa hai mốc.',
+  'Count signed calendar days and weeks between two dates.':
+    'Tính chênh lệch ngày và tuần có dấu giữa hai mốc.',
   'Calculate calendar age in years, months and days.': 'Tính tuổi theo năm, tháng và ngày.',
   'Find the lowest terms of a ratio of two whole numbers.': 'Rút gọn tỷ số của hai số nguyên không âm.',
   'Calculate mean, median, minimum and maximum for a list of numbers.':

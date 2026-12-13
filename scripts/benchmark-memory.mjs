@@ -15,18 +15,31 @@ export async function workerMemory(browser, scope) {
     if (!current || pending.has(worker)) return
     const id = ++next
     pending.set(worker, { id, reading: current })
-    void session.send('Target.sendMessageToTarget', { sessionId: worker, message: JSON.stringify({ id, method: 'Runtime.getHeapUsage' }) })
+    void session
+      .send('Target.sendMessageToTarget', {
+        sessionId: worker,
+        message: JSON.stringify({ id, method: 'Runtime.getHeapUsage' }),
+      })
       .catch(() => pending.delete(worker))
   }
 
   session.on('Target.targetCreated', ({ targetInfo }) => {
-    if (!current || targetInfo.type !== 'worker' || (targetInfo.url && !targetInfo.url.startsWith(scope))) return
-    void session.send('Target.attachToTarget', { targetId: targetInfo.targetId, flatten: false }).then(({ sessionId }) => {
-      workers.add(sessionId)
-      sample(sessionId)
-    }).catch(() => { /* Short jobs can exit before the debugger can attach. */ })
+    if (!current || targetInfo.type !== 'worker' || (targetInfo.url && !targetInfo.url.startsWith(scope)))
+      return
+    void session
+      .send('Target.attachToTarget', { targetId: targetInfo.targetId, flatten: false })
+      .then(({ sessionId }) => {
+        workers.add(sessionId)
+        sample(sessionId)
+      })
+      .catch(() => {
+        /* Short jobs can exit before the debugger can attach. */
+      })
   })
-  session.on('Target.detachedFromTarget', ({ sessionId }) => { workers.delete(sessionId); pending.delete(sessionId) })
+  session.on('Target.detachedFromTarget', ({ sessionId }) => {
+    workers.delete(sessionId)
+    pending.delete(sessionId)
+  })
   session.on('Target.receivedMessageFromTarget', ({ sessionId, message }) => {
     const response = JSON.parse(message)
     const sample = pending.get(sessionId)
@@ -38,14 +51,20 @@ export async function workerMemory(browser, scope) {
   })
   await session.send('Target.setDiscoverTargets', { discover: true })
   return {
-    start() { current = { max: null, samples: 0 } },
-    sample() { for (const worker of workers) sample(worker) },
+    start() {
+      current = { max: null, samples: 0 }
+    },
+    sample() {
+      for (const worker of workers) sample(worker)
+    },
     stop() {
       const result = current
       current = undefined
       return { workerJSHeapPeakBytes: result.max, workerHeapSamples: result.samples }
     },
-    async close() { await session.detach() },
+    async close() {
+      await session.detach()
+    },
   }
 }
 
@@ -67,7 +86,10 @@ export async function browserTreePss(pid) {
   for (const processId of pids) {
     const rollup = await readFile(`/proc/${processId}/smaps_rollup`, 'utf8').catch(() => '')
     const match = /^Pss:\s+(\d+)\s+kB$/m.exec(rollup)
-    if (match) { bytes += Number(match[1]) * 1024; count++ }
+    if (match) {
+      bytes += Number(match[1]) * 1024
+      count++
+    }
   }
   return count ? { bytes, processesSampled: count, processesSeen: pids.size } : null
 }

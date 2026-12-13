@@ -1,22 +1,45 @@
 import { useEffect, useState } from 'react'
 
 export type Theme = 'light' | 'dark' | 'system'
-export type Settings = { theme: Theme; favorites: string[]; recent: string[]; rememberRecent: boolean; presets: Record<string, Record<string, string>> }
+export type Settings = {
+  theme: Theme
+  favorites: string[]
+  recent: string[]
+  rememberRecent: boolean
+  presets: Record<string, Record<string, string>>
+}
 export const storageKey = 'utility404.settings'
-export const defaults: Settings = { theme: 'system', favorites: [], recent: [], rememberRecent: true, presets: {} }
+export const defaults: Settings = {
+  theme: 'system',
+  favorites: [],
+  recent: [],
+  rememberRecent: true,
+  presets: {},
+}
 
 export function getSettings(): Settings {
   try {
     const raw = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
-    const strings = (value: unknown) => Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+    const strings = (value: unknown) =>
+      Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
     return {
       theme: ['light', 'dark', 'system'].includes(raw.theme) ? raw.theme : 'system',
       favorites: strings(raw.favorites),
       recent: strings(raw.recent),
       rememberRecent: raw.rememberRecent !== false,
-      presets: Object.fromEntries(Object.entries(raw.presets ?? {}).filter(([id, fields]) =>
-        /^[a-z0-9-]+$/.test(id) && fields && typeof fields === 'object' && !Array.isArray(fields),
-      ).map(([id, fields]) => [id, Object.fromEntries(Object.entries(fields as object).filter(([, value]) => typeof value === 'string'))])),
+      presets: Object.fromEntries(
+        Object.entries(raw.presets ?? {})
+          .filter(
+            ([id, fields]) =>
+              /^[a-z0-9-]+$/.test(id) && fields && typeof fields === 'object' && !Array.isArray(fields),
+          )
+          .map(([id, fields]) => [
+            id,
+            Object.fromEntries(
+              Object.entries(fields as object).filter(([, value]) => typeof value === 'string'),
+            ),
+          ]),
+      ),
     }
   } catch {
     return defaults
@@ -33,7 +56,8 @@ export function useSettings() {
     }
     const media = matchMedia('(prefers-color-scheme: dark)')
     const apply = () => {
-      document.documentElement.dataset.theme = settings.theme === 'system' ? media.matches ? 'dark' : 'light' : settings.theme
+      document.documentElement.dataset.theme =
+        settings.theme === 'system' ? (media.matches ? 'dark' : 'light') : settings.theme
     }
     apply()
     media.addEventListener('change', apply)

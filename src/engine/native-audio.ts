@@ -19,7 +19,8 @@ export async function prepareAudio(job: Job, signal: AbortSignal): Promise<Job> 
         native.push(null)
         continue
       }
-      if (typeof AudioContext === 'undefined') throw new Error('Browser-native audio decoding is unavailable. Try a PCM WAV input.')
+      if (typeof AudioContext === 'undefined')
+        throw new Error('Browser-native audio decoding is unavailable. Try a PCM WAV input.')
       context ??= new AudioContext()
       let buffer: AudioBuffer
       try {
@@ -29,12 +30,20 @@ export async function prepareAudio(job: Job, signal: AbortSignal): Promise<Job> 
         signal.throwIfAborted()
       } catch {
         signal.throwIfAborted()
-        throw userError('Cannot decode {file}. This browser does not recognize the recording codec or the file is damaged.', { file: file.name })
+        throw userError(
+          'Cannot decode {file}. This browser does not recognize the recording codec or the file is damaged.',
+          { file: file.name },
+        )
       }
       const bytes = buffer.length * buffer.numberOfChannels * 4
       decoded += bytes
       checkMemory(decoded + bytes * 2)
-      native.push({ sampleRate: buffer.sampleRate, tracks: Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index).slice()) })
+      native.push({
+        sampleRate: buffer.sampleRate,
+        tracks: Array.from({ length: buffer.numberOfChannels }, (_, index) =>
+          buffer.getChannelData(index).slice(),
+        ),
+      })
     }
   } finally {
     signal.removeEventListener('abort', close)

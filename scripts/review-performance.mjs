@@ -34,7 +34,10 @@ async function sample(server) {
         await document.fonts.ready
         await Promise.all([...document.images].map((img) => img.decode()))
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
-        const entries = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+        const entries = [
+          ...performance.getEntriesByType('navigation'),
+          ...performance.getEntriesByType('resource'),
+        ]
         return {
           settledMs: Math.round(performance.now()),
           firstContentfulPaintMs: performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
@@ -63,7 +66,13 @@ try {
       data[index ? 'studio' : 'r4'].push(await sample(servers[index]))
     }
   }
-  console.log(JSON.stringify({ browser: browser.version(), profile, network, cpuRate: 4, oldSpaceMiB: 128, data }, null, 2))
+  console.log(
+    JSON.stringify(
+      { browser: browser.version(), profile, network, cpuRate: 4, oldSpaceMiB: 128, data },
+      null,
+      2,
+    ),
+  )
 } finally {
   await browser.close()
   await Promise.all(servers.map((server) => server.close()))

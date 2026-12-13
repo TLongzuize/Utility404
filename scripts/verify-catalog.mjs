@@ -12,15 +12,27 @@ const output = process.argv[2] ?? 'release/catalog.json'
 const root = process.argv[3] ?? 'dist'
 const profile = process.argv[4] ?? 'chromium'
 const offline = process.argv.includes('--offline')
-const engine = new Map([['chromium', chromium], ['mobile', chromium], ['firefox', firefox], ['webkit', webkit]]).get(profile)
+const engine = new Map([
+  ['chromium', chromium],
+  ['mobile', chromium],
+  ['firefox', firefox],
+  ['webkit', webkit],
+]).get(profile)
 assert(engine, 'Expected chromium, mobile, firefox or webkit')
-const fixture = async (name, mimeType) => ({ name, mimeType, buffer: await readFile('tests/fixtures/' + name) })
+const fixture = async (name, mimeType) => ({
+  name,
+  mimeType,
+  buffer: await readFile('tests/fixtures/' + name),
+})
 const png = await fixture('audit-red-alpha.png', 'image/png')
 const wav = await fixture('audit-tone.wav', 'audio/wav')
 const movie = await fixture('audit-red-blue.webm', 'video/webm')
 const pages = await fixture('audit-pages.pdf', 'application/pdf')
 const doc = await PDFDocument.create()
-doc.getForm().createTextField('note').addToPage(doc.addPage([240, 240]), { x: 15, y: 20, width: 160, height: 30 })
+doc
+  .getForm()
+  .createTextField('note')
+  .addToPage(doc.addPage([240, 240]), { x: 15, y: 20, width: 160, height: 30 })
 const form = { name: 'fields.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) }
 const data = { name: 'input.txt', mimeType: 'text/plain', buffer: Buffer.from('Hello Utility404') }
 const secret = randomUUID()
@@ -41,12 +53,20 @@ function inputs(id) {
   if (id.includes('pdf')) return pages
   if (id.startsWith('video-')) return movie
   const file = id.startsWith('audio-') ? wav : id.startsWith('image-') || id === 'favicon' ? png : data
-  return ['image-collage', 'image-compare', 'audio-merge', 'file-duplicates', 'file-compare', 'file-join'].includes(id)
-    ? [file, { ...file, name: 'second' + extname(file.name) }] : file
+  return [
+    'image-collage',
+    'image-compare',
+    'audio-merge',
+    'file-duplicates',
+    'file-compare',
+    'file-join',
+  ].includes(id)
+    ? [file, { ...file, name: 'second' + extname(file.name) }]
+    : file
 }
 
 async function configure(page, id) {
-  const field = label => page.getByLabel(label).first()
+  const field = (label) => page.getByLabel(label).first()
   const sample = page.getByRole('button', { name: 'Try an example' })
   if (await sample.count()) await sample.click()
   const choose = page.locator('input.file-input')
@@ -57,9 +77,13 @@ async function configure(page, id) {
   }
   if (id.endsWith('-watermark')) await field('Watermark text').fill('Utility404')
   if (id === 'file-integrity') await field('Expected checksum').fill(digest)
-  if (['file-encrypt', 'file-decrypt', 'hmac-generator'].includes(id)) await page.locator('form input[type=password]').fill(secret)
+  if (['file-encrypt', 'file-decrypt', 'hmac-generator'].includes(id))
+    await page.locator('form input[type=password]').fill(secret)
   if (['remove-pdf-pages', 'extract-pdf-pages', 'reorder-pdf-pages'].includes(id)) {
-    await page.locator('form .control-grid input').first().fill(id === 'reorder-pdf-pages' ? '2,1' : '1')
+    await page
+      .locator('form .control-grid input')
+      .first()
+      .fill(id === 'reorder-pdf-pages' ? '2,1' : '1')
   }
   const values = {
     'pdf-fill-form': '{"note":"local"}',
@@ -77,22 +101,32 @@ async function verify(page, id, button) {
   const buffer = await readFile(await download.path())
   const extension = extname(name).toLowerCase()
   assert(buffer.length > 0 && !/[/\\]/.test(name))
-  if (['file-decrypt', 'base64-file', 'zip-extract', 'file-rename', 'file-split'].includes(id)) assert(buffer.equals(data.buffer))
+  if (['file-decrypt', 'base64-file', 'zip-extract', 'file-rename', 'file-split'].includes(id))
+    assert(buffer.equals(data.buffer))
   if (id === 'file-join') assert(buffer.equals(Buffer.concat([data.buffer, data.buffer])))
   if (id === 'base64-image') assert(buffer.equals(png.buffer))
   if (extension === '.pdf') {
     const pdf = await PDFDocument.load(buffer)
-    const counts = { 'merge-pdf': 4, 'image-to-pdf': 1, 'pdf-fill-form': 1, 'split-pdf': 1, 'extract-pdf-pages': 1, 'remove-pdf-pages': 1 }
+    const counts = {
+      'merge-pdf': 4,
+      'image-to-pdf': 1,
+      'pdf-fill-form': 1,
+      'split-pdf': 1,
+      'extract-pdf-pages': 1,
+      'remove-pdf-pages': 1,
+    }
     assert.equal(pdf.getPageCount(), counts[id] ?? 2)
     if (id === 'pdf-fill-form') assert.equal(pdf.getForm().getTextField('note').getText(), 'local')
   } else if (['.png', '.jpeg', '.jpg', '.webp'].includes(extension)) {
-    const dims = await page.evaluate(async bytes => {
-      const image = await createImageBitmap(new Blob([Uint8Array.from(atob(bytes), ch => ch.charCodeAt(0))]))
+    const dims = await page.evaluate(async (bytes) => {
+      const image = await createImageBitmap(
+        new Blob([Uint8Array.from(atob(bytes), (ch) => ch.charCodeAt(0))]),
+      )
       const size = [image.width, image.height]
       image.close()
       return size
     }, buffer.toString('base64'))
-    assert(dims.every(n => n > 0))
+    assert(dims.every((n) => n > 0))
     if (id === 'image-crop') assert.deepEqual(dims, [4, 4])
   } else if (extension === '.wav') {
     assert.equal(buffer.toString('ascii', 0, 4), 'RIFF')
@@ -101,7 +135,9 @@ async function verify(page, id, button) {
   } else if (extension === '.ico') assert.equal(buffer.readUInt32LE(0), 65536)
   else if (extension === '.u404') assert.equal(buffer.toString('ascii', 0, 8), 'U404AES1')
   else if (extension === '.zip') assert.equal(buffer.readUInt32LE(0), 0x04034b50)
-  else if (!['file-decrypt', 'base64-file', 'zip-extract', 'file-rename', 'file-split', 'file-join'].includes(id)) {
+  else if (
+    !['file-decrypt', 'base64-file', 'zip-extract', 'file-rename', 'file-split', 'file-join'].includes(id)
+  ) {
     const text = new TextDecoder('utf-8', { fatal: true }).decode(buffer)
     assert(text.trim().length > 0)
     if (extension === '.json') JSON.parse(text)
@@ -115,7 +151,12 @@ async function verify(page, id, button) {
     if (await displayed.count()) assert.equal(text.replaceAll('\r\n', '\n'), await displayed.inputValue())
   }
   if (['qr-generator', 'file-encrypt', 'zip-create'].includes(id)) {
-    const mimeType = id === 'qr-generator' ? 'image/png' : id === 'zip-create' ? 'application/zip' : 'application/octet-stream'
+    const mimeType =
+      id === 'qr-generator'
+        ? 'image/png'
+        : id === 'zip-create'
+          ? 'application/zip'
+          : 'application/octet-stream'
     saved.set(id, { name, mimeType, buffer })
   }
   return { extension, bytes: buffer.length }
@@ -124,12 +165,17 @@ async function verify(page, id, button) {
 try {
   const page = await browser.newPage({
     ...(profile === 'mobile' ? devices['Pixel 7'] : {}),
-    serviceWorkers: 'allow', reducedMotion: 'reduce',
+    serviceWorkers: 'allow',
+    reducedMotion: 'reduce',
   })
   page.setDefaultTimeout(10000)
-  page.on('pageerror', error => problems.push(error.name))
-  page.context().on('request', request => {
-    if (/^https?:/.test(request.url()) && (!request.url().startsWith(server.url) || request.method() !== 'GET')) problems.push('Unexpected request')
+  page.on('pageerror', (error) => problems.push(error.name))
+  page.context().on('request', (request) => {
+    if (
+      /^https?:/.test(request.url()) &&
+      (!request.url().startsWith(server.url) || request.method() !== 'GET')
+    )
+      problems.push('Unexpected request')
   })
   if (offline) {
     await page.goto(server.url + '#/settings?section=offline')
@@ -140,7 +186,9 @@ try {
   await page.goto(server.url + '#/tools')
   if (offline) await page.reload()
   await page.locator('.tool-card-link').last().waitFor()
-  const ids = await page.locator('.tool-card-link').evaluateAll(links => links.map(link => link.hash.slice(7)))
+  const ids = await page
+    .locator('.tool-card-link')
+    .evaluateAll((links) => links.map((link) => link.hash.slice(7)))
   assert.equal(new Set(ids).size, 121)
   for (const id of ids) {
     try {
@@ -156,15 +204,26 @@ try {
       for (const button of await controls.all()) downloads.push(await verify(page, id, button))
       results.push({ id, downloads, passed: true })
     } catch (error) {
-      console.log(id, error.name, error.stack?.split('\n').find(line => line.includes('verify-catalog.mjs')))
+      console.log(
+        id,
+        error.name,
+        error.stack?.split('\n').find((line) => line.includes('verify-catalog.mjs')),
+      )
       results.push({ id, passed: false, error: error.name })
     }
   }
-  const passed = results.filter(r => r.passed).length
+  const passed = results.filter((r) => r.passed).length
   const downloads = results.reduce((sum, r) => sum + (r.downloads?.length ?? 0), 0)
   console.log({ passed, downloads, problems })
   await mkdir(dirname(output), { recursive: true })
-  await writeFile(output, JSON.stringify({ profile, offline, version: browser.version(), passed, downloads, problems, results }, null, 2))
+  await writeFile(
+    output,
+    JSON.stringify(
+      { profile, offline, version: browser.version(), passed, downloads, problems, results },
+      null,
+      2,
+    ),
+  )
   assert.deepEqual(problems, [])
   assert.equal(passed, 121)
 } finally {

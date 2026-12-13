@@ -3,7 +3,12 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export function matchesReleaseTag(version, tag) {
-  if (typeof version !== 'string' || typeof tag !== 'string' || !/^\d+\.\d+\.\d+(?:-[a-z\d.-]+)?$/i.test(version)) return false
+  if (
+    typeof version !== 'string' ||
+    typeof tag !== 'string' ||
+    !/^\d+\.\d+\.\d+(?:-[a-z\d.-]+)?$/i.test(version)
+  )
+    return false
   const base = `v${version}`
   return tag === base || (tag.startsWith(`${base}-`) && /^r[1-9]\d*$/.test(tag.slice(base.length + 1)))
 }
@@ -18,7 +23,13 @@ export function writeJson(value) {
 }
 
 export function safeMember(path) {
-  return /^[a-zA-Z\d_.@/-]+$/.test(path) && path.replace(/\/$/, '').split('/').every(part => part && part !== '..' && part !== '.')
+  return (
+    /^[a-zA-Z\d_.@/-]+$/.test(path) &&
+    path
+      .replace(/\/$/, '')
+      .split('/')
+      .every((part) => part && part !== '..' && part !== '.')
+  )
 }
 
 export async function inventory(path) {
@@ -29,7 +40,7 @@ export async function inventory(path) {
     const full = join(entry.parentPath, entry.name)
     const relative = full.slice(path.length + 1).replaceAll('\\', '/')
     if (!entry.isFile() || !safeMember(relative)) throw new Error(`Unsafe release member ${relative}`)
-    files.push({ path: relative, ...await fileDigest(full) })
+    files.push({ path: relative, ...(await fileDigest(full)) })
   }
-  return files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0)
+  return files.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
 }

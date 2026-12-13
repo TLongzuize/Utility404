@@ -10,7 +10,8 @@ const paths = {
   external: 'M5 2h9v9h-2V6h-1v2H9v2H7v2H5v2H2v-3h2V9h2V7h2V5h2V4H5z',
   menu: 'M1 2h14v2H1zM1 7h14v2H1zM1 12h14v2H1z',
   sidebar: 'M1 1h14v14H1zM3 3v10h2V3zM7 3v10h6V3z',
-  search: 'M4 1h5v1h2v2h1v5h-1v1h1v1h2v2h1v2h-2v-1h-2v-2h-1v-1H9v1H4v-1H2V9H1V4h1V2h2zM4 3v1H3v5h1v1h5V9h1V4H9V3z',
+  search:
+    'M4 1h5v1h2v2h1v5h-1v1h1v1h2v2h1v2h-2v-1h-2v-2h-1v-1H9v1H4v-1H2V9H1V4h1V2h2zM4 3v1H3v5h1v1h5V9h1V4H9V3z',
   info: circle + 'M7 4h2v2H7zM7 7h2v5H7z',
   clock: circle + 'M7 4h2v4h2v2H7z',
   compass: circle + 'M9 5h2v2h-1v2H8v1H7v1H5V9h1V7h2V6h1z',
@@ -37,7 +38,8 @@ const paths = {
   settings: 'M6 0h4v2h2V1h2v5h2v4h-2v5h-2v-1h-2v2H6v-2H4v1H2v-5H0V6h2V1h2v1h2zM6 5v1H5v4h1v1h4v-1h1V6h-1V5z',
   offline:
     'M1 2h2v2h2v2h2v2h2v2h2v2h2v2h2v2h-4v-2H9v-2H7v-2H5V8H3V6H1zM6 2h6v1h2v1h2v2h-3V5h-2V4H6zM0 8h3v2H0zM7 13h2v2H7z',
-  command: 'M1 1h6v4h2V1h6v6h-4v2h4v6H9v-4H7v4H1V9h4V7H1zM3 3h2v2H3zM11 3h2v2h-2zM7 7h2v2H7zM3 11h2v2H3zM11 11h2v2h-2z',
+  command:
+    'M1 1h6v4h2V1h6v6h-4v2h4v6H9v-4H7v4H1V9h4V7H1zM3 3h2v2H3zM11 3h2v2h-2zM7 7h2v2H7zM3 11h2v2H3zM11 11h2v2h-2z',
 }
 export type ControlIcon = keyof typeof paths
 export function Icon({ name, size = 20 }: { name: ControlIcon; size?: number }) {

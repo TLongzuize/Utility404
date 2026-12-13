@@ -12,7 +12,8 @@ async function fixture(interactive = false) {
   return new File([new Uint8Array(await doc.save())], 'original.pdf', { type: 'application/pdf' })
 }
 
-const invoke = (id: string, files: File[], options: Record<string, string> = {}) => process(id, { files, options }, () => {})
+const invoke = (id: string, files: File[], options: Record<string, string> = {}) =>
+  process(id, { files, options }, () => {})
 const extract = async (file: File) => PDFDocument.load(await file.arrayBuffer())
 
 test('page lists validate ranges and preserve requested order', () => {
@@ -26,18 +27,24 @@ test('page lists validate ranges and preserve requested order', () => {
 test('PDF merge, split, extract, reorder, remove and rotate affect the requested pages', async () => {
   const original = await fixture()
   const merged = await invoke('merge-pdf', [original, original])
-  expect((await extract(merged.files![0])).getPages().map(page => page.getWidth())).toEqual([160, 260, 160, 260])
+  expect((await extract(merged.files![0])).getPages().map((page) => page.getWidth())).toEqual([
+    160, 260, 160, 260,
+  ])
   const split = await invoke('split-pdf', [original])
-  expect(split.files?.map(file => file.name)).toEqual(['original-page-1.pdf', 'original-page-2.pdf'])
-  expect(await Promise.all(split.files!.map(async output => (await extract(output)).getPageCount()))).toEqual([1, 1])
+  expect(split.files?.map((file) => file.name)).toEqual(['original-page-1.pdf', 'original-page-2.pdf'])
+  expect(
+    await Promise.all(split.files!.map(async (output) => (await extract(output)).getPageCount())),
+  ).toEqual([1, 1])
   const selection = await invoke('extract-pdf-pages', [original], { pages: '2' })
   expect((await extract(selection.files![0])).getPage(0).getWidth()).toBe(260)
   const reordered = await invoke('reorder-pdf-pages', [original], { pages: '2, 1' })
-  expect((await extract(reordered.files![0])).getPages().map(page => page.getWidth())).toEqual([260, 160])
+  expect((await extract(reordered.files![0])).getPages().map((page) => page.getWidth())).toEqual([260, 160])
   const removed = await invoke('remove-pdf-pages', [original], { pages: '2' })
-  expect((await extract(removed.files![0])).getPages().map(page => page.getWidth())).toEqual([160])
+  expect((await extract(removed.files![0])).getPages().map((page) => page.getWidth())).toEqual([160])
   const rotated = await invoke('rotate-pdf', [original], { pages: '2', rotation: '90' })
-  expect((await extract(rotated.files![0])).getPages().map(page => page.getRotation().angle)).toEqual([0, 90])
+  expect((await extract(rotated.files![0])).getPages().map((page) => page.getRotation().angle)).toEqual([
+    0, 90,
+  ])
   expect((await extract(original)).getPageCount()).toBe(2)
 })
 
@@ -62,18 +69,22 @@ test('page overlays add PDF content and retain the source page geometry', async 
   ] as const) {
     const changed = await invoke(id, [original], options)
     const doc = await extract(changed.files![0])
-    expect(doc.getPages().map(page => page.getWidth())).toEqual([160, 260])
-    expect(doc.getPages().every(page => Boolean(page.node.Contents()))).toBe(true)
+    expect(doc.getPages().map((page) => page.getWidth())).toEqual([160, 260])
+    expect(doc.getPages().every((page) => Boolean(page.node.Contents()))).toBe(true)
   }
 })
 
 test('rejects invalid data, removing all pages and unsafe assembly', async () => {
   const original = await fixture()
   await expect(invoke('split-pdf', [new File(['garbage'], 'wrong.pdf')])).rejects.toThrow('signature')
-  await expect(invoke('split-pdf', [new File(['%PDF-1.7 invalid'], 'broken.pdf')])).rejects.toThrow('could not be read')
+  await expect(invoke('split-pdf', [new File(['%PDF-1.7 invalid'], 'broken.pdf')])).rejects.toThrow(
+    'could not be read',
+  )
   await expect(invoke('remove-pdf-pages', [original], { pages: '1-2' })).rejects.toThrow('at least one page')
   await expect(invoke('merge-pdf', [original, await fixture(true)])).rejects.toThrow('cannot safely preserve')
   const tagged = await extract(original)
   tagged.catalog.set(PDFName.of('StructTreeRoot'), PDFString.of('structure'))
-  await expect(invoke('split-pdf', [new File([new Uint8Array(await tagged.save())], 'tagged.pdf')])).rejects.toThrow('structured content')
+  await expect(
+    invoke('split-pdf', [new File([new Uint8Array(await tagged.save())], 'tagged.pdf')]),
+  ).rejects.toThrow('structured content')
 })

@@ -7,7 +7,11 @@ const run = (page: Page, label = 'Run tool') => page.getByRole('button', { name:
 const choose = (page: Page, label = 'Choose files') => page.getByLabel(label, { exact: true })
 
 async function fixture(name: string, mimeType = 'application/pdf') {
-  return { name: name.replace(/^audit-/, ''), mimeType, buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)) }
+  return {
+    name: name.replace(/^audit-/, ''),
+    mimeType,
+    buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)),
+  }
 }
 
 async function downloaded(page: Page, button: Locator) {
@@ -16,7 +20,9 @@ async function downloaded(page: Page, button: Locator) {
   return readFile((await file.path())!)
 }
 
-test('U404-005 palette accepts immediate keyboard input and restores trigger or moves to the destination', async ({ page }) => {
+test('U404-005 palette accepts immediate keyboard input and restores trigger or moves to the destination', async ({
+  page,
+}) => {
   await page.goto('/#/settings')
   const trigger = page.getByRole('button', { name: 'Search all tools' })
   const search = page.getByRole('combobox', { name: 'Search by tool name or keyword' })
@@ -43,15 +49,27 @@ test('U404-005 palette accepts immediate keyboard input and restores trigger or 
 })
 
 test('U404-006 workflow input, Run and validation fit the mobile first view', async ({ page }) => {
-  for (const [width, height] of [[320, 568], [390, 844]]) {
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+  ]) {
     await page.setViewportSize({ width, height })
     await page.goto('/#/workflows')
     await expect(page.getByRole('button', { name: 'Run workflow' })).toBeDisabled()
     await choose(page, 'Import workflow file').setInputFiles({
-      name: 'mobile.json', mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify({ type: 'utility404-workflow', version: 1, name: 'Mobile PDF', steps: [
-        { tool: 'image-to-pdf', options: {} }, { tool: 'merge-pdf', options: {} },
-      ] })),
+      name: 'mobile.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          type: 'utility404-workflow',
+          version: 1,
+          name: 'Mobile PDF',
+          steps: [
+            { tool: 'image-to-pdf', options: {} },
+            { tool: 'merge-pdf', options: {} },
+          ],
+        }),
+      ),
     })
     await expect(page.locator('#workflow-validation')).toContainText('Step 2 (Merge PDF)')
     const chooseFiles = page.getByRole('button', { name: 'Choose files', exact: true })
@@ -66,7 +84,9 @@ test('U404-006 workflow input, Run and validation fit the mobile first view', as
   }
 })
 
-test('U404-007 and U404-019 Vietnamese audited paths stay readable at 320 and 390 px, with localized worker errors', async ({ page }) => {
+test('U404-007 and U404-019 Vietnamese audited paths stay readable at 320 and 390 px, with localized worker errors', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 568 })
   await page.goto('/#/settings')
   const language = page.getByLabel('Language', { exact: true })
@@ -80,7 +100,11 @@ test('U404-007 and U404-019 Vietnamese audited paths stay readable at 320 and 39
     ['tool/merge-pdf', 'Gộp PDF', ['Thả các tệp vào đây', 'Chọn ít nhất 2 tệp.']],
     ['workflows', 'Trình tạo quy trình', ['Chạy quy trình', 'Nhập JSON']],
     ['workspace', 'Không gian tệp cục bộ', ['Thêm tệp', 'Bật lưu tệp']],
-    ['privacy', 'Trung tâm quyền riêng tư', ['Sử dụng ngoại tuyến', 'Quy trình đã lưu', 'Xóa quy trình đã lưu', 'Quản lý trong Cài đặt']],
+    [
+      'privacy',
+      'Trung tâm quyền riêng tư',
+      ['Sử dụng ngoại tuyến', 'Quy trình đã lưu', 'Xóa quy trình đã lưu', 'Quản lý trong Cài đặt'],
+    ],
     ['settings?section=offline', 'Cài đặt', ['Sử dụng ngoại tuyến', 'Cài đặt Utility404']],
   ] as const
   for (const width of [320, 390]) {
@@ -107,7 +131,10 @@ test('U404-007 and U404-019 Vietnamese audited paths stay readable at 320 and 39
   }
   expect((await sample.boundingBox())!.y).toBeLessThan((await save.boundingBox())!.y)
   await page.goto('/#/tool/merge-pdf')
-  await choose(page, 'Chọn tệp').setInputFiles([await fixture('audit-other.pdf'), await fixture('audit-linked.pdf')])
+  await choose(page, 'Chọn tệp').setInputFiles([
+    await fixture('audit-other.pdf'),
+    await fixture('audit-linked.pdf'),
+  ])
   await run(page, 'Chạy công cụ').click()
   await expect(page.getByRole('alert')).toContainText('linked.pdf: PDF này có nội dung tương tác')
   await page.goto('/#/tool/pdf-watermark')
@@ -118,7 +145,9 @@ test('U404-007 and U404-019 Vietnamese audited paths stay readable at 320 and 39
   await expect(page.getByRole('alert')).not.toContainText('{code}')
 })
 
-test('R4 UI keeps Vietnamese controls and keyboard focus through mobile deletion and video errors', async ({ page }) => {
+test('R4 UI keeps Vietnamese controls and keyboard focus through mobile deletion and video errors', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/settings')
   await page.getByLabel('Language', { exact: true }).selectOption('vi')
@@ -135,7 +164,9 @@ test('R4 UI keeps Vietnamese controls and keyboard focus through mobile deletion
   await page.goto('/#/tool/video-frame')
   await expect(page.getByLabel('Thời điểm lấy khung hình (giây)')).toBeVisible()
   await choose(page, 'Chọn tệp').setInputFiles({
-    name: 'bad.webm', mimeType: 'video/webm', buffer: Buffer.from('Synthetic malformed video'),
+    name: 'bad.webm',
+    mimeType: 'video/webm',
+    buffer: Buffer.from('Synthetic malformed video'),
   })
   await run(page, 'Chạy công cụ').click()
   await expect(page.getByRole('alert')).toContainText('Trình duyệt không thể giải mã hoặc tua video này.')
@@ -163,35 +194,51 @@ test('R4 UI keeps Vietnamese controls and keyboard focus through mobile deletion
   await page.goto('/#/workspace')
   await choose(page, 'Thêm tệp từ thiết bị').setInputFiles(raster())
   await expect(page.getByText('gradient.png', { exact: true })).toBeVisible()
-  await confirmRemoval(page.getByRole('button', { name: 'Xóa tất cả tệp' }), page.getByRole('button', { name: 'Thêm tệp', exact: true }))
+  await confirmRemoval(
+    page.getByRole('button', { name: 'Xóa tất cả tệp' }),
+    page.getByRole('button', { name: 'Thêm tệp', exact: true }),
+  )
   await expect(page.getByText('gradient.png', { exact: true })).toHaveCount(0)
 
   await page.goto('/#/privacy')
-  await confirmRemoval(page.getByRole('button', { name: 'Xóa quy trình đã lưu' }), page.getByRole('link', { name: 'Xem quy trình' }))
+  await confirmRemoval(
+    page.getByRole('button', { name: 'Xóa quy trình đã lưu' }),
+    page.getByRole('link', { name: 'Xem quy trình' }),
+  )
   await expect(page.getByRole('button', { name: 'Xóa quy trình đã lưu' })).toBeDisabled()
 })
 
-test('U404-008 saved workflow text counts, cancel, exact deletion and settings isolation', async ({ page }) => {
+test('U404-008 saved workflow text counts, cancel, exact deletion and settings isolation', async ({
+  page,
+}) => {
   const key = 'utility404.workflows'
   const marker = 'Synthetic review watermark'
   await page.goto('/#/workflows')
   await choose(page, 'Import workflow file').setInputFiles({
-    name: 'review.json', mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify({ type: 'utility404-workflow', version: 1, name: 'Review watermark', steps: [
-      { tool: 'pdf-watermark', options: { watermark: marker, size: '20' } },
-    ] })),
+    name: 'review.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        type: 'utility404-workflow',
+        version: 1,
+        name: 'Review watermark',
+        steps: [{ tool: 'pdf-watermark', options: { watermark: marker, size: '20' } }],
+      }),
+    ),
   })
   await expect(page.getByLabel('Workflow name')).toHaveValue('Review watermark')
   await page.getByRole('button', { name: 'Save workflow locally' }).click()
   await expect(page.getByRole('button', { name: 'Review watermark', exact: true })).toBeVisible()
-  const before = await page.evaluate(key => localStorage.getItem(key), key)
+  const before = await page.evaluate((key) => localStorage.getItem(key), key)
   expect(before).toContain(marker)
   await page.goto('/#/privacy')
   await page.reload()
-  await expect(page.getByText('Saved definitions (1) · With text options (1) · Text fields (1)')).toBeVisible()
+  await expect(
+    page.getByText('Saved definitions (1) · With text options (1) · Text fields (1)'),
+  ).toBeVisible()
   await expect(page.getByText(marker)).toHaveCount(0)
   await page.getByRole('button', { name: 'Reset settings' }).click()
-  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(before)
+  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(before)
   await page.getByRole('link', { name: 'Review workflows' }).click()
   await expect(page.getByRole('button', { name: 'Review watermark', exact: true })).toBeVisible()
   await page.goto('/#/privacy')
@@ -199,18 +246,22 @@ test('U404-008 saved workflow text counts, cancel, exact deletion and settings i
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('workflow definitions (1) and their text options (1)')
   await dialog.getByRole('button', { name: 'Cancel' }).click()
-  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(before)
+  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(before)
   const settings = await page.evaluate(() => localStorage.getItem('utility404.settings'))
   await page.getByRole('button', { name: 'Delete saved workflows' }).click()
   await dialog.getByRole('button', { name: 'Confirm' }).click()
   await expect(dialog).toHaveCount(0)
   await page.reload()
-  await expect(page.getByText('Saved definitions (0) · With text options (0) · Text fields (0)')).toBeVisible()
-  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBeNull()
+  await expect(
+    page.getByText('Saved definitions (0) · With text options (0) · Text fields (0)'),
+  ).toBeVisible()
+  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBeNull()
   expect(await page.evaluate(() => localStorage.getItem('utility404.settings'))).toBe(settings)
 })
 
-test('U404-009, U404-012: compression reports reduced and larger downloads and promotes the next action', async ({ page }) => {
+test('U404-009, U404-012: compression reports reduced and larger downloads and promotes the next action', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/tool/image-compress')
   const form = page.locator('form.tool-panel')
@@ -229,7 +280,11 @@ test('U404-009, U404-012: compression reports reduced and larger downloads and p
     ctx.putImageData(frame, 0, 0)
     return Array.from(new Uint8Array(await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer()))
   })
-  await choose(page).setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from(original) })
+  await choose(page).setInputFiles({
+    name: 'photo.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(original),
+  })
   await page.getByLabel('Output quality (%)').fill('20')
   await expect(primary).toHaveText('Run tool')
   await run(page).focus()
@@ -255,7 +310,9 @@ test('U404-009, U404-012: compression reports reduced and larger downloads and p
   await expect(page.getByText(/^\+.* B \(\+.*%\)$/)).toBeVisible()
 })
 
-test('U404-010, U404-011, U404-021 PDF assembly guards, searchable Vietnamese glyphs and distinct metadata layers', async ({ page }) => {
+test('U404-010, U404-011, U404-021 PDF assembly guards, searchable Vietnamese glyphs and distinct metadata layers', async ({
+  page,
+}) => {
   test.setTimeout(60_000)
   const plain = await fixture('audit-pages.pdf')
   const linked = await fixture('audit-linked.pdf')
@@ -264,7 +321,9 @@ test('U404-010, U404-011, U404-021 PDF assembly guards, searchable Vietnamese gl
     await expect(page.locator('.tool-notice')).toContainText('without forms, annotations')
     await choose(page).setInputFiles(id === 'merge-pdf' ? [plain, linked] : linked)
     await run(page).click()
-    await expect(page.getByRole('alert')).toContainText('linked.pdf: This PDF contains interactive or structured content')
+    await expect(page.getByRole('alert')).toContainText(
+      'linked.pdf: This PDF contains interactive or structured content',
+    )
   }
   await page.goto('/#/tool/merge-pdf')
   await choose(page).setInputFiles([plain, await fixture('audit-other.pdf')])
@@ -272,13 +331,13 @@ test('U404-010, U404-011, U404-021 PDF assembly guards, searchable Vietnamese gl
   const merged = await downloaded(page, page.getByRole('button', { name: 'Download merged.pdf' }))
   expect((await PDFDocument.load(merged)).getPageCount()).toBe(3)
   const requests: string[] = []
-  page.on('request', request => requests.push(request.url()))
+  page.on('request', (request) => requests.push(request.url()))
   await page.goto('/#/tool/pdf-watermark')
   await choose(page).setInputFiles(plain)
   await page.getByLabel('Watermark text').fill('Đà Nẵng'.normalize('NFD'))
   await run(page).click()
   const bytes = await downloaded(page, page.getByRole('button', { name: 'Download pages-watermark.pdf' }))
-  const fontRequests = requests.filter(url => url.endsWith('LiberationSans-Regular.ttf'))
+  const fontRequests = requests.filter((url) => url.endsWith('LiberationSans-Regular.ttf'))
   expect(fontRequests).toEqual(['http://127.0.0.1:4173/pdf-assets/standard_fonts/LiberationSans-Regular.ttf'])
   await page.goto('/#/tool/pdf-to-text')
   await choose(page).setInputFiles({ name: 'watermarked.pdf', mimeType: 'application/pdf', buffer: bytes })
@@ -291,7 +350,10 @@ test('U404-010, U404-011, U404-021 PDF assembly guards, searchable Vietnamese gl
   await choose(page).setInputFiles(xmp)
   await page.getByLabel('Title', { exact: true }).fill('Updated Info Title')
   await run(page).click()
-  const edited = await PDFDocument.load(await downloaded(page, page.getByRole('button', { name: 'Download with-xmp-edit-metadata.pdf' })), { updateMetadata: false })
+  const edited = await PDFDocument.load(
+    await downloaded(page, page.getByRole('button', { name: 'Download with-xmp-edit-metadata.pdf' })),
+    { updateMetadata: false },
+  )
   const original = await PDFDocument.load(xmp.buffer, { updateMetadata: false })
   expect(edited.getTitle()).toBe('Updated Info Title')
   const readXmp = (pdf: PDFDocument) => {
@@ -322,18 +384,23 @@ test('U404-016 checks bounded raster geometry before decoding and allows a retry
   expect(bytes.readUInt32BE(16)).toBe(7)
 })
 
-test('U404-020 video properties separates the container from a supplied MIME label and unknown codec', async ({ page }) => {
+test('U404-020 video properties separates the container from a supplied MIME label and unknown codec', async ({
+  page,
+}) => {
   await page.goto('/#/tool/video-metadata')
   const webm = await fixture('audit-red-blue.webm', 'video/webm')
   for (const mimeType of ['video/webm', '']) {
     // The native picker infers MIME from the extension. Exercise an actual untyped File as well.
-    await choose(page).evaluate((element, { bytes, mimeType }) => {
-      const input = element as HTMLInputElement
-      const transfer = new DataTransfer()
-      transfer.items.add(new File([new Uint8Array(bytes)], 'red-blue.webm', { type: mimeType }))
-      input.files = transfer.files
-      input.dispatchEvent(new Event('change', { bubbles: true }))
-    }, { bytes: Array.from(webm.buffer), mimeType })
+    await choose(page).evaluate(
+      (element, { bytes, mimeType }) => {
+        const input = element as HTMLInputElement
+        const transfer = new DataTransfer()
+        transfer.items.add(new File([new Uint8Array(bytes)], 'red-blue.webm', { type: mimeType }))
+        input.files = transfer.files
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+      },
+      { bytes: Array.from(webm.buffer), mimeType },
+    )
     await run(page).click()
     await expect(page.getByLabel('Result text')).toHaveValue(/Container \(file header\): WebM/)
     const text = await page.getByLabel('Result text').inputValue()

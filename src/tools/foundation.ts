@@ -16,7 +16,7 @@ export function bytesToBase64(bytes: Uint8Array) {
 
 export function base64ToBytes(text: string) {
   try {
-    return Uint8Array.from(atob(text.replace(/[ \t\r\n]/g, '')), char => char.charCodeAt(0))
+    return Uint8Array.from(atob(text.replace(/[ \t\r\n]/g, '')), (char) => char.charCodeAt(0))
   } catch {
     throw new Error('Enter valid standard Base64 text.')
   }
@@ -33,18 +33,28 @@ function base64(text: string, mode: string) {
 }
 
 export function isoDate(value: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/i.exec(value)
+  const match =
+    /^(\d{4})-(\d{2})-(\d{2})T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/i.exec(
+      value,
+    )
   if (!match) throw new Error('Enter an ISO date and time with a time zone, such as 2024-01-01T12:00:00Z.')
   const [, year, month, day] = match
   const calendar = new Date(`${year}-${month}-${day}T00:00:00Z`)
-  if (!Number.isFinite(calendar.getTime()) || calendar.getUTCDate() !== Number(day)) throw new Error('Enter a valid calendar date.')
+  if (!Number.isFinite(calendar.getTime()) || calendar.getUTCDate() !== Number(day))
+    throw new Error('Enter a valid calendar date.')
   return new Date(value)
 }
 
 function timestamp(text: string, mode: string) {
   if (mode === 'iso') {
     const ms = isoDate(text.trim()).getTime()
-    return { facts: [['Unix seconds', String(ms / 1000)], ['Unix milliseconds', String(ms)]] as [string, string][], text: String(ms / 1000) }
+    return {
+      facts: [
+        ['Unix seconds', String(ms / 1000)],
+        ['Unix milliseconds', String(ms)],
+      ] as [string, string][],
+      text: String(ms / 1000),
+    }
   }
   const limit = mode === 'seconds' ? 8.64e12 : 8.64e15
   const value = number(text, 'a timestamp', -limit, limit, false)
@@ -53,20 +63,42 @@ function timestamp(text: string, mode: string) {
 
 function convertCase(text: string, mode: string) {
   switch (mode) {
-    case 'lower': return text.toLowerCase()
-    case 'title': return text.toLowerCase().replace(/(^|[^\p{L}\p{M}])(\p{L})/gu, (_, prefix: string, char: string) => prefix + char.toUpperCase())
-    case 'sentence': return text.toLowerCase().replace(/(^|[.!?]\s+|\n)(\p{L})/gu, (_, prefix: string, char: string) => prefix + char.toUpperCase())
-    case 'toggle': return Array.from(text, char => char === char.toUpperCase() ? char.toLowerCase() : char.toUpperCase()).join('')
-    default: return text.toUpperCase()
+    case 'lower':
+      return text.toLowerCase()
+    case 'title':
+      return text
+        .toLowerCase()
+        .replace(
+          /(^|[^\p{L}\p{M}])(\p{L})/gu,
+          (_, prefix: string, char: string) => prefix + char.toUpperCase(),
+        )
+    case 'sentence':
+      return text
+        .toLowerCase()
+        .replace(/(^|[.!?]\s+|\n)(\p{L})/gu, (_, prefix: string, char: string) => prefix + char.toUpperCase())
+    case 'toggle':
+      return Array.from(text, (char) =>
+        char === char.toUpperCase() ? char.toLowerCase() : char.toUpperCase(),
+      ).join('')
+    default:
+      return text.toUpperCase()
   }
 }
 
 function cleanup(text: string, mode: string) {
   switch (mode) {
-    case 'blank': return lines(text).filter(line => line.trim() !== '').join('\n')
-    case 'collapse': return text.replace(/[^\S\r\n]+/g, ' ')
-    case 'all': return text.replace(/\s/gu, '')
-    default: return lines(text).map(line => line.trim()).join('\n')
+    case 'blank':
+      return lines(text)
+        .filter((line) => line.trim() !== '')
+        .join('\n')
+    case 'collapse':
+      return text.replace(/[^\S\r\n]+/g, ' ')
+    case 'all':
+      return text.replace(/\s/gu, '')
+    default:
+      return lines(text)
+        .map((line) => line.trim())
+        .join('\n')
   }
 }
 
@@ -126,13 +158,16 @@ function findReplace(text: string, options: Options) {
 export const process: Processor = (id, { options }) => {
   const { text = '', mode = '' } = options
   switch (id) {
-    case 'json-formatter': return { text: formatJson(text, number(options.indent, 'indentation', 1, 8)) }
+    case 'json-formatter':
+      return { text: formatJson(text, number(options.indent, 'indentation', 1, 8)) }
     case 'json-validator': {
       JSON.parse(text)
       return { text: 'Valid JSON.' }
     }
-    case 'json-minifier': return { text: formatJson(text) }
-    case 'base64': return { text: base64(text, mode) }
+    case 'json-minifier':
+      return { text: formatJson(text) }
+    case 'base64':
+      return { text: base64(text, mode) }
     case 'url-encoder': {
       try {
         return { text: mode === 'decode' ? decodeURIComponent(text) : encodeURIComponent(text) }
@@ -140,22 +175,29 @@ export const process: Processor = (id, { options }) => {
         throw new Error('Check for incomplete percent escapes or invalid Unicode.')
       }
     }
-    case 'unix-timestamp': return timestamp(text, mode)
+    case 'unix-timestamp':
+      return timestamp(text, mode)
     case 'uuid-generator': {
       if (!crypto.randomUUID) throw new Error('UUID generation requires HTTPS or localhost.')
       const count = number(options.count, 'a UUID count', 1, Number.MAX_SAFE_INTEGER)
       return { text: Array.from({ length: count }, () => crypto.randomUUID()).join('\n') }
     }
-    case 'word-counter': return wordCounter(text)
-    case 'case-converter': return { text: convertCase(text, mode) }
+    case 'word-counter':
+      return wordCounter(text)
+    case 'case-converter':
+      return { text: convertCase(text, mode) }
     case 'line-dedupe': {
       const seen = new Set<string>()
-      return { text: lines(text).filter(line => {
-        const key = options.ignore === 'true' ? line.toLowerCase() : line
-        if (seen.has(key)) return false
-        seen.add(key)
-        return true
-      }).join('\n') }
+      return {
+        text: lines(text)
+          .filter((line) => {
+            const key = options.ignore === 'true' ? line.toLowerCase() : line
+            if (seen.has(key)) return false
+            seen.add(key)
+            return true
+          })
+          .join('\n'),
+      }
     }
     case 'sort-lines': {
       const collator = new Intl.Collator(undefined, { numeric: mode === 'natural' })
@@ -163,18 +205,28 @@ export const process: Processor = (id, { options }) => {
       if (mode === 'descending') sorted.reverse()
       return { text: sorted.join('\n') }
     }
-    case 'find-replace': return { text: findReplace(text, options) }
-    case 'text-cleaner': return { text: cleanup(text, mode) }
+    case 'find-replace':
+      return { text: findReplace(text, options) }
+    case 'text-cleaner':
+      return { text: cleanup(text, mode) }
     case 'line-numbering': {
       const input = lines(text)
       const start = number(options.start, 'a starting number', 0, Number.MAX_SAFE_INTEGER - input.length + 1)
-      return { text: input.map((line, index) => `${start + index}${options.separator ?? '. '}${line}`).join('\n') }
+      return {
+        text: input.map((line, index) => `${start + index}${options.separator ?? '. '}${line}`).join('\n'),
+      }
     }
-    case 'unicode-inspector': return { text: Array.from(text, char => {
-      const code = char.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')
-      const bytes = Array.from(encoder.encode(char), byte => byte.toString(16).toUpperCase().padStart(2, '0')).join(' ')
-      return `U+${code}\t${JSON.stringify(char)}\t${bytes}`
-    }).join('\n') }
-    default: throw new Error('Unknown text utility.')
+    case 'unicode-inspector':
+      return {
+        text: Array.from(text, (char) => {
+          const code = char.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')
+          const bytes = Array.from(encoder.encode(char), (byte) =>
+            byte.toString(16).toUpperCase().padStart(2, '0'),
+          ).join(' ')
+          return `U+${code}\t${JSON.stringify(char)}\t${bytes}`
+        }).join('\n'),
+      }
+    default:
+      throw new Error('Unknown text utility.')
   }
 }

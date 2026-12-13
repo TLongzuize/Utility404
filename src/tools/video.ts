@@ -3,9 +3,15 @@ import type { JobResult, Processor } from '../engine/types'
 import { userError } from '../engine/messages'
 import { checkMemory } from '../engine/memory'
 
-const decodeError = () => new Error('The browser could not decode or seek this video. Try a supported MP4 or WebM file.')
+const decodeError = () =>
+  new Error('The browser could not decode or seek this video. Try a supported MP4 or WebM file.')
 
-function waitFor(video: HTMLVideoElement, event: 'loadedmetadata' | 'loadeddata' | 'seeked', signal: AbortSignal, trigger?: () => void) {
+function waitFor(
+  video: HTMLVideoElement,
+  event: 'loadedmetadata' | 'loadeddata' | 'seeked',
+  signal: AbortSignal,
+  trigger?: () => void,
+) {
   signal.throwIfAborted()
   return new Promise<void>((resolve, reject) => {
     const clean = () => {
@@ -14,50 +20,79 @@ function waitFor(video: HTMLVideoElement, event: 'loadedmetadata' | 'loadeddata'
       video.removeEventListener('error', fail)
       signal.removeEventListener('abort', abort)
     }
-    const success = () => { clean(); resolve() }
-    const fail = () => { clean(); reject(decodeError()) }
-    const abort = () => { clean(); reject(signal.reason) }
+    const success = () => {
+      clean()
+      resolve()
+    }
+    const fail = () => {
+      clean()
+      reject(decodeError())
+    }
+    const abort = () => {
+      clean()
+      reject(signal.reason)
+    }
     const timer = window.setTimeout(fail, 20_000)
     video.addEventListener(event, success, { once: true })
     video.addEventListener('error', fail, { once: true })
     signal.addEventListener('abort', abort, { once: true })
-    try { trigger?.() } catch (error) { clean(); reject(error) }
+    try {
+      trigger?.()
+    } catch (error) {
+      clean()
+      reject(error)
+    }
   })
 }
 
-async function drawFrame(video: HTMLVideoElement, time: number, previousFrame: number | undefined, signal: AbortSignal, context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
+async function drawFrame(
+  video: HTMLVideoElement,
+  time: number,
+  previousFrame: number | undefined,
+  signal: AbortSignal,
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+) {
   if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) await waitFor(video, 'loadeddata', signal)
   // Let the paused decoder present the loaded or previously sought frame before
   // arming the next seek. Its pending presentation must not confirm the new seek.
   await paintFrames(signal)
   let confirmed = false
-  if (Math.abs(video.currentTime - time) > .0001) {
+  if (Math.abs(video.currentTime - time) > 0.0001) {
     if (previousFrame !== undefined) {
       previousFrame = await seekFrame(video, time, previousFrame, signal)
       confirmed = true
-    }
-    else {
-      await waitFor(video, 'seeked', signal, () => { video.currentTime = time })
+    } else {
+      await waitFor(video, 'seeked', signal, () => {
+        video.currentTime = time
+      })
       if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) await waitFor(video, 'loadeddata', signal)
       // Allow browsers without a presentation callback to paint the completed seek.
       await paintFrames(signal)
-      if (Math.abs(video.currentTime - time) > .01) throw ambiguousFrame(time)
+      if (Math.abs(video.currentTime - time) > 0.01) throw ambiguousFrame(time)
     }
   }
   signal.throwIfAborted()
   if (video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) throw ambiguousFrame(time)
   context.clearRect(x, y, width, height)
   context.drawImage(video, x, y, width, height)
-  if (!confirmed && context.getImageData(x + Math.floor(width / 2), y + Math.floor(height / 2), 1, 1).data[3] === 0) {
+  if (
+    !confirmed &&
+    context.getImageData(x + Math.floor(width / 2), y + Math.floor(height / 2), 1, 1).data[3] === 0
+  ) {
     throw ambiguousFrame(time)
   }
   return previousFrame
 }
 
-const ambiguousFrame = (time: number) => userError(
-  'The browser could not confirm a frame near {time} seconds. Keep this tab visible and try a nearby time or a different video encoding.',
-  { time: time.toFixed(3) },
-)
+const ambiguousFrame = (time: number) =>
+  userError(
+    'The browser could not confirm a frame near {time} seconds. Keep this tab visible and try a nearby time or a different video encoding.',
+    { time: time.toFixed(3) },
+  )
 
 async function seekFrame(video: HTMLVideoElement, time: number, previousFrame: number, signal: AbortSignal) {
   const deadline = performance.now() + 4000
@@ -66,7 +101,7 @@ async function seekFrame(video: HTMLVideoElement, time: number, previousFrame: n
     previousFrame = frame.presentedFrames
     return frame.mediaTime
   }
-  const atOrBefore = (mediaTime: number) => mediaTime <= time + .0001
+  const atOrBefore = (mediaTime: number) => mediaTime <= time + 0.0001
   if (atOrBefore(await seek(time))) return previousFrame
 
   // Some decoders seek to the next sample between sparse timestamps. Find the
@@ -74,7 +109,7 @@ async function seekFrame(video: HTMLVideoElement, time: number, previousFrame: n
   let earlier = 0
   let later = time
   let position = time
-  while (later - earlier > .001) {
+  while (later - earlier > 0.001) {
     position = (earlier + later) / 2
     if (atOrBefore(await seek(position))) earlier = position
     else later = position
@@ -83,9 +118,21 @@ async function seekFrame(video: HTMLVideoElement, time: number, previousFrame: n
   return previousFrame
 }
 
-function waitForPresentation(video: HTMLVideoElement, { time, deadline, previousFrame, position }: {
-  time: number; deadline: number; previousFrame: number; position?: number
-}, signal: AbortSignal) {
+function waitForPresentation(
+  video: HTMLVideoElement,
+  {
+    time,
+    deadline,
+    previousFrame,
+    position,
+  }: {
+    time: number
+    deadline: number
+    previousFrame: number
+    position?: number
+  },
+  signal: AbortSignal,
+) {
   signal.throwIfAborted()
   const remaining = deadline - performance.now()
   if (remaining <= 0) throw ambiguousFrame(time)
@@ -103,21 +150,38 @@ function waitForPresentation(video: HTMLVideoElement, { time, deadline, previous
       video.removeEventListener('canplay', finish)
       signal.removeEventListener('abort', abort)
     }
-    const fail = () => { clean(); reject(ambiguousFrame(time)) }
-    const onError = () => { clean(); reject(position === undefined ? decodeError() : ambiguousFrame(time)) }
-    const abort = () => { clean(); reject(signal.reason) }
+    const fail = () => {
+      clean()
+      reject(ambiguousFrame(time))
+    }
+    const onError = () => {
+      clean()
+      reject(position === undefined ? decodeError() : ambiguousFrame(time))
+    }
+    const abort = () => {
+      clean()
+      reject(signal.reason)
+    }
     const finish = () => {
-      if (!seeked || !presentation || video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return
-      if (position !== undefined && Math.abs(video.currentTime - position) > .01) return
+      if (!seeked || !presentation || video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA)
+        return
+      if (position !== undefined && Math.abs(video.currentTime - position) > 0.01) return
       clean()
       resolve(presentation)
     }
-    const onSeeked = () => { seeked = true; finish() }
+    const onSeeked = () => {
+      seeked = true
+      finish()
+    }
     const observe: VideoFrameRequestCallback = (_, metadata) => {
       // An initial or previously presented frame can report a fresh wall-clock
       // time. Count only newer frames, and wait for the matching seek to finish.
-      if (metadata.presentedFrames > previousFrame && Number.isFinite(metadata.mediaTime) &&
-          (position === undefined || metadata.presentationTime >= started)) presentation = metadata
+      if (
+        metadata.presentedFrames > previousFrame &&
+        Number.isFinite(metadata.mediaTime) &&
+        (position === undefined || metadata.presentationTime >= started)
+      )
+        presentation = metadata
       frame = video.requestVideoFrameCallback(observe)
       finish()
     }
@@ -131,7 +195,9 @@ function waitForPresentation(video: HTMLVideoElement, { time, deadline, previous
       frame = video.requestVideoFrameCallback(observe)
       started = performance.now()
       if (position !== undefined) video.currentTime = position
-    } catch { fail() }
+    } catch {
+      fail()
+    }
   })
 }
 
@@ -144,13 +210,21 @@ function paintFrames(signal: AbortSignal) {
       cancelAnimationFrame(frame)
       signal.removeEventListener('abort', abort)
     }
-    const abort = () => { clean(); reject(signal.reason) }
+    const abort = () => {
+      clean()
+      reject(signal.reason)
+    }
     const timeout = window.setTimeout(() => {
       clean()
       reject(new Error('Keep this tab visible so the browser can render the video frame, then retry.'))
     }, 2000)
     signal.addEventListener('abort', abort, { once: true })
-    frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => { clean(); resolve() }) })
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        clean()
+        resolve()
+      })
+    })
   })
 }
 
@@ -212,24 +286,39 @@ export const process: Processor = async (id, { files, options }, report, signal)
     if (id !== 'video-metadata' && typeof video.requestVideoFrameCallback === 'function') {
       // Observe the initial frame before any seek can confuse it with a new frame.
       video.src = url
-      previousFrame = (await waitForPresentation(video, { time: 0, deadline: performance.now() + 20_000, previousFrame: 0 }, cancellation)).presentedFrames
-    } else await waitFor(video, 'loadedmetadata', cancellation, () => { video.src = url })
-    if (!Number.isFinite(video.duration) || video.duration <= 0 || !video.videoWidth || !video.videoHeight) throw new Error('Use a video with a finite duration and a decodable picture track.')
+      previousFrame = (
+        await waitForPresentation(
+          video,
+          { time: 0, deadline: performance.now() + 20_000, previousFrame: 0 },
+          cancellation,
+        )
+      ).presentedFrames
+    } else
+      await waitFor(video, 'loadedmetadata', cancellation, () => {
+        video.src = url
+      })
+    if (!Number.isFinite(video.duration) || video.duration <= 0 || !video.videoWidth || !video.videoHeight)
+      throw new Error('Use a video with a finite duration and a decodable picture track.')
     const { duration, videoWidth, videoHeight } = video
     if (id === 'video-metadata') {
       const facts: JobResult['facts'] = [
-        ['Duration', `${duration.toFixed(3)} s`], ['Dimensions', `${videoWidth} × ${videoHeight}`],
-        ['Container (file header)', await videoContainer(file)], ['Declared MIME type', file.type || 'Unavailable'],
-        ['Codec', 'Unknown (not exposed by the browser decoder)'], ['Input size', fileSize(file.size)],
+        ['Duration', `${duration.toFixed(3)} s`],
+        ['Dimensions', `${videoWidth} × ${videoHeight}`],
+        ['Container (file header)', await videoContainer(file)],
+        ['Declared MIME type', file.type || 'Unavailable'],
+        ['Codec', 'Unknown (not exposed by the browser decoder)'],
+        ['Input size', fileSize(file.size)],
       ]
       return { facts, text: facts.map(([key, value]) => `${key}: ${value}`).join('\n') }
     }
     const sheet = id === 'video-thumbnails'
     if (id !== 'video-frame' && !sheet) throw new Error('Unknown video utility.')
     const count = sheet ? number(options.count, 'a thumbnail count', 1, Number.MAX_SAFE_INTEGER) : 1
-    const columns = sheet ? Math.min(count, number(options.columns, 'a column count', 1, Number.MAX_SAFE_INTEGER)) : 1
+    const columns = sheet
+      ? Math.min(count, number(options.columns, 'a column count', 1, Number.MAX_SAFE_INTEGER))
+      : 1
     const width = sheet ? number(options.width, 'a thumbnail width', 1, Number.MAX_SAFE_INTEGER) : videoWidth
-    const height = Math.max(1, Math.round(width * videoHeight / videoWidth))
+    const height = Math.max(1, Math.round((width * videoHeight) / videoWidth))
     canvas = document.createElement('canvas')
     const expectedWidth = columns * width
     const expectedHeight = Math.ceil(count / columns) * height
@@ -237,20 +326,47 @@ export const process: Processor = async (id, { files, options }, report, signal)
     canvas.width = expectedWidth
     canvas.height = expectedHeight
     const context = canvas.getContext('2d')
-    if (!context || canvas.width !== expectedWidth || canvas.height !== expectedHeight) throw new Error('The selected dimensions exceed this browser’s canvas capacity.')
+    if (!context || canvas.width !== expectedWidth || canvas.height !== expectedHeight)
+      throw new Error('The selected dimensions exceed this browser’s canvas capacity.')
     context.fillStyle = '#111827'
     context.fillRect(0, 0, canvas.width, canvas.height)
     for (let index = 0; index < count; index++) {
-      const time = sheet ? duration * (index + .5) / count : number(options.seconds, 'a time within the video', 0, duration, false)
+      const time = sheet
+        ? (duration * (index + 0.5)) / count
+        : number(options.seconds, 'a time within the video', 0, duration, false)
       // The exact end time can seek past the final decoded frame.
-      const position = Math.min(time, Math.max(0, duration - .001))
-      previousFrame = await drawFrame(video, position, previousFrame, cancellation, context, (index % columns) * width, Math.floor(index / columns) * height, width, height)
+      const position = Math.min(time, Math.max(0, duration - 0.001))
+      previousFrame = await drawFrame(
+        video,
+        position,
+        previousFrame,
+        cancellation,
+        context,
+        (index % columns) * width,
+        Math.floor(index / columns) * height,
+        width,
+        height,
+      )
       report(index + 1, count)
     }
     const rendered = canvas
-    const blob = await new Promise<Blob>((resolve, reject) => rendered.toBlob(value => value ? resolve(value) : reject(new Error('Could not export the video frames. Try smaller dimensions.')), 'image/png'))
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      rendered.toBlob(
+        (value) =>
+          value
+            ? resolve(value)
+            : reject(new Error('Could not export the video frames. Try smaller dimensions.')),
+        'image/png',
+      ),
+    )
     cancellation.throwIfAborted()
-    return { files: [new File([blob], safeName(`${stem(file.name)}-${sheet ? 'thumbnails' : 'frame'}.png`), { type: 'image/png' })] }
+    return {
+      files: [
+        new File([blob], safeName(`${stem(file.name)}-${sheet ? 'thumbnails' : 'frame'}.png`), {
+          type: 'image/png',
+        }),
+      ],
+    }
   } finally {
     if (canvas) canvas.width = canvas.height = 0
     video.removeAttribute('src')

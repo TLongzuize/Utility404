@@ -20,7 +20,9 @@
     "predev": "node scripts/prepare-assets.mjs",
     "postbuild": "node scripts/build-licenses.mjs && node scripts/build-offline.mjs",
     "benchmark": "node scripts/benchmark.mjs",
-    "release:packages": "node scripts/artifacts.mjs"
+    "release:packages": "node scripts/artifacts.mjs",
+    "format": "prettier --write src tests scripts",
+    "format:check": "prettier --check src tests scripts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

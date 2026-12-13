@@ -3,7 +3,9 @@ import { BlobReader, ZipReader } from '@zip.js/zip.js/index-native.js'
 import { expect, test } from '@playwright/test'
 import { png, raster } from './fixtures'
 
-test('batch image resizing produces valid previews and a ZIP with the requested dimensions', async ({ page }) => {
+test('batch image resizing produces valid previews and a ZIP with the requested dimensions', async ({
+  page,
+}) => {
   await page.goto('/#/tool/image-resize')
   await page.getByLabel('Choose files', { exact: true }).setInputFiles([raster(), raster('other.png')])
   await page.getByLabel('Width (pixels)').fill('8')
@@ -20,7 +22,7 @@ test('batch image resizing produces valid previews and a ZIP with the requested 
   const archive = new ZipReader(new BlobReader(new Blob([await readFile((await download.path())!)])))
   try {
     const entries = await archive.getEntries()
-    expect(entries.map(item => item.filename)).toEqual(['small-1.png', 'small-2.png'])
+    expect(entries.map((item) => item.filename)).toEqual(['small-1.png', 'small-2.png'])
     for (const entry of entries) {
       if (entry.directory) throw new Error('Unexpected directory')
       const bytes = Buffer.from(await entry.arrayBuffer())
@@ -28,7 +30,9 @@ test('batch image resizing produces valid previews and a ZIP with the requested 
       expect(bytes.readUInt32BE(16)).toBe(8)
       expect(bytes.readUInt32BE(20)).toBe(6)
     }
-  } finally { await archive.close() }
+  } finally {
+    await archive.close()
+  }
 })
 
 test('mislabeled, empty and invalid crop inputs fail visibly and can recover', async ({ page }) => {
@@ -72,7 +76,9 @@ test('remaining image tools generate the advertised result types', async ({ page
   ]
   for (const item of configurations) {
     await page.goto(`/#/tool/${item.id}`)
-    await page.getByLabel('Choose files', { exact: true }).setInputFiles(item.pair ? [raster(), raster('compare.png')] : raster())
+    await page
+      .getByLabel('Choose files', { exact: true })
+      .setInputFiles(item.pair ? [raster(), raster('compare.png')] : raster())
     if (item.id === 'image-watermark') await page.getByLabel('Watermark text').fill('U')
     await page.getByRole('button', { name: 'Run tool', exact: true }).click()
     const button = page.getByRole('button', { name: `Download ${item.output}`, exact: true })
@@ -84,7 +90,11 @@ test('remaining image tools generate the advertised result types', async ({ page
     else if (item.ico) expect(bytes.subarray(0, 6)).toEqual(Buffer.from([0, 0, 1, 0, 3, 0]))
     else expect(bytes.subarray(0, 8)).toEqual(png.subarray(0, 8))
   }
-  for (const [id, expected] of [['image-colors', /^#[a-f\d]{6}/], ['image-metadata', /Width: 16/], ['image-base64', /^data:image\/png;base64,/]] as const) {
+  for (const [id, expected] of [
+    ['image-colors', /^#[a-f\d]{6}/],
+    ['image-metadata', /Width: 16/],
+    ['image-base64', /^data:image\/png;base64,/],
+  ] as const) {
     await page.goto(`/#/tool/${id}`)
     await page.getByLabel('Choose files', { exact: true }).setInputFiles(raster())
     await page.getByRole('button', { name: 'Run tool' }).click()
@@ -112,7 +122,8 @@ test('PNG hides lossy quality across image tools and restores the chosen value',
   await page.getByLabel('Choose files', { exact: true }).setInputFiles(raster())
   await page.getByRole('button', { name: 'Run tool' }).click()
   const [file] = await Promise.all([
-    page.waitForEvent('download'), page.getByRole('button', { name: /^Download .*\.png$/ }).click(),
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /^Download .*\.png$/ }).click(),
   ])
   expect((await readFile((await file.path())!)).subarray(0, 8)).toEqual(png.subarray(0, 8))
   await page.goto('/#/tool/image-compress')

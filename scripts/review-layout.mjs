@@ -106,7 +106,10 @@ async function measure(page, route, width, height, locale, mode) {
     return { pageWidth: document.documentElement.scrollWidth, cuts, clipped }
   })
   layouts.push({ route, width, height, locale, mode, ...data })
-  if (['home', 'workflows'].includes(route) && (mode !== 'normal' || [280, 320, 768, 1024, 2560].includes(width)))
+  if (
+    ['home', 'workflows'].includes(route) &&
+    (mode !== 'normal' || [280, 320, 768, 1024, 2560].includes(width))
+  )
     await page.screenshot({ path: join(output, [width, locale, mode, route].join('-') + '.png') })
 }
 try {
@@ -149,7 +152,10 @@ try {
     }
     await context.close()
   }
-  await writeFile(join(output, 'matrix.json'), JSON.stringify({ browser: browser.version(), layouts }, null, 2))
+  await writeFile(
+    join(output, 'matrix.json'),
+    JSON.stringify({ browser: browser.version(), layouts }, null, 2),
+  )
   for (const [locale, colorScheme, width] of [
     ['en', 'light', 1440],
     ['vi', 'dark', 390],
@@ -177,7 +183,9 @@ try {
     ]) {
       await visit(page, route)
       if (locale === 'vi') await page.locator('html[lang=vi] .locale-switch[title=English]').waitFor()
-      const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+      const audit = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze()
       axes.push({
         locale,
         colorScheme,

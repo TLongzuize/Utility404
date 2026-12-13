@@ -10,7 +10,8 @@ export function readWorkflowStorage(): unknown[] {
 
 export function subscribeToWorkflows(refresh: () => void) {
   const changed = (event: StorageEvent) => {
-    if (event.storageArea === localStorage && (event.key === workflowStorageKey || event.key === null)) refresh()
+    if (event.storageArea === localStorage && (event.key === workflowStorageKey || event.key === null))
+      refresh()
   }
   window.addEventListener('storage', changed)
   refresh()
@@ -25,8 +26,9 @@ async function changeSavedWorkflows(change: () => void) {
 
 export function updateSavedWorkflow(name: string, definition?: Workflow) {
   return changeSavedWorkflows(() => {
-    const next = readWorkflowStorage().filter(entry =>
-      !(entry && typeof entry === 'object' && 'name' in entry && entry.name === name))
+    const next = readWorkflowStorage().filter(
+      (entry) => !(entry && typeof entry === 'object' && 'name' in entry && entry.name === name),
+    )
     if (definition) next.push(definition)
     localStorage.setItem(workflowStorageKey, JSON.stringify(next))
   })
@@ -42,18 +44,29 @@ export function workflowStorageSummary() {
     let textOptions = 0
     let textWorkflows = 0
     for (const entry of stored) {
-      if (typeof entry !== 'object' || entry === null || !('steps' in entry) || !Array.isArray(entry.steps)) continue
+      if (typeof entry !== 'object' || entry === null || !('steps' in entry) || !Array.isArray(entry.steps))
+        continue
       let count = 0
       for (const step of entry.steps) {
         if (typeof step?.tool !== 'string' || typeof step.options !== 'object' || !step.options) continue
         const fields = toolsById.get(step.tool)?.fields ?? []
-        count += fields.filter(field => (field.type === 'text' || field.type === 'textarea' || field.type === 'password') &&
-          Object.hasOwn(step.options, field.id) && typeof step.options[field.id] === 'string' && step.options[field.id].trim()).length
+        count += fields.filter(
+          (field) =>
+            (field.type === 'text' || field.type === 'textarea' || field.type === 'password') &&
+            Object.hasOwn(step.options, field.id) &&
+            typeof step.options[field.id] === 'string' &&
+            step.options[field.id].trim(),
+        ).length
       }
       textOptions += count
       if (count) textWorkflows++
     }
-    return { workflows: stored.length, textWorkflows, textOptions, exists: localStorage.getItem(workflowStorageKey) !== null }
+    return {
+      workflows: stored.length,
+      textWorkflows,
+      textOptions,
+      exists: localStorage.getItem(workflowStorageKey) !== null,
+    }
   } catch {
     return { workflows: 0, textWorkflows: 0, textOptions: 0, exists: true, unreadable: true }
   }

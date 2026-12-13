@@ -1,0 +1,8 @@
+dist
+release
+attachments
+node_modules
+public
+vendor
+generated_images
+test-results

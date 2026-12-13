@@ -11,8 +11,14 @@ async function download(page: Page, button: Locator) {
   return readFile((await file.path())!)
 }
 
-test('U404-013, U404-014 search and common jobs start in the first viewport and rank by task', async ({ page }) => {
-  for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
+test('U404-013, U404-014 search and common jobs start in the first viewport and rank by task', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [1440, 900],
+  ]) {
     await page.setViewportSize({ width, height })
     await page.goto('/#/home')
     const tools = page.getByRole('navigation', { name: 'Common tasks' })
@@ -56,13 +62,19 @@ test('U404-013, U404-014 search and common jobs start in the first viewport and 
   expect(await page.locator('.tool-card').count()).toBeGreaterThan(8)
 })
 
-test('U404-026 batch review retains input order, offers per-file previews and exports only successful results', async ({ page }) => {
+test('U404-026 batch review retains input order, offers per-file previews and exports only successful results', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/tool/image-resize')
-  await page.getByLabel('Choose files', { exact: true }).setInputFiles([
-    raster('first.png'), { name: 'damaged.png', mimeType: 'image/png', buffer: Buffer.from('not image bytes') },
-    raster('last.png'), { name: 'empty.png', mimeType: 'image/png', buffer: Buffer.alloc(0) },
-  ])
+  await page
+    .getByLabel('Choose files', { exact: true })
+    .setInputFiles([
+      raster('first.png'),
+      { name: 'damaged.png', mimeType: 'image/png', buffer: Buffer.from('not image bytes') },
+      raster('last.png'),
+      { name: 'empty.png', mimeType: 'image/png', buffer: Buffer.alloc(0) },
+    ])
   await page.getByLabel('Width (pixels)').fill('8')
   await page.getByLabel('Height (pixels)').fill('8')
   await page.getByRole('button', { name: 'Run tool', exact: true }).click()
@@ -83,14 +95,16 @@ test('U404-026 batch review retains input order, offers per-file previews and ex
   const zipped = await download(page, page.getByRole('button', { name: 'Download successful files as ZIP' }))
   const zip = new ZipReader(new BlobReader(new Blob([new Uint8Array(zipped)])))
   try {
-    const files = (await zip.getEntries()).filter(entry => !entry.directory)
-    expect(files.map(entry => entry.filename)).toEqual(['first-resize.png', 'last-resize.png'])
+    const files = (await zip.getEntries()).filter((entry) => !entry.directory)
+    expect(files.map((entry) => entry.filename)).toEqual(['first-resize.png', 'last-resize.png'])
     for (const entry of files) {
       const bytes = Buffer.from(await entry.getData(new Uint8ArrayWriter(), { checkSignature: true }))
       expect(bytes.toString('hex', 0, 8)).toBe('89504e470d0a1a0a')
       expect(bytes.readUInt32BE(16)).toBe(8)
     }
-  } finally { await zip.close() }
+  } finally {
+    await zip.close()
+  }
   await page.getByRole('button', { name: 'Send successful files to tool', exact: true }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('2 selected files')
@@ -100,7 +114,9 @@ test('U404-026 batch review retains input order, offers per-file previews and ex
   await expect(page.getByRole('button', { name: 'Remove last-resize.png' })).toBeVisible()
 })
 
-test('U404-027 sample presets document I/O and run real PDF, ZIP and exact-text outputs', async ({ page }) => {
+test('U404-027 sample presets document I/O and run real PDF, ZIP and exact-text outputs', async ({
+  page,
+}) => {
   await page.goto('/#/workflows')
   const presets = page.locator('.workflow-presets')
   await expect(presets.locator('article')).toHaveCount(6)
@@ -119,8 +135,13 @@ test('U404-027 sample presets document I/O and run real PDF, ZIP and exact-text 
   const archive = new ZipReader(new BlobReader(new Blob([new Uint8Array(zipBytes)])))
   try {
     const entries = await archive.getEntries()
-    expect(entries.map(item => [item.filename, item.uncompressedSize])).toEqual([['file-1.txt', 17], ['file-2.txt', 0]])
-  } finally { await archive.close() }
+    expect(entries.map((item) => [item.filename, item.uncompressedSize])).toEqual([
+      ['file-1.txt', 17],
+      ['file-2.txt', 0],
+    ])
+  } finally {
+    await archive.close()
+  }
   await sample('Format JSON and export CSV').click()
   await run.click()
   const result = await download(page, page.getByRole('button', { name: 'Download result', exact: true }))
@@ -138,13 +159,16 @@ test('U404-013, U404-014 Vietnamese mobile discovery, keyboard focus and dark co
   await expect(discovery.getByRole('link', { name: 'Gộp PDF' })).toBeVisible()
   const browser = page.getByRole('searchbox', { name: 'Tìm công cụ' })
   await browser.focus()
-  const width = await browser.evaluate(element => getComputedStyle(element.closest('label')!).borderWidth)
+  const width = await browser.evaluate((element) => getComputedStyle(element.closest('label')!).borderWidth)
   expect(parseFloat(width)).toBeGreaterThan(0)
   await page.keyboard.press('Control+k')
   await expect(page.getByRole('combobox')).toBeFocused()
   await page.keyboard.type('gop pdf')
   await expect(page.getByRole('option', { selected: true })).toContainText('Gộp PDF')
-  const audit = await new AxeBuilder({ page }).include('.search-modal').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  const audit = await new AxeBuilder({ page })
+    .include('.search-modal')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze()
   expect(audit.violations).toEqual([])
   await page.keyboard.press('Escape')
   await expect(browser).toBeFocused()

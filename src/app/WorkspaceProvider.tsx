@@ -5,7 +5,9 @@ const Context = createContext<Workspace | null>(null)
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [workspace] = useState(() => new Workspace())
-  useEffect(() => { void workspace.init() }, [workspace])
+  useEffect(() => {
+    void workspace.init()
+  }, [workspace])
   return <Context.Provider value={workspace}>{children}</Context.Provider>
 }
 

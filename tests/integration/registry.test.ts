@@ -4,10 +4,11 @@ import { loadProcessor } from '../../src/engine/packs'
 
 test('registered tools have unique routes, metadata and loadable engines', async () => {
   expect(tools.length).toBe(toolsById.size)
-  expect([...new Set(tools.map(tool => tool.version))]).toEqual(['1.0.0'])
-  const packs = new Set(tools.map(tool => tool.engine))
+  expect([...new Set(tools.map((tool) => tool.version))]).toEqual(['1.0.0'])
+  const packs = new Set(tools.map((tool) => tool.engine))
   for (const pack of packs) {
-    const process = pack === 'video' ? (await import('../../src/tools/video')).process : await loadProcessor(pack)
+    const process =
+      pack === 'video' ? (await import('../../src/tools/video')).process : await loadProcessor(pack)
     expect(typeof process).toBe('function')
   }
   for (const tool of tools) {
@@ -16,6 +17,6 @@ test('registered tools have unique routes, metadata and loadable engines', async
     expect(tool.outputFormats.length).toBeGreaterThan(0)
     expect(activeCategories).toContain(tool.category)
   }
-  expect(findTools('pretty print').map(tool => tool.id)).toContain('json-formatter')
+  expect(findTools('pretty print').map((tool) => tool.id)).toContain('json-formatter')
   expect(findTools('pretty print', 'text')).toHaveLength(0)
 })

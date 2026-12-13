@@ -1,13 +1,23 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { requestCache, type CacheStatus } from './offline-cache'
 
-type InstallPrompt = Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }
+type InstallPrompt = Event & {
+  prompt(): Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
 type OfflineIssue = 'denied' | 'failed' | 'slow' | 'unconfirmed'
 type OfflineInfo = {
-  issue?: OfflineIssue; retry: () => void;
-  supported: boolean; ready: boolean; update: boolean; installed: boolean; install?: () => Promise<void>;
-  applyUpdate: () => Promise<void>; checkUpdate: () => Promise<void>;
-  status?: CacheStatus; setStatus: (value: CacheStatus | undefined) => void;
+  issue?: OfflineIssue
+  retry: () => void
+  supported: boolean
+  ready: boolean
+  update: boolean
+  installed: boolean
+  install?: () => Promise<void>
+  applyUpdate: () => Promise<void>
+  checkUpdate: () => Promise<void>
+  status?: CacheStatus
+  setStatus: (value: CacheStatus | undefined) => void
 }
 
 const workerEnabled = import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext
@@ -20,7 +30,9 @@ function workerContainer() {
       void container.controller
       return container
     }
-  } catch { /* Keep online processing available if storage is restricted. */ }
+  } catch {
+    /* Keep online processing available if storage is restricted. */
+  }
 }
 const Context = createContext<OfflineInfo | null>(null)
 
@@ -36,7 +48,10 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!workerEnabled) return
     const workers = workerContainer()
-    if (!workers) { setIssue('denied'); return }
+    if (!workers) {
+      setIssue('denied')
+      return
+    }
     let open = true
     let current: ServiceWorkerRegistration | undefined
     let sequence = 0
@@ -53,25 +68,30 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     }
     const refresh = () => {
       const revision = ++sequence
-      if (!workers.controller) { setStatus(undefined); return }
-      void requestCache(repair ? 'repair-shell' : 'status').then(value => {
-        if (open && revision === sequence) {
-          setStatus(value)
-          report(value.shell ? undefined : 'unconfirmed')
-        }
-      }).catch(() => {
-        if (open && revision === sequence) {
-          setStatus(undefined)
-          report('unconfirmed')
-        }
-      })
+      if (!workers.controller) {
+        setStatus(undefined)
+        return
+      }
+      void requestCache(repair ? 'repair-shell' : 'status')
+        .then((value) => {
+          if (open && revision === sequence) {
+            setStatus(value)
+            report(value.shell ? undefined : 'unconfirmed')
+          }
+        })
+        .catch(() => {
+          if (open && revision === sequence) {
+            setStatus(undefined)
+            report('unconfirmed')
+          }
+        })
       repair = false
     }
     const changed = () => {
       if (!open) return
       const controlling = !!workers.controller
       setReady(controlling)
-      setWaiting(controlling ? current?.waiting ?? undefined : undefined)
+      setWaiting(controlling ? (current?.waiting ?? undefined) : undefined)
       if (!controlling && observed?.state === 'redundant') report('failed')
       refresh()
     }
@@ -95,8 +115,11 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
         update()
         changed()
       } catch (error) {
-        if (!workers.controller) report(error instanceof DOMException && error.name === 'SecurityError' ? 'denied' : 'failed')
-      } finally { registering = false }
+        if (!workers.controller)
+          report(error instanceof DOMException && error.name === 'SecurityError' ? 'denied' : 'failed')
+      } finally {
+        registering = false
+      }
     }
     // A failed update check must not invalidate a working offline copy.
     let checkedAt = Date.now()
@@ -109,16 +132,26 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
         return
       }
       if (workers.controller) refresh()
-      void current.update().catch(() => { /* Retry on the next connection. */ })
+      void current.update().catch(() => {
+        /* Retry on the next connection. */
+      })
     }
     const resume = () => {
       if (!document.hidden && Date.now() - checkedAt >= 60 * 60 * 1000) check()
     }
     window.addEventListener('online', check)
     document.addEventListener('visibilitychange', resume)
-    const installable = (event: Event) => { event.preventDefault(); setPrompt(event as InstallPrompt) }
-    const wasInstalled = () => { setPrompt(undefined); setInstalled(true) }
-    const cacheChanged = (event: MessageEvent) => { if (event.data?.type === 'cache-status-changed') refresh() }
+    const installable = (event: Event) => {
+      event.preventDefault()
+      setPrompt(event as InstallPrompt)
+    }
+    const wasInstalled = () => {
+      setPrompt(undefined)
+      setInstalled(true)
+    }
+    const cacheChanged = (event: MessageEvent) => {
+      if (event.data?.type === 'cache-status-changed') refresh()
+    }
     workers.addEventListener('controllerchange', changed)
     workers.addEventListener('message', cacheChanged)
     window.addEventListener('beforeinstallprompt', installable)
@@ -138,12 +171,14 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('appinstalled', wasInstalled)
     }
   }, [attempt])
-  const install = prompt ? async () => {
-    await prompt.prompt()
-    const choice = await prompt.userChoice
-    if (choice.outcome === 'accepted') setInstalled(true)
-    setPrompt(undefined)
-  } : undefined
+  const install = prompt
+    ? async () => {
+        await prompt.prompt()
+        const choice = await prompt.userChoice
+        if (choice.outcome === 'accepted') setInstalled(true)
+        setPrompt(undefined)
+      }
+    : undefined
   const applyUpdate = async () => {
     const workers = workerContainer()
     const next = registration?.waiting ?? waiting
@@ -166,7 +201,11 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       const request = () => {
         confirm()
         if (next.state === 'installed' && attempts++ < 3) {
-          try { next.postMessage({ type: 'activate-update' }) } catch { finish(false) }
+          try {
+            next.postMessage({ type: 'activate-update' })
+          } catch {
+            finish(false)
+          }
         }
       }
       const started = Date.now()
@@ -184,7 +223,25 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     if (!registration) throw new Error('No active registration.')
     await registration.update()
   }
-  return <Context.Provider value={{ supported: workerEnabled, issue, retry: () => setAttempt(value => value + 1), ready, update: !!waiting, install, installed, applyUpdate, checkUpdate, status, setStatus }}>{children}</Context.Provider>
+  return (
+    <Context.Provider
+      value={{
+        supported: workerEnabled,
+        issue,
+        retry: () => setAttempt((value) => value + 1),
+        ready,
+        update: !!waiting,
+        install,
+        installed,
+        applyUpdate,
+        checkUpdate,
+        status,
+        setStatus,
+      }}
+    >
+      {children}
+    </Context.Provider>
+  )
 }
 
 export function useOffline() {

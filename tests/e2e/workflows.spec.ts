@@ -5,15 +5,24 @@ import { expect, test } from '@playwright/test'
 import { raster } from './fixtures'
 
 const savedWorkflowKey = 'utility404.workflows'
-const textWorkflow = (name: string) => ({ type: 'utility404-workflow', version: 1, name, steps: [
-  { tool: 'json-to-csv', options: {} },
-] })
+const textWorkflow = (name: string) => ({
+  type: 'utility404-workflow',
+  version: 1,
+  name,
+  steps: [{ tool: 'json-to-csv', options: {} }],
+})
 
-test('R2-02 Privacy Center deletion syncs across tabs without changing the active draft', async ({ page, context }) => {
+test('R2-02 Privacy Center deletion syncs across tabs without changing the active draft', async ({
+  page,
+  context,
+}) => {
   const other = await context.newPage()
   const deleted = textWorkflow('Previously saved')
   await page.goto('/#/workflows')
-  await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify([value])), { key: savedWorkflowKey, value: deleted })
+  await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify([value])), {
+    key: savedWorkflowKey,
+    value: deleted,
+  })
   await page.reload()
   const saved = page.getByRole('button', { name: deleted.name, exact: true })
   await saved.click()
@@ -33,18 +42,27 @@ test('R2-02 Privacy Center deletion syncs across tabs without changing the activ
   await page.reload()
   await expect(page.getByRole('button', { name: replacement.name, exact: true })).toBeVisible()
   await expect(saved).toHaveCount(0)
-  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), savedWorkflowKey)).toEqual([replacement])
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), savedWorkflowKey)).toEqual([
+    replacement,
+  ])
 })
 
-test('R2-02 different tabs retain both saves even before a storage event is delivered', async ({ page, context }) => {
+test('R2-02 different tabs retain both saves even before a storage event is delivered', async ({
+  page,
+  context,
+}) => {
   const other = await context.newPage()
   // Delay the second tab's notification to exercise a save from an out-of-date list.
-  await other.addInitScript(() => window.addEventListener('storage', event => event.stopImmediatePropagation(), { capture: true }))
+  await other.addInitScript(() =>
+    window.addEventListener('storage', (event) => event.stopImmediatePropagation(), { capture: true }),
+  )
   const definitions = [textWorkflow('First tab'), textWorkflow('Second tab')]
   for (const [index, tab] of [page, other].entries()) {
     await tab.goto('/#/workflows')
     await tab.getByLabel('Import workflow file').setInputFiles({
-      name: 'workflow.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(definitions[index])),
+      name: 'workflow.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(definitions[index])),
     })
     await expect(tab.getByLabel('Workflow name')).toHaveValue(definitions[index].name)
   }
@@ -53,17 +71,31 @@ test('R2-02 different tabs retain both saves even before a storage event is deli
   await other.getByRole('button', { name: 'Save workflow locally' }).click()
   await expect(page.getByRole('button', { name: definitions[1].name, exact: true })).toBeVisible()
   await other.reload()
-  for (const definition of definitions) await expect(other.getByRole('button', { name: definition.name, exact: true })).toBeVisible()
-  expect(await other.evaluate(key => JSON.parse(localStorage.getItem(key)!), savedWorkflowKey)).toEqual(definitions)
+  for (const definition of definitions)
+    await expect(other.getByRole('button', { name: definition.name, exact: true })).toBeVisible()
+  expect(await other.evaluate((key) => JSON.parse(localStorage.getItem(key)!), savedWorkflowKey)).toEqual(
+    definitions,
+  )
 })
 
 test('imports a declared workflow, runs its file steps and downloads a valid PDF', async ({ page }) => {
-  const json = { type: 'utility404-workflow', version: 1, name: 'Resize then PDF', steps: [
-    { tool: 'image-resize', options: { width: '8', height: '8' } },
-    { tool: 'image-to-pdf', options: { paper: 'letter' } },
-  ] }
+  const json = {
+    type: 'utility404-workflow',
+    version: 1,
+    name: 'Resize then PDF',
+    steps: [
+      { tool: 'image-resize', options: { width: '8', height: '8' } },
+      { tool: 'image-to-pdf', options: { paper: 'letter' } },
+    ],
+  }
   await page.goto('/#/workflows')
-  await page.getByLabel('Import workflow file').setInputFiles({ name: 'workflow.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(json)) })
+  await page
+    .getByLabel('Import workflow file')
+    .setInputFiles({
+      name: 'workflow.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(json)),
+    })
   await expect(page.getByLabel('Workflow name')).toHaveValue('Resize then PDF')
   const definitionDownload = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export JSON' }).click()
@@ -90,14 +122,27 @@ test('workflow order is validated, and text presets run after correction', async
   await expect(page.getByLabel('Workflow result text')).toHaveValue('tool,local\nJSON,true')
 })
 
-test('U404-003 catches the audit PDF chain before a job and runs the corrected PDF chain', async ({ page }) => {
-  const definition = { type: 'utility404-workflow', version: 1, name: 'Audit PDF', steps: [
-    { tool: 'image-to-pdf', options: { paper: 'letter' } },
-    { tool: 'merge-pdf', options: {} },
-    { tool: 'extract-pdf-pages', options: { pages: '2' } },
-  ] }
+test('U404-003 catches the audit PDF chain before a job and runs the corrected PDF chain', async ({
+  page,
+}) => {
+  const definition = {
+    type: 'utility404-workflow',
+    version: 1,
+    name: 'Audit PDF',
+    steps: [
+      { tool: 'image-to-pdf', options: { paper: 'letter' } },
+      { tool: 'merge-pdf', options: {} },
+      { tool: 'extract-pdf-pages', options: { pages: '2' } },
+    ],
+  }
   await page.goto('/#/workflows')
-  await page.getByLabel('Import workflow file').setInputFiles({ name: 'audit-workflow.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(definition)) })
+  await page
+    .getByLabel('Import workflow file')
+    .setInputFiles({
+      name: 'audit-workflow.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(definition)),
+    })
   await page.getByLabel('Choose workflow files').setInputFiles([raster(), raster('second.png')])
   await expect(page.locator('.workflow-step-invalid')).toContainText('Merge PDF')
   await expect(page.getByText(/Step 2 \(Merge PDF\) needs at least 2 files/)).toBeVisible()
@@ -114,11 +159,16 @@ test('U404-003 catches the audit PDF chain before a job and runs the corrected P
 test('U404-003 audit image, audio and archive chains preserve expected outputs', async ({ page }) => {
   type Definition = { tool: string; options: Record<string, string> }[]
   type InputFile = { name: string; mimeType: string; buffer: Buffer }
-  const fixture = async (name: string, mimeType: string) => ({ name, mimeType, buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)) })
+  const fixture = async (name: string, mimeType: string) => ({
+    name,
+    mimeType,
+    buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)),
+  })
   const run = async (name: string, steps: Definition, files: InputFile[], output: string) => {
     await page.goto('/#/workflows')
     await page.getByLabel('Import workflow file').setInputFiles({
-      name: 'audit-workflow.json', mimeType: 'application/json',
+      name: 'audit-workflow.json',
+      mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify({ type: 'utility404-workflow', version: 1, name, steps })),
     })
     await expect(page.getByLabel('Workflow name')).toHaveValue(name)
@@ -133,10 +183,16 @@ test('U404-003 audit image, audio and archive chains preserve expected outputs',
     try {
       const result = []
       for (const entry of await reader.getEntries()) {
-        if (!entry.directory) result.push({ name: entry.filename, bytes: Buffer.from(await entry.getData(new Uint8ArrayWriter(), { checkSignature: true })) })
+        if (!entry.directory)
+          result.push({
+            name: entry.filename,
+            bytes: Buffer.from(await entry.getData(new Uint8ArrayWriter(), { checkSignature: true })),
+          })
       }
       return result
-    } finally { await reader.close() }
+    } finally {
+      await reader.close()
+    }
   }
   await page.goto('/')
   const imageFormat = await page.evaluate(async () => {
@@ -144,39 +200,68 @@ test('U404-003 audit image, audio and archive chains preserve expected outputs',
     canvas.getContext('2d')!.fillRect(0, 0, 1, 1)
     return (await canvas.convertToBlob({ type: 'image/webp' })).type === 'image/webp' ? 'webp' : 'png'
   })
-  test.info().annotations.push({ type: 'codec', description: `Workflow image pipeline exported ${imageFormat.toUpperCase()}` })
-  const images = await run('Audit images', [
-    { tool: 'image-resize', options: { width: '12', height: '8' } },
-    { tool: 'image-strip', options: {} },
-    { tool: 'image-convert', options: { format: imageFormat } },
-    { tool: 'zip-create', options: {} },
-  ], [await fixture('audit-red-alpha.png', 'image/png'), await fixture('audit-green.webp', 'image/webp')], 'archive.zip')
+  test
+    .info()
+    .annotations.push({
+      type: 'codec',
+      description: `Workflow image pipeline exported ${imageFormat.toUpperCase()}`,
+    })
+  const images = await run(
+    'Audit images',
+    [
+      { tool: 'image-resize', options: { width: '12', height: '8' } },
+      { tool: 'image-strip', options: {} },
+      { tool: 'image-convert', options: { format: imageFormat } },
+      { tool: 'zip-create', options: {} },
+    ],
+    [await fixture('audit-red-alpha.png', 'image/png'), await fixture('audit-green.webp', 'image/webp')],
+    'archive.zip',
+  )
   const imageEntries = await unzip(images)
-  expect(imageEntries.map(entry => entry.name)).toEqual(['audit-red-alpha', 'audit-green'].map(name => `${name}-resize-strip-convert.${imageFormat}`))
+  expect(imageEntries.map((entry) => entry.name)).toEqual(
+    ['audit-red-alpha', 'audit-green'].map((name) => `${name}-resize-strip-convert.${imageFormat}`),
+  )
   for (const { bytes } of imageEntries) {
     expect(bytes.subarray(0, 4).toString('hex')).toBe(imageFormat === 'webp' ? '52494646' : '89504e47')
   }
 
-  const wav = await run('Audit audio', [
-    { tool: 'audio-cut', options: { start: '0.25', end: '0.75' } },
-    { tool: 'audio-normalize', options: { peak: '-6' } },
-    { tool: 'audio-channels', options: { channels: 'stereo' } },
-  ], [await fixture('audit-tone.wav', 'audio/wav')], 'audit-tone-cut-normalize-channels.wav')
+  const wav = await run(
+    'Audit audio',
+    [
+      { tool: 'audio-cut', options: { start: '0.25', end: '0.75' } },
+      { tool: 'audio-normalize', options: { peak: '-6' } },
+      { tool: 'audio-channels', options: { channels: 'stereo' } },
+    ],
+    [await fixture('audit-tone.wav', 'audio/wav')],
+    'audit-tone-cut-normalize-channels.wav',
+  )
   expect(wav.toString('ascii', 0, 4)).toBe('RIFF')
   expect(wav.readUInt16LE(22)).toBe(2)
   expect(wav.readUInt32LE(24)).toBe(16000)
   expect(wav.readUInt32LE(40)).toBe(32000)
   let peak = 0
-  for (let offset = 44; offset < wav.length; offset += 2) peak = Math.max(peak, Math.abs(wav.readInt16LE(offset)))
+  for (let offset = 44; offset < wav.length; offset += 2)
+    peak = Math.max(peak, Math.abs(wav.readInt16LE(offset)))
   expect(peak).toBeGreaterThan(16000)
   expect(peak).toBeLessThan(16500)
 
   const payloads = ['Audit Ứ₀', 'b', '']
-  const archive = await run('Audit archive', [{ tool: 'file-rename', options: { base: 'audit' } }, { tool: 'zip-create', options: {} }],
-    payloads.map((text, index) => ({ name: `source-${index}.txt`, mimeType: 'text/plain', buffer: Buffer.from(text) })), 'archive.zip')
+  const archive = await run(
+    'Audit archive',
+    [
+      { tool: 'file-rename', options: { base: 'audit' } },
+      { tool: 'zip-create', options: {} },
+    ],
+    payloads.map((text, index) => ({
+      name: `source-${index}.txt`,
+      mimeType: 'text/plain',
+      buffer: Buffer.from(text),
+    })),
+    'archive.zip',
+  )
   const entries = await unzip(archive)
-  expect(entries.map(entry => entry.name)).toEqual(['audit-1.txt', 'audit-2.txt', 'audit-3.txt'])
-  expect(entries.map(entry => entry.bytes.toString('utf8'))).toEqual(payloads)
+  expect(entries.map((entry) => entry.name)).toEqual(['audit-1.txt', 'audit-2.txt', 'audit-3.txt'])
+  expect(entries.map((entry) => entry.bytes.toString('utf8'))).toEqual(payloads)
 })
 
 test('PNG hides lossy quality in a workflow and keeps valid values across saves', async ({ page }) => {

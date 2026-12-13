@@ -50,7 +50,9 @@ test('Studio search is bilingual and moves actual resized bytes into Workspace',
   expect(external).toEqual([])
 })
 
-test('Studio short viewport, keyboard navigation, filtered deep links and language switch', async ({ page }) => {
+test('Studio short viewport, keyboard navigation, filtered deep links and language switch', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 310 })
   await page.goto('/')
   await expect(page.locator('main h1')).toBeVisible()
@@ -94,7 +96,10 @@ test('Studio workflow replaces one step, saves v1 and deletes the definition wit
   await page.getByRole('button', { name: 'Save workflow locally' }).click()
   await expect(page.getByRole('button', { name: 'Studio sample', exact: true })).toBeVisible()
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('utility404.workflows')!))
-  expect((await saved())[0]).toMatchObject({ version: 1, steps: [{ tool: 'json-minifier' }, { tool: 'json-to-csv' }] })
+  expect((await saved())[0]).toMatchObject({
+    version: 1,
+    steps: [{ tool: 'json-minifier' }, { tool: 'json-to-csv' }],
+  })
   const remove = page.getByRole('button', { name: 'Delete workflow Studio sample' })
   await remove.click()
   await page.keyboard.press('Escape')
@@ -142,7 +147,9 @@ test.describe('Studio offline resources', () => {
     await expect(page.locator('#offline-controls')).toBeFocused()
     await expect(page.getByRole('button', { name: 'Install PDF pack' })).toBeVisible({ timeout: 15000 })
     for (const name of ['studio-day.png', 'studio-night.png', 'sprites.svg', 'mark.svg']) {
-      expect(await page.evaluate(async (asset) => (await caches.match('./assets/' + asset))?.ok, name)).toBe(true)
+      expect(await page.evaluate(async (asset) => (await caches.match('./assets/' + asset))?.ok, name)).toBe(
+        true,
+      )
     }
     await context.setOffline(true)
     await page.goto('/#/home')

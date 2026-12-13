@@ -5,7 +5,7 @@ import { base64ToBytes, bytesToBase64 } from './foundation'
 import { messageDetail, userError } from '../engine/messages'
 import { checkMemory, MemoryLimitError } from '../engine/memory'
 
-const extension = (mime: RasterMime) => mime === 'image/jpeg' ? 'jpg' : mime.slice(6)
+const extension = (mime: RasterMime) => (mime === 'image/jpeg' ? 'jpg' : mime.slice(6))
 const max = Number.MAX_SAFE_INTEGER
 const pixels = (options: Options, key: string, min = 1, limit = max) => number(options[key], key, min, limit)
 
@@ -25,7 +25,10 @@ async function encoded(canvas: OffscreenCanvas, mime: RasterMime, name: string, 
   } catch {
     throw new Error('The browser could not encode the result. Try smaller dimensions or a different format.')
   }
-  if (data.type !== mime) throw userError('Your browser cannot encode {format}. Select another output format.', { format: mime.slice(6).toUpperCase() })
+  if (data.type !== mime)
+    throw userError('Your browser cannot encode {format}. Select another output format.', {
+      format: mime.slice(6).toUpperCase(),
+    })
   return new File([data], safeName(name), { type: mime })
 }
 
@@ -43,7 +46,7 @@ function filter(context: OffscreenCanvasRenderingContext2D, options: Options) {
   const brightness = number(options.brightness, 'brightness', 0, 200) / 100
   const contrast = number(options.contrast, 'contrast', 0, 200) / 100
   for (let index = 0; index < image.data.length; index += 4) {
-    const gray = image.data[index] * .2126 + image.data[index + 1] * .7152 + image.data[index + 2] * .0722
+    const gray = image.data[index] * 0.2126 + image.data[index + 1] * 0.7152 + image.data[index + 2] * 0.0722
     for (let channel = 0; channel < 3; channel++) {
       const original = image.data[index + channel]
       const value = options.filter === 'gray' ? gray : options.filter === 'invert' ? 255 - original : original
@@ -57,8 +60,8 @@ function watermark(context: OffscreenCanvasRenderingContext2D, options: Options)
   const text = options.watermark?.trim()
   if (!text) throw new Error('Enter watermark text.')
   const { width, height } = context.canvas
-  const margin = Math.max(2, Math.min(width, height) * .04)
-  const size = Math.max(4, Math.round(Math.min(width, height) * .07))
+  const margin = Math.max(2, Math.min(width, height) * 0.04)
+  const size = Math.max(4, Math.round(Math.min(width, height) * 0.07))
   context.font = `bold ${size}px sans-serif`
   context.globalAlpha = number(options.opacity, 'opacity', 1, 100) / 100
   context.textBaseline = 'middle'
@@ -66,7 +69,12 @@ function watermark(context: OffscreenCanvasRenderingContext2D, options: Options)
   context.strokeStyle = '#000'
   context.fillStyle = '#fff'
   const x = options.position === 'top' ? margin : options.position === 'center' ? width / 2 : width - margin
-  const y = options.position === 'top' ? margin + size / 2 : options.position === 'center' ? height / 2 : height - margin - size / 2
+  const y =
+    options.position === 'top'
+      ? margin + size / 2
+      : options.position === 'center'
+        ? height / 2
+        : height - margin - size / 2
   context.textAlign = options.position === 'top' ? 'left' : options.position === 'center' ? 'center' : 'right'
   context.strokeText(text, x, y, Math.max(1, width - 2 * margin))
   context.fillText(text, x, y, Math.max(1, width - 2 * margin))
@@ -100,7 +108,7 @@ async function transform(id: string, file: File, options: Options) {
     if (id === 'image-crop') context.drawImage(image, x, y, width, height, 0, 0, width, height)
     else if (id === 'image-rotate') {
       context.translate(width / 2, height / 2)
-      context.rotate(rotation * Math.PI / 180)
+      context.rotate((rotation * Math.PI) / 180)
       context.scale(options.flip === 'x' ? -1 : 1, options.flip === 'y' ? -1 : 1)
       context.drawImage(image, -image.width / 2, -image.height / 2)
       context.resetTransform()
@@ -109,7 +117,12 @@ async function transform(id: string, file: File, options: Options) {
     if (id === 'image-watermark') watermark(context, options)
     context.globalAlpha = 1
     background(context, mime)
-    return await encoded(canvas, mime, `${stem(file.name)}-${id.slice(6)}.${extension(mime)}`, options.quality ?? '100')
+    return await encoded(
+      canvas,
+      mime,
+      `${stem(file.name)}-${id.slice(6)}.${extension(mime)}`,
+      options.quality ?? '100',
+    )
   } finally {
     image.close()
   }
@@ -119,7 +132,10 @@ async function palette(file: File, options: Options): Promise<JobResult> {
   const { image } = await decodeRaster(file)
   try {
     const scale = Math.min(1, 180 / Math.max(image.width, image.height))
-    const { canvas, context } = canvas2d(Math.max(1, Math.round(image.width * scale)), Math.max(1, Math.round(image.height * scale)))
+    const { canvas, context } = canvas2d(
+      Math.max(1, Math.round(image.width * scale)),
+      Math.max(1, Math.round(image.height * scale)),
+    )
     context.drawImage(image, 0, 0, canvas.width, canvas.height)
     const { data } = context.getImageData(0, 0, canvas.width, canvas.height)
     const colors = new Map<number, [number, number, number, number]>()
@@ -130,9 +146,25 @@ async function palette(file: File, options: Options): Promise<JobResult> {
       const [count, reds, greens, blues] = colors.get(key) ?? [0, 0, 0, 0]
       colors.set(key, [count + 1, reds + r, greens + g, blues + b])
     }
-    const values = [...colors.values()].sort((a, b) => b[0] - a[0]).slice(0, number(options.count, 'a color count', 1, 24))
+    const values = [...colors.values()]
+      .sort((a, b) => b[0] - a[0])
+      .slice(0, number(options.count, 'a color count', 1, 24))
     if (!values.length) throw new Error('This image has no sufficiently opaque pixels.')
-    return { text: values.map(([count, ...rgb]) => '#' + rgb.map(value => Math.round(value / count).toString(16).padStart(2, '0')).join('')).join('\n') }
+    return {
+      text: values
+        .map(
+          ([count, ...rgb]) =>
+            '#' +
+            rgb
+              .map((value) =>
+                Math.round(value / count)
+                  .toString(16)
+                  .padStart(2, '0'),
+              )
+              .join(''),
+        )
+        .join('\n'),
+    }
   } finally {
     image.close()
   }
@@ -140,11 +172,17 @@ async function palette(file: File, options: Options): Promise<JobResult> {
 
 async function metadata(file: File): Promise<JobResult> {
   const { image, mime } = await decodeRaster(file)
-  const facts: [string, string][] = [['Format', mime], ['Width', String(image.width)], ['Height', String(image.height)]]
+  const facts: [string, string][] = [
+    ['Format', mime],
+    ['Width', String(image.width)],
+    ['Height', String(image.height)],
+  ]
   image.close()
   const { load } = await import('exifreader')
   const tags = load(await file.arrayBuffer())
-  const details = Object.entries(tags).map(([name, tag]) => `${name}: ${tag && 'description' in tag ? tag.description : ''}`)
+  const details = Object.entries(tags).map(
+    ([name, tag]) => `${name}: ${tag && 'description' in tag ? tag.description : ''}`,
+  )
   return { facts, text: [...facts.map(([label, value]) => `${label}: ${value}`), ...details].join('\n') }
 }
 
@@ -154,7 +192,8 @@ async function compare(files: File[]): Promise<JobResult> {
     const second = (await decodeRaster(files[1])).image
     try {
       const { width, height } = first
-      if (width !== second.width || height !== second.height) throw new Error('Choose images with matching dimensions.')
+      if (width !== second.width || height !== second.height)
+        throw new Error('Choose images with matching dimensions.')
       const { canvas, context } = canvas2d(width, height)
       context.drawImage(first, 0, 0)
       const original = context.getImageData(0, 0, width, height)
@@ -163,7 +202,11 @@ async function compare(files: File[]): Promise<JobResult> {
       const candidate = context.getImageData(0, 0, width, height)
       let changed = 0
       for (let index = 0; index < candidate.data.length; index += 4) {
-        const delta = Math.max(...[0, 1, 2, 3].map(channel => Math.abs(original.data[index + channel] - candidate.data[index + channel])))
+        const delta = Math.max(
+          ...[0, 1, 2, 3].map((channel) =>
+            Math.abs(original.data[index + channel] - candidate.data[index + channel]),
+          ),
+        )
         if (delta) changed++
         candidate.data[index] = delta ? 255 : 22
         candidate.data[index + 1] = delta ? 218 - Math.floor(delta / 2) : 26
@@ -171,23 +214,49 @@ async function compare(files: File[]): Promise<JobResult> {
         candidate.data[index + 3] = 255
       }
       context.putImageData(candidate, 0, 0)
-      return { facts: [['Different pixels', `${changed} / ${width * height}`], ['Changed area', `${(100 * changed / (width * height)).toFixed(2)}%`]], files: [await encoded(canvas, 'image/png', 'image-difference.png')] }
-    } finally { second.close() }
-  } finally { first.close() }
+      return {
+        facts: [
+          ['Different pixels', `${changed} / ${width * height}`],
+          ['Changed area', `${((100 * changed) / (width * height)).toFixed(2)}%`],
+        ],
+        files: [await encoded(canvas, 'image/png', 'image-difference.png')],
+      }
+    } finally {
+      second.close()
+    }
+  } finally {
+    first.close()
+  }
 }
 
-async function collage(files: File[], options: Options, report: Parameters<Processor>[2]): Promise<JobResult> {
+async function collage(
+  files: File[],
+  options: Options,
+  report: Parameters<Processor>[2],
+): Promise<JobResult> {
   const columns = Math.min(pixels(options, 'columns'), files.length)
   const tile = pixels(options, 'cell')
   const gap = pixels(options, 'gap', 0)
   const rows = Math.ceil(files.length / columns)
   const { canvas, context } = canvas2d(columns * tile + (columns - 1) * gap, rows * tile + (rows - 1) * gap)
-  if (!/^#[\da-f]{6}$/i.test(options.background)) throw new Error('Enter a six-digit background color such as #ffffff.')
+  if (!/^#[\da-f]{6}$/i.test(options.background))
+    throw new Error('Enter a six-digit background color such as #ffffff.')
   context.fillStyle = options.background
   context.fillRect(0, 0, canvas.width, canvas.height)
   for (const [index, file] of files.entries()) {
     const { image } = await decodeRaster(file)
-    try { drawFitted(context, image, (index % columns) * (tile + gap), Math.floor(index / columns) * (tile + gap), tile, tile) } finally { image.close() }
+    try {
+      drawFitted(
+        context,
+        image,
+        (index % columns) * (tile + gap),
+        Math.floor(index / columns) * (tile + gap),
+        tile,
+        tile,
+      )
+    } finally {
+      image.close()
+    }
     report(index + 1, files.length)
   }
   const mime = imageFormat(options, '')
@@ -218,18 +287,30 @@ async function favicon(file: File): Promise<JobResult> {
       header.setUint32(entry + 12, offset, true)
       offset += images[index].size
     }
-    return { files: [new File([header.buffer, ...images.slice(0, 3)], 'favicon.ico', { type: 'image/x-icon' }), images[3]] }
-  } finally { image.close() }
+    return {
+      files: [
+        new File([header.buffer, ...images.slice(0, 3)], 'favicon.ico', { type: 'image/x-icon' }),
+        images[3],
+      ],
+    }
+  } finally {
+    image.close()
+  }
 }
 
 export const process: Processor = async (id, { files, options, reviewBatch }, report) => {
   const file = files[0]
   switch (id) {
-    case 'image-metadata': return metadata(file)
-    case 'image-colors': return palette(file, options)
-    case 'image-compare': return compare(files)
-    case 'image-collage': return collage(files, options, report)
-    case 'favicon': return favicon(file)
+    case 'image-metadata':
+      return metadata(file)
+    case 'image-colors':
+      return palette(file, options)
+    case 'image-compare':
+      return compare(files)
+    case 'image-collage':
+      return collage(files, options, report)
+    case 'favicon':
+      return favicon(file)
     case 'image-base64': {
       const { mime, image } = await decodeRaster(file)
       image.close()
@@ -263,13 +344,15 @@ export const process: Processor = async (id, { files, options, reviewBatch }, re
           results.push(output)
         } catch (error) {
           const reason = messageDetail(error)
-          if (!reviewBatch || error instanceof MemoryLimitError) throw userError('{file}: {reason}', { file: input.name, reason })
+          if (!reviewBatch || error instanceof MemoryLimitError)
+            throw userError('{file}: {reason}', { file: input.name, reason })
           items.push({ input: index, error: reason })
         }
         report(index + 1, files.length)
       }
       return { files: results, ...(reviewBatch && { items }) }
     }
-    default: throw new Error('Unknown image utility.')
+    default:
+      throw new Error('Unknown image utility.')
   }
 }

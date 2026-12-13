@@ -4,8 +4,17 @@ import { writeWave } from '../../src/engine/wave'
 import { png } from './fixtures'
 
 const syntheticWave = async () => ({
-  name: 'tone.wav', mimeType: 'audio/wav',
-  buffer: Buffer.from(await writeWave({ sampleRate: 8000, tracks: [Float32Array.from({ length: 8000 }, (_, frame) => .4 * Math.sin(frame / 20))] }, 'tone.wav').arrayBuffer()),
+  name: 'tone.wav',
+  mimeType: 'audio/wav',
+  buffer: Buffer.from(
+    await writeWave(
+      {
+        sampleRate: 8000,
+        tracks: [Float32Array.from({ length: 8000 }, (_, frame) => 0.4 * Math.sin(frame / 20))],
+      },
+      'tone.wav',
+    ).arrayBuffer(),
+  ),
 })
 
 test('audio clipping and waveform output have real data', async ({ page }) => {
@@ -29,7 +38,9 @@ test('audio clipping and waveform output have real data', async ({ page }) => {
 test('native audio decode exports playable WAV or explains a missing MP3 codec', async ({ page }) => {
   await page.goto('/#/tool/audio-convert')
   const mp3 = await readFile(new URL('../fixtures/tone.mp3', import.meta.url))
-  await page.getByLabel('Choose files', { exact: true }).setInputFiles({ name: 'tone.mp3', mimeType: 'audio/mpeg', buffer: mp3 })
+  await page
+    .getByLabel('Choose files', { exact: true })
+    .setInputFiles({ name: 'tone.mp3', mimeType: 'audio/mpeg', buffer: mp3 })
   await page.getByRole('button', { name: 'Run tool' }).click()
   const output = page.getByRole('button', { name: 'Download tone-convert.wav' })
   const error = page.getByRole('alert')
@@ -48,15 +59,24 @@ test('native audio decode exports playable WAV or explains a missing MP3 codec',
 
 test('browser video decoder generates frame and contact sheet PNGs', async ({ page }) => {
   await page.goto('/#/tool/video-metadata')
-  const supportedMp4 = await page.evaluate(() => !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42C00A"'))
+  const supportedMp4 = await page.evaluate(
+    () => !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42C00A"'),
+  )
   const extension = supportedMp4 ? 'mp4' : 'webm'
-  const video = { name: `clip.${extension}`, mimeType: `video/${extension}`, buffer: await readFile(new URL(`../fixtures/color-bars.${extension}`, import.meta.url)) }
+  const video = {
+    name: `clip.${extension}`,
+    mimeType: `video/${extension}`,
+    buffer: await readFile(new URL(`../fixtures/color-bars.${extension}`, import.meta.url)),
+  }
   const choose = () => page.getByLabel('Choose files', { exact: true }).setInputFiles(video)
   const run = () => page.getByRole('button', { name: 'Run tool' }).click()
   await choose()
   await run()
   await expect(page.getByLabel('Result text')).toHaveValue(/Dimensions: 64 × 48/)
-  for (const [id, name, width, height] of [['video-frame', 'frame', 64, 48], ['video-thumbnails', 'thumbnails', 960, 360]] as const) {
+  for (const [id, name, width, height] of [
+    ['video-frame', 'frame', 64, 48],
+    ['video-thumbnails', 'thumbnails', 960, 360],
+  ] as const) {
     await page.goto(`/#/tool/${id}`)
     await choose()
     await run()
@@ -75,7 +95,10 @@ test('cancel releases an active worker and allows the same job to retry', async 
     const terminate = Worker.prototype.terminate
     const paused = new WeakSet<Worker>()
     let first = true
-    Worker.prototype.postMessage = function (message: unknown, options?: StructuredSerializeOptions | Transferable[]) {
+    Worker.prototype.postMessage = function (
+      message: unknown,
+      options?: StructuredSerializeOptions | Transferable[],
+    ) {
       if (first) {
         first = false
         paused.add(this)
@@ -110,14 +133,21 @@ async function readVideoPng(page: import('@playwright/test').Page, name: string,
   await button.click()
   const bytes = await readFile((await (await pending).path())!)
   expect(bytes.subarray(0, 8)).toEqual(png.subarray(0, 8))
-  return page.evaluate(async ({ bytes, points }) => {
-    const image = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
-    const canvas = new OffscreenCanvas(image.width, image.height)
-    const ctx = canvas.getContext('2d')!
-    ctx.drawImage(image, 0, 0)
-    image.close()
-    return { width: canvas.width, height: canvas.height, pixels: points.map(([x, y]) => Array.from(ctx.getImageData(x, y, 1, 1).data)) }
-  }, { bytes: Array.from(bytes), points })
+  return page.evaluate(
+    async ({ bytes, points }) => {
+      const image = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
+      const canvas = new OffscreenCanvas(image.width, image.height)
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(image, 0, 0)
+      image.close()
+      return {
+        width: canvas.width,
+        height: canvas.height,
+        pixels: points.map(([x, y]) => Array.from(ctx.getImageData(x, y, 1, 1).data)),
+      }
+    },
+    { bytes: Array.from(bytes), points },
+  )
 }
 
 function expectVideoColor(pixel: number[], color: 'red' | 'blue') {
@@ -128,81 +158,153 @@ function expectVideoColor(pixel: number[], color: 'red' | 'blue') {
   expect(color === 'red' ? b : r).toBeLessThan(45)
 }
 
-test('U404-001 U404-023 WebM: exact PNG pixels across repeated seeks, boundaries and sheet tiles', async ({ page }) => {
+test('U404-001 U404-023 WebM: exact PNG pixels across repeated seeks, boundaries and sheet tiles', async ({
+  page,
+}) => {
   test.setTimeout(55_000)
-  const file = { name: 'audit-red-blue.webm', mimeType: 'video/webm', buffer: await readFile(new URL('../fixtures/audit-red-blue.webm', import.meta.url)) }
+  const file = {
+    name: 'audit-red-blue.webm',
+    mimeType: 'video/webm',
+    buffer: await readFile(new URL('../fixtures/audit-red-blue.webm', import.meta.url)),
+  }
   await page.goto('/#/tool/video-frame')
   await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
-  for (const [time, color] of [['0', 'red'], ['0.5', 'red'], ['1.4', 'blue'], ['1.8', 'blue'], ['1.4', 'blue'], ['0.5', 'red'], ['2', 'blue']] as const) {
+  for (const [time, color] of [
+    ['0', 'red'],
+    ['0.5', 'red'],
+    ['1.4', 'blue'],
+    ['1.8', 'blue'],
+    ['1.4', 'blue'],
+    ['0.5', 'red'],
+    ['2', 'blue'],
+  ] as const) {
     await page.getByLabel('Frame time (seconds)').fill(time)
     await page.getByRole('button', { name: 'Run tool' }).click()
-    const output = await readVideoPng(page, 'audit-red-blue-frame.png', [[32, 24], [12, 12]])
+    const output = await readVideoPng(page, 'audit-red-blue-frame.png', [
+      [32, 24],
+      [12, 12],
+    ])
     expect([output.width, output.height]).toEqual([64, 48])
-    output.pixels.forEach(pixel => expectVideoColor(pixel, color))
+    output.pixels.forEach((pixel) => expectVideoColor(pixel, color))
     await expect(page.locator('.frame-decoder')).toHaveCount(0)
   }
   await page.goto('/#/tool/video-thumbnails')
   await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
-  for (const [label, value] of [['Thumbnail count', '2'], ['Columns', '2'], ['Thumbnail width (pixels)', '64']]) await page.getByLabel(label, { exact: true }).fill(value)
+  for (const [label, value] of [
+    ['Thumbnail count', '2'],
+    ['Columns', '2'],
+    ['Thumbnail width (pixels)', '64'],
+  ])
+    await page.getByLabel(label, { exact: true }).fill(value)
   await page.getByRole('button', { name: 'Run tool' }).click()
-  const sheet = await readVideoPng(page, 'audit-red-blue-thumbnails.png', [[32, 24], [96, 24]])
+  const sheet = await readVideoPng(page, 'audit-red-blue-thumbnails.png', [
+    [32, 24],
+    [96, 24],
+  ])
   expect([sheet.width, sheet.height]).toEqual([128, 48])
   expectVideoColor(sheet.pixels[0], 'red')
   expectVideoColor(sheet.pixels[1], 'blue')
 })
 
-for (const [finding, stem, extension] of [['R2-01', 'red-blue-1fps', 'webm'], ['R3-01', 'red-blue-vfr', 'mp4']]) test(`${finding} ${stem} downloads respect long frames, the boundary and repeated sheet seeks`, async ({ page }, info) => {
-  const name = `${stem}.${extension}`
-  const file = { name, mimeType: `video/${extension}`, buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)) }
-  const frames: Record<string, number[]> = {}
-  const sheets: Record<number, number[][]> = {}
-  await page.goto('/#/tool/video-frame')
-  await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
-  for (const [time, color] of [['0.10', 'red'], ['0.75', 'red'], ['1.10', 'blue'], ['1.75', 'blue'], ['0.999', 'red'], ['1', 'blue']] as const) {
-    await page.getByLabel('Frame time (seconds)').fill(time)
-    await page.getByRole('button', { name: 'Run tool' }).click()
-    const output = await readVideoPng(page, `${stem}-frame.png`, [[32, 24]])
-    frames[time] = output.pixels[0]
-    expect([output.width, output.height]).toEqual([64, 48])
-    expectVideoColor(output.pixels[0], color)
-  }
+for (const [finding, stem, extension] of [
+  ['R2-01', 'red-blue-1fps', 'webm'],
+  ['R3-01', 'red-blue-vfr', 'mp4'],
+])
+  test(`${finding} ${stem} downloads respect long frames, the boundary and repeated sheet seeks`, async ({
+    page,
+  }, info) => {
+    const name = `${stem}.${extension}`
+    const file = {
+      name,
+      mimeType: `video/${extension}`,
+      buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)),
+    }
+    const frames: Record<string, number[]> = {}
+    const sheets: Record<number, number[][]> = {}
+    await page.goto('/#/tool/video-frame')
+    await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
+    for (const [time, color] of [
+      ['0.10', 'red'],
+      ['0.75', 'red'],
+      ['1.10', 'blue'],
+      ['1.75', 'blue'],
+      ['0.999', 'red'],
+      ['1', 'blue'],
+    ] as const) {
+      await page.getByLabel('Frame time (seconds)').fill(time)
+      await page.getByRole('button', { name: 'Run tool' }).click()
+      const output = await readVideoPng(page, `${stem}-frame.png`, [[32, 24]])
+      frames[time] = output.pixels[0]
+      expect([output.width, output.height]).toEqual([64, 48])
+      expectVideoColor(output.pixels[0], color)
+    }
 
-  await page.goto('/#/tool/video-thumbnails')
-  await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
-  await page.getByLabel('Thumbnail width (pixels)', { exact: true }).fill('64')
-  for (const count of [2, 6]) {
-    await page.getByLabel('Thumbnail count', { exact: true }).fill(String(count))
-    await page.getByLabel('Columns', { exact: true }).fill(String(count))
-    await page.getByRole('button', { name: 'Run tool' }).click()
-    const sheet = await readVideoPng(page, `${stem}-thumbnails.png`, Array.from({ length: count }, (_, index) => [index * 64 + 32, 24]))
-    sheets[count] = sheet.pixels
-    expect([sheet.width, sheet.height]).toEqual([64 * count, 48])
-    sheet.pixels.forEach((pixel, index) => expectVideoColor(pixel, index < count / 2 ? 'red' : 'blue'))
-    await expect(page.locator('.frame-decoder')).toHaveCount(0)
-  }
-  await info.attach('downloaded-png-pixels', { body: JSON.stringify({ frames, sheets }), contentType: 'application/json' })
-})
+    await page.goto('/#/tool/video-thumbnails')
+    await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
+    await page.getByLabel('Thumbnail width (pixels)', { exact: true }).fill('64')
+    for (const count of [2, 6]) {
+      await page.getByLabel('Thumbnail count', { exact: true }).fill(String(count))
+      await page.getByLabel('Columns', { exact: true }).fill(String(count))
+      await page.getByRole('button', { name: 'Run tool' }).click()
+      const sheet = await readVideoPng(
+        page,
+        `${stem}-thumbnails.png`,
+        Array.from({ length: count }, (_, index) => [index * 64 + 32, 24]),
+      )
+      sheets[count] = sheet.pixels
+      expect([sheet.width, sheet.height]).toEqual([64 * count, 48])
+      sheet.pixels.forEach((pixel, index) => expectVideoColor(pixel, index < count / 2 ? 'red' : 'blue'))
+      await expect(page.locator('.frame-decoder')).toHaveCount(0)
+    }
+    await info.attach('downloaded-png-pixels', {
+      body: JSON.stringify({ frames, sheets }),
+      contentType: 'application/json',
+    })
+  })
 
-test('U404-001 H.264 pixels when available and bounded fallback without frame callbacks', async ({ page }) => {
+test('U404-001 H.264 pixels when available and bounded fallback without frame callbacks', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
-    Object.defineProperty(HTMLVideoElement.prototype, 'requestVideoFrameCallback', { configurable: true, value: undefined })
+    Object.defineProperty(HTMLVideoElement.prototype, 'requestVideoFrameCallback', {
+      configurable: true,
+      value: undefined,
+    })
   })
   await page.goto('/#/tool/video-frame')
-  const mp4 = await page.evaluate(() => !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42C01E"'))
+  const mp4 = await page.evaluate(
+    () => !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42C01E"'),
+  )
   const extension = mp4 ? 'mp4' : 'webm'
-  test.info().annotations.push({ type: 'codec', description: mp4 ? 'H.264 Baseline via seek/paint fallback' : 'VP9 fallback because H.264 is unavailable' })
+  test
+    .info()
+    .annotations.push({
+      type: 'codec',
+      description: mp4
+        ? 'H.264 Baseline via seek/paint fallback'
+        : 'VP9 fallback because H.264 is unavailable',
+    })
   const name = `audit-red-blue.${extension}`
-  await page.getByLabel('Choose files', { exact: true }).setInputFiles({ name, mimeType: `video/${extension}`, buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)) })
+  await page
+    .getByLabel('Choose files', { exact: true })
+    .setInputFiles({
+      name,
+      mimeType: `video/${extension}`,
+      buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)),
+    })
   await page.getByLabel('Frame time (seconds)').fill('1.4')
   await page.getByRole('button', { name: 'Run tool' }).click()
   expectVideoColor((await readVideoPng(page, 'audit-red-blue-frame.png', [[32, 24]])).pixels[0], 'blue')
 })
 
-test('R3-01 a late duplicate presentation cannot confirm a seek, and cancel removes the decoder and URL', async ({ page }) => {
+test('R3-01 a late duplicate presentation cannot confirm a seek, and cancel removes the decoder and URL', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     const revoke = URL.revokeObjectURL
-    URL.revokeObjectURL = url => {
-      if (url === document.documentElement.dataset.auditDecoder) document.documentElement.dataset.auditRevoked = 'yes'
+    URL.revokeObjectURL = (url) => {
+      if (url === document.documentElement.dataset.auditDecoder)
+        document.documentElement.dataset.auditRevoked = 'yes'
       revoke(url)
     }
     const requestFrame = HTMLVideoElement.prototype.requestVideoFrameCallback
@@ -224,8 +326,12 @@ test('R3-01 a late duplicate presentation cannot confirm a seek, and cancel remo
       return -window.setTimeout(() => {
         const now = performance.now()
         callback(now, {
-          mediaTime: 0, presentationTime: now, expectedDisplayTime: now,
-          width: 64, height: 48, presentedFrames,
+          mediaTime: 0,
+          presentationTime: now,
+          expectedDisplayTime: now,
+          width: 64,
+          height: 48,
+          presentedFrames,
         })
       }, 0)
     }
@@ -235,7 +341,13 @@ test('R3-01 a late duplicate presentation cannot confirm a seek, and cancel remo
     }
   })
   await page.goto('/#/tool/video-frame')
-  await page.getByLabel('Choose files', { exact: true }).setInputFiles({ name: 'audit-red-blue.webm', mimeType: 'video/webm', buffer: await readFile(new URL('../fixtures/audit-red-blue.webm', import.meta.url)) })
+  await page
+    .getByLabel('Choose files', { exact: true })
+    .setInputFiles({
+      name: 'audit-red-blue.webm',
+      mimeType: 'video/webm',
+      buffer: await readFile(new URL('../fixtures/audit-red-blue.webm', import.meta.url)),
+    })
   await page.getByLabel('Frame time (seconds)').fill('1.4')
   await page.getByRole('button', { name: 'Run tool' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-audit-decoder', /blob:/)

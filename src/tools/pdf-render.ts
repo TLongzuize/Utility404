@@ -8,7 +8,9 @@ import type { JobResult, Options, Report } from '../engine/types'
 import { number, safeName, stem } from '../engine/validation'
 
 class WorkerCanvasFactory {
-  create(width: number, height: number) { return canvas2d(width, height) }
+  create(width: number, height: number) {
+    return canvas2d(width, height)
+  }
   reset(target: ReturnType<typeof canvas2d>, width: number, height: number) {
     checkCanvasMemory(width, height)
     target.canvas.width = width
@@ -29,14 +31,27 @@ export async function readPdf(id: string, file: File, options: Options, report: 
   const nested = new Worker(new URL(workerUrl, self.location.href), { type: 'module' })
   const worker = PDFWorker.create({ port: nested, verbosity: VerbosityLevel.ERRORS })
   const loading = getDocument({
-    data, worker, cMapUrl: pdfAsset('cmaps/'), iccUrl: pdfAsset('iccs/'), standardFontDataUrl: pdfAsset('standard_fonts/'),
-    wasmUrl: pdfAsset('wasm/'), useWorkerFetch: true, useWasm: true, verbosity: VerbosityLevel.ERRORS,
-    disableFontFace: true, useSystemFonts: false, stopAtErrors: true, disableWorkerRendering: true,
+    data,
+    worker,
+    cMapUrl: pdfAsset('cmaps/'),
+    iccUrl: pdfAsset('iccs/'),
+    standardFontDataUrl: pdfAsset('standard_fonts/'),
+    wasmUrl: pdfAsset('wasm/'),
+    useWorkerFetch: true,
+    useWasm: true,
+    verbosity: VerbosityLevel.ERRORS,
+    disableFontFace: true,
+    useSystemFonts: false,
+    stopAtErrors: true,
+    disableWorkerRendering: true,
     CanvasFactory: WorkerCanvasFactory,
   })
   try {
     const document = await loading.promise
-    const indices = id === 'preview-pdf' ? [number(options.page, 'a page number', 1, document.numPages) - 1] : pdfPages(options.pages ?? '', document.numPages)
+    const indices =
+      id === 'preview-pdf'
+        ? [number(options.page, 'a page number', 1, document.numPages) - 1]
+        : pdfPages(options.pages ?? '', document.numPages)
     const text: string[] = []
     const outputs: File[] = []
     let retained = file.size * 3
@@ -45,32 +60,50 @@ export async function readPdf(id: string, file: File, options: Options, report: 
       try {
         if (id === 'pdf-to-text') {
           const content = await page.getTextContent()
-          const extracted = content.items.map(item => 'str' in item ? item.str + (item.hasEOL ? '\n' : ' ') : '').join('').trim()
+          const extracted = content.items
+            .map((item) => ('str' in item ? item.str + (item.hasEOL ? '\n' : ' ') : ''))
+            .join('')
+            .trim()
           text.push(extracted)
         } else {
           const scale = id === 'preview-pdf' ? 1.25 : number(options.dpi, 'resolution', 96, 288) / 72
           const viewport = page.getViewport({ scale })
           checkMemory(retained + Math.ceil(viewport.width) * Math.ceil(viewport.height) * 16)
           const { canvas, context } = canvas2d(Math.ceil(viewport.width), Math.ceil(viewport.height))
-          await page.render({ canvas: null, canvasContext: context as unknown as CanvasRenderingContext2D, viewport }).promise
+          await page.render({
+            canvas: null,
+            canvasContext: context as unknown as CanvasRenderingContext2D,
+            viewport,
+          }).promise
           const blob = await canvas.convertToBlob({ type: 'image/png' })
           retained += blob.size
-          outputs.push(new File([blob], safeName(`${stem(file.name)}-page-${pageIndex + 1}.png`), { type: 'image/png' }))
+          outputs.push(
+            new File([blob], safeName(`${stem(file.name)}-page-${pageIndex + 1}.png`), { type: 'image/png' }),
+          )
           canvas.width = 0
           canvas.height = 0
         }
-      } finally { page.cleanup() }
+      } finally {
+        page.cleanup()
+      }
       report(index + 1, indices.length)
     }
     if (id === 'pdf-to-text') {
-      if (!text.some(Boolean)) throw new Error('The selected pages have no readable text layer. Scanned pages require OCR.')
+      if (!text.some(Boolean))
+        throw new Error('The selected pages have no readable text layer. Scanned pages require OCR.')
       return { text: text.join('\n\n\f\n\n') }
     }
     return { files: outputs }
   } catch (error) {
-    if (error instanceof Error && error.name === 'PasswordException') throw new Error('This tool does not open password-protected PDFs.', { cause: error })
+    if (error instanceof Error && error.name === 'PasswordException')
+      throw new Error('This tool does not open password-protected PDFs.', { cause: error })
     throw error
   } finally {
-    try { await loading.destroy() } finally { worker.destroy(); nested.terminate() }
+    try {
+      await loading.destroy()
+    } finally {
+      worker.destroy()
+      nested.terminate()
+    }
   }
 }
