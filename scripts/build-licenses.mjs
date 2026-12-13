@@ -8,6 +8,7 @@ await mkdir(output, { recursive: true })
 for (const filename of ['LICENSE', 'THIRD_PARTY_NOTICES.md'])
   await cp(new URL(filename, root), new URL(filename, output))
 
+await cp(new URL('vendor/ocr-notices/', root), new URL('ocr/', output), { recursive: true })
 const overrides = {
   '@pdf-lib/fontkit@1.1.1': 'fontkit-1.1.1-NOTICE.txt',
   'saxes@6.0.0': 'saxes-6.0.0-ISC.txt',

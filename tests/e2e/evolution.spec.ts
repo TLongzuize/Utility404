@@ -1,3 +1,4 @@
+import { origin as e2eOrigin } from './origin'
 import { test, expect } from '@playwright/test'
 import { pack } from '../../sdk'
 import { readFileSync } from 'node:fs'
@@ -12,9 +13,7 @@ test('official extension, explicit review, offline execution, update, rollback a
   context.on('request', (r) => {
     if (
       r.url().startsWith('http') &&
-      (!r.url().startsWith('http://127.0.0.1:4173/') ||
-        r.method() !== 'GET' ||
-        r.url().includes('private-value'))
+      (!r.url().startsWith(e2eOrigin + '/') || r.method() !== 'GET' || r.url().includes('private-value'))
     )
       unexpected.push(r.method())
   })
@@ -70,4 +69,30 @@ test('workspace filters selection and workflow editing duplicates only the draft
   await expect(page.locator('.workflow-step')).toHaveCount(3)
   await page.getByLabel('Find a step').fill('slug')
   await page.getByLabel('Choose a step').selectOption('slug-maker')
+})
+test('OCR workflow requires a fresh extension action, revocation in another tab removes access', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/#/extensions')
+  await page.locator('article').filter({ hasText: 'Clean list' }).getByText('Review permissions').click()
+  await page.getByText('Approve and install').click()
+  await expect(page.getByText('Open extension')).toBeVisible()
+  await page.goto('/#/workflows')
+  await page.getByRole('button', { name: 'Read scans and count words', exact: true }).click()
+  await page
+    .getByLabel('Choose workflow files')
+    .setInputFiles(['tests/fixtures/ocr-eng.png', 'tests/fixtures/ocr-eng.png'])
+  await page.getByRole('button', { name: 'Run workflow', exact: true }).click()
+  await expect(page.getByLabel('Workflow result text')).toHaveValue(/^the\t4\nquick\t2/, { timeout: 15000 })
+  await page.getByText('Use this result with an extension').click()
+  await page.getByLabel('Choose an enabled extension').selectOption({ index: 1 })
+  await expect(page.getByLabel('Result text', { exact: true })).toHaveCount(0)
+  await page.getByText('Allow this extension to read this result once').click()
+  await expect(page.getByLabel('Result text', { exact: true })).toHaveValue(/^brown\t2\ndog\t2/)
+  const other = await context.newPage()
+  await other.goto('/#/extensions')
+  await other.getByRole('button', { name: 'Disable', exact: true }).click()
+  await expect(page.getByText('Use this result with an extension')).toHaveCount(0)
+  await expect(page.getByLabel('Workflow result text')).toHaveValue(/^the\t4/)
 })

@@ -12,7 +12,7 @@ type Reply =
   | { type: 'error'; detail?: UserMessage; message?: string }
 
 export async function requestCache(
-  type: 'status' | 'repair-shell' | 'clear-tools' | 'install-pack' | 'prepare-engine',
+  type: 'status' | 'repair-shell' | 'clear-tools' | 'install-pack' | 'remove-pack' | 'prepare-engine',
   id?: string,
   progress?: (done: number, total: number) => void,
 ): Promise<CacheStatus> {

@@ -31,17 +31,19 @@ export function useToolOffline(tool: Tool, language?: string) {
     (engine === 'image' && tool.id !== 'image-metadata') ||
     (engine === 'pdf' &&
       !['preview-pdf', 'pdf-to-text', 'pdf-to-image', 'pdf-watermark', 'pdf-fill-form'].includes(tool.id))
+  const installed = (id: string) => offline.status?.packs.some((pack) => pack.id === id && pack.installed)
+  const ocrReady =
+    (tool.id === 'image-ocr' || (tool.id === 'pdf-ocr' && installed('pdf'))) &&
+    !!language &&
+    language.split('+').every((code) => installed('ocr-' + code))
   const packReady = offline.status?.packs.some(
-    (pack) =>
-      pack.installed &&
-      (pack.id === 'all' ||
-        (pack.id === 'pdf' && tool.engine === 'pdf') ||
-        (tool.id === 'image-ocr' && pack.id === 'ocr-' + language)),
+    (pack) => pack.installed && (pack.id === 'all' || (pack.id === 'pdf' && tool.engine === 'pdf')),
   )
   return (
     offline.status?.shell &&
     (tool.engine === 'foundation' ||
       packReady ||
+      ocrReady ||
       (selfContained && offline.status.prepared?.includes(engine)))
   )
 }

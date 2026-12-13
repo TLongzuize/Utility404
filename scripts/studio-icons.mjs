@@ -466,6 +466,12 @@ symbol(
     path('#56d69a', rect(15, 16, 6, 5)),
 )
 symbol(
+  'nav-extensions',
+  path(ink, 'M2 5h6V2h2V0h5v2h2v3h5v6h-3v4h3v7H2v-7h3v-4H2z') +
+    path('#46c699', 'M4 7h6V4h1V2h3v2h1v3h5v2h-3v8h3v3H4v-3h3V9H4z') +
+    path(white, rect(9, 12, 6, 2) + rect(11, 10, 2, 6)),
+)
+symbol(
   'nav-shield',
   path('#163e3c', 'M9 1h6v2h7v12h-2v3h-3v3h-3v2h-4v-2H7v-3H4v-3H2V3h7z') +
     path('#33bc89', 'M10 3h4v2h6v9h-2v3h-3v2h-2v1h-2v-1H9v-2H6v-3H4V5h6z') +

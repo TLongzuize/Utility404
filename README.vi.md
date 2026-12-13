@@ -1,7 +1,7 @@
 <p align="center"><img src="public/assets/app-192.png" width="80" alt=""></p>
 <h1 align="center">Utility404</h1>
 <p align="center"><strong>Everything you need. Nothing to pay.</strong></p>
-<p align="center">121 công cụ · 10 nhóm · Xử lý ngay trong trình duyệt · MIT</p>
+<p align="center">130 công cụ · 10 nhóm · Xử lý ngay trong trình duyệt · MIT</p>
 <p align="center"><a href="README.md">English</a> · <strong>Tiếng Việt</strong>　|　<a href="#bắt-đầu">Bắt đầu</a> · <a href="#danh-mục">Công cụ</a> · <a href="#các-gói-zip">Gói ZIP</a></p>
 
 <p align="center">
@@ -15,7 +15,13 @@
 
 **Utility404** là bộ công cụ miễn phí, mã nguồn mở của **FORGE404 STUDIOS™**. Bạn có thể gom ảnh hóa đơn thành một tệp PDF, kiểm tra mã băm của tệp vừa tải hoặc làm sạch dữ liệu CSV. Trình duyệt xử lý dữ liệu ngay trên thiết bị của bạn. Không cần tài khoản, không quảng cáo, không thuê bao và không cần API trả phí.
 
-> **v1.0.0-r11** · Bản phát hành ổn định
+> **v1.1.0-r1** · **EVOLUTION · Bản thử cục bộ**. Các liên kết công khai ở trên vẫn dành cho R11. [Bảng kiểm phát hành](RELEASE_READINESS.md) · [Tài liệu phát triển](docs/README.md)
+
+### Điểm mới
+
+- Chọn ngôn ngữ trong **Nhận dạng chữ trong ảnh** hoặc **Nhận dạng chữ PDF quét**. Kiểm tra lại dấu tiếng Việt và các con số trước khi dùng kết quả.
+- Vào **Trung tâm tiện ích**, đọc quyền và các bước, rồi cài gói văn bản. Bạn có thể tắt, khôi phục hoặc gỡ từng tiện ích. Luôn kiểm tra nguồn của gói cộng đồng.
+- Lọc và sắp xếp tệp, nhân bản bước, tìm theo tên tiếng Việt. Kết quả quy trình chỉ được chuyển cho tiện ích khi bạn đồng ý cho lần xử lý đó.
 
 ## Bắt đầu
 
@@ -53,14 +59,14 @@ npm run preview
 2. Chọn **Dùng đầu vào mẫu**, sau đó chọn **Chạy quy trình**.
 3. Tải và mở `images.pdf`. Với ảnh mẫu, bạn sẽ nhận được một tài liệu có một trang.
 
-Dùng **Không gian làm việc** để chuyển kết quả sang công cụ tương thích. Với việc thường làm, bạn có thể chọn một trong sáu quy trình mẫu, chỉnh các bước rồi [lưu hoặc xuất quy trình](WORKFLOWS.md).
+Dùng **Không gian làm việc** để chuyển kết quả sang công cụ tương thích. Với việc thường làm, bạn có thể chọn một trong bảy quy trình mẫu, chỉnh các bước rồi [lưu hoặc xuất quy trình](WORKFLOWS.md).
 
 ## Danh mục
 
 Nhấn <kbd>Ctrl</kbd> + <kbd>K</kbd> hoặc <kbd>⌘</kbd> + <kbd>K</kbd> để tìm kiếm. Đánh dấu yêu thích để mở nhanh. Trong Cài đặt, bạn có thể chọn tiếng Việt hoặc tiếng Anh và giao diện sáng hoặc tối. Một số thông báo chuyên sâu vẫn dùng tiếng Anh.
 
 <details>
-<summary><strong>Công cụ PDF</strong> · 15</summary>
+<summary><strong>Công cụ PDF</strong> · 17</summary>
 
 - Gộp PDF
 - Tách PDF
@@ -77,11 +83,13 @@ Nhấn <kbd>Ctrl</kbd> + <kbd>K</kbd> hoặc <kbd>⌘</kbd> + <kbd>K</kbd> để
 - Xem siêu dữ liệu PDF
 - Sửa siêu dữ liệu PDF
 - Điền biểu mẫu PDF
+- Kiểm tra trang PDF
+- Nhận dạng chữ PDF quét
 
 </details>
 
 <details>
-<summary><strong>Công cụ ảnh</strong> · 15</summary>
+<summary><strong>Công cụ ảnh</strong> · 16</summary>
 
 - Chuyển đổi ảnh
 - Nén ảnh
@@ -98,6 +106,7 @@ Nhấn <kbd>Ctrl</kbd> + <kbd>K</kbd> hoặc <kbd>⌘</kbd> + <kbd>K</kbd> để
 - Chuyển ảnh sang Base64
 - Chuyển Base64 sang ảnh
 - Tạo favicon
+- Nhận dạng chữ trong ảnh
 
 </details>
 
@@ -129,7 +138,7 @@ Nhấn <kbd>Ctrl</kbd> + <kbd>K</kbd> hoặc <kbd>⌘</kbd> + <kbd>K</kbd> để
 </details>
 
 <details>
-<summary><strong>Tệp và lưu trữ</strong> · 13</summary>
+<summary><strong>Tệp và lưu trữ</strong> · 14</summary>
 
 - Tạo ZIP
 - Xem nội dung ZIP
@@ -144,11 +153,12 @@ Nhấn <kbd>Ctrl</kbd> + <kbd>K</kbd> hoặc <kbd>⌘</kbd> + <kbd>K</kbd> để
 - Chuyển Base64 sang tệp
 - Chia tệp
 - Ghép các phần của tệp
+- DOCX sang văn bản
 
 </details>
 
 <details>
-<summary><strong>Công cụ lập trình</strong> · 22</summary>
+<summary><strong>Công cụ lập trình</strong> · 24</summary>
 
 - Định dạng JSON
 - Kiểm tra JSON
@@ -172,11 +182,13 @@ Nhấn <kbd>Ctrl</kbd> + <kbd>K</kbd> hoặc <kbd>⌘</kbd> + <kbd>K</kbd> để
 - Kiểm tra JWT
 - Chuyển hệ cơ số
 - Không gian Markdown
+- Chỉ mục JSON Pointer
+- Tạo slug URL
 
 </details>
 
 <details>
-<summary><strong>Công cụ văn bản</strong> · 12</summary>
+<summary><strong>Công cụ văn bản</strong> · 13</summary>
 
 - Đếm từ
 - Đổi kiểu chữ
@@ -190,6 +202,7 @@ Nhấn <kbd>Ctrl</kbd> + <kbd>K</kbd> hoặc <kbd>⌘</kbd> + <kbd>K</kbd> để
 - Chuẩn hóa văn bản
 - Tạo văn bản Lorem Ipsum
 - Mã hóa và giải mã UTF-8 Hex
+- Tần suất từ
 
 </details>
 
@@ -225,7 +238,7 @@ Nhấn <kbd>Ctrl</kbd> + <kbd>K</kbd> hoặc <kbd>⌘</kbd> + <kbd>K</kbd> để
 </details>
 
 <details>
-<summary><strong>Máy tính</strong> · 10</summary>
+<summary><strong>Máy tính</strong> · 12</summary>
 
 - Máy tính khoa học
 - Tính phần trăm
@@ -237,10 +250,12 @@ Nhấn <kbd>Ctrl</kbd> + <kbd>K</kbd> hoặc <kbd>⌘</kbd> + <kbd>K</kbd> để
 - Tính tuổi
 - Rút gọn tỷ số
 - Tính trung bình
+- Thống kê mô tả
+- Tính khoản trả góp
 
 </details>
 
-**Giới hạn định dạng** · Khả năng xuất ảnh tùy thuộc trình duyệt. Tùy chọn chất lượng áp dụng cho JPEG và WebP. Âm thanh sau chỉnh sửa được xuất thành WAV. Bộ công cụ video cho phép xem thuộc tính và xuất khung hình hoặc bảng ảnh thu nhỏ dạng PNG. Trích văn bản PDF cần có lớp chữ. Trang quét dạng ảnh cần xử lý OCR riêng. Một số PDF có bảo vệ hoặc cấu trúc phức tạp sẽ bị từ chối để tránh mất dữ liệu.
+**Giới hạn định dạng** · Khả năng xuất ảnh tùy thuộc trình duyệt. Tùy chọn chất lượng áp dụng cho JPEG và WebP. Âm thanh sau chỉnh sửa được xuất thành WAV. Bộ công cụ video cho phép xem thuộc tính và xuất khung hình hoặc bảng ảnh thu nhỏ dạng PNG. Trích văn bản PDF cần có lớp chữ. Với trang quét, dùng công cụ nhận dạng chữ. Một số PDF có bảo vệ hoặc cấu trúc phức tạp sẽ bị từ chối để tránh mất dữ liệu.
 
 ## Quyền riêng tư và lưu trữ
 
@@ -258,7 +273,7 @@ Vào **Trung tâm quyền riêng tư** để xem dung lượng và xóa dữ li�
 **Có cần tải gói ngoại tuyến không?** Không cần nếu bạn đang có mạng hoặc máy chủ cục bộ vẫn chạy. Gói ngoại tuyến hữu ích khi bạn sắp mất kết nối.
 
 1. Mở bản dựng qua HTTPS hoặc localhost. Chờ **Sẵn sàng dùng ngoại tuyến**. Khi đó trình duyệt đã lưu phần giao diện chính và các công cụ cơ bản.
-2. Trong **Cài đặt → Cài đặt nâng cao**, chọn **Tải trước công cụ PDF** hoặc **Tải trước tất cả** theo nhu cầu. Thử ngắt mạng và chạy quy trình cần dùng trước khi đi.
+2. Trong **Cài đặt → Cài đặt nâng cao**, tải từng ngôn ngữ OCR cho ảnh. Để đọc PDF quét hãy tải thêm gói PDF. Bạn cũng có thể chọn **Tải trước công cụ PDF** hoặc **Tải trước tất cả** theo nhu cầu. Thử ngắt mạng và chạy quy trình cần dùng trước khi đi.
 3. Để cài ứng dụng, dùng trình đơn cài đặt của trình duyệt. Trên iOS, chọn **Chia sẻ → Thêm vào Màn hình chính**.
 
 Nếu quá trình chuẩn bị bị kẹt, kiểm tra quyền lưu trữ của trang, dung lượng trống và kết nối rồi thử lại trong cài đặt nâng cao. Lưu công việc trước khi tải lại để cập nhật. Trình duyệt có thể dọn bộ nhớ đệm nên hãy kiểm tra lại các gói sau mỗi lần cập nhật.
@@ -267,13 +282,15 @@ Nếu quá trình chuẩn bị bị kẹt, kiểm tra quyền lưu trữ của t
 
 | Tệp | Mục đích |
 | --- | --- |
-| `utility404-source-v1.0.0.zip` | Phát triển, kiểm thử và đọc tài liệu |
-| `utility404-web-pwa-v1.0.0.zip` | Đưa lên máy chủ tĩnh như GitHub Pages |
-| `utility404-self-hosted-v1.0.0.zip` | Chạy trên máy với máy chủ Node.js đi kèm |
-| `utility404-offline-pdf-v1.0.0.zip` | Tài nguyên xử lý PDF |
-| `utility404-offline-all-v1.0.0.zip` | Toàn bộ tài nguyên xử lý tùy chọn |
+| `utility404-source-v1.1.0.zip` | Phát triển, kiểm thử và đọc tài liệu |
+| `utility404-web-pwa-v1.1.0.zip` | Đưa lên máy chủ tĩnh như GitHub Pages |
+| `utility404-self-hosted-v1.1.0.zip` | Chạy trên máy với máy chủ Node.js đi kèm |
+| `utility404-offline-pdf-v1.1.0.zip` | Tài nguyên xử lý PDF |
+| `utility404-offline-ocr-eng-v1.1.0.zip` | OCR tiếng Anh |
+| `utility404-offline-ocr-vie-v1.1.0.zip` | OCR tiếng Việt |
+| `utility404-offline-all-v1.1.0.zip` | Toàn bộ tài nguyên xử lý tùy chọn |
 
-Tên tệp dùng phiên bản ứng dụng. Xem tag và commit cụ thể trong `RELEASE.json`, kết quả kiểm gói trong `VERIFICATION.json`. Trên Linux, đặt cả năm tệp ZIP cùng tệp `SHA256SUMS` từ nguồn tin cậy trong một thư mục rồi chạy lệnh sau.
+Tên tệp dùng phiên bản ứng dụng. Xem tag và commit cụ thể trong `RELEASE.json`, kết quả kiểm gói trong `VERIFICATION.json`. Trên Linux, đặt cả bảy tệp ZIP cùng tệp `SHA256SUMS` từ nguồn tin cậy trong một thư mục rồi chạy lệnh sau.
 
 ```sh
 sha256sum -c SHA256SUMS
@@ -290,16 +307,19 @@ Giao diện dùng React, TypeScript và Vite. [Danh mục trong mã nguồn](src
 Sau `npm ci`, chạy các lệnh kiểm tra sau từ thư mục gốc dự án.
 
 ```sh
+npm run format:check
 npm run lint
 npm run typecheck
 npm test
+npm run plugin:test
 npm run build
 npx playwright install --with-deps chromium firefox webkit
 npm run test:e2e
+npm run catalog:verify
 npm audit --omit=dev
 ```
 
-Để thử nâng cấp, làm theo [HANDOFF.md](HANDOFF.md) với bản Web/PWA trước đó. Để dựng lại các gói phát hành, dùng bản sao Git sạch riêng tại `v1.0.0-r11` có Git, Zip, UnZip và Playwright Chromium. Chạy `npm run release:packages -- v1.0.0-r11`. Kết quả nằm trong `release/v1.0.0-r11/`. Giữ riêng các gói gốc.
+Để thử nâng cấp, làm theo [HANDOFF.md](HANDOFF.md) với bản Web/PWA trước đó. Để dựng lại các gói phát hành, dùng bản sao Git sạch riêng tại `v1.1.0-r1` có Git, Zip, UnZip và Playwright Chromium. Chạy `npm run release:packages -- v1.1.0-r1`. Kết quả nằm trong `release/v1.1.0-r1/`. Giữ riêng các gói gốc.
 
 ## Cộng đồng và giấy phép
 

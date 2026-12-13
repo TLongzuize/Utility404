@@ -96,3 +96,40 @@ test('step copies retain independent options and original order', () => {
   expect(source.steps).toHaveLength(1)
   expect(editOrder(source, 0, -1)).toBe(source)
 })
+test('timed out and aborted text workers are terminated, not reused', async () => {
+  const { execute } = await import('../../src/extensions/run')
+  const pkg = await pack(clean)
+  vi.stubGlobal('localStorage', { getItem: () => JSON.stringify({ active: pkg, enabled: true }) })
+  const kill = vi.fn()
+  let sent!: () => void
+  const worker = () =>
+    new Promise<void>((resolve) => {
+      sent = resolve
+    })
+  vi.stubGlobal(
+    'Worker',
+    class {
+      postMessage() {
+        sent()
+      }
+      terminate = kill
+    },
+  )
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    const guard = new AbortController()
+    let posted = worker()
+    const timed = expect(execute(pkg, 'a', guard.signal)).rejects.toThrow('plugin.failed')
+    await posted
+    await vi.advanceTimersByTimeAsync(5001)
+    await timed
+    posted = worker()
+    const aborted = expect(execute(pkg, 'a', guard.signal)).rejects.toMatchObject({ name: 'AbortError' })
+    await posted
+    guard.abort()
+    await aborted
+    expect(kill).toHaveBeenCalledTimes(2)
+  } finally {
+    vi.useRealTimers()
+  }
+})

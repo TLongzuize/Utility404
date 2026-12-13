@@ -219,7 +219,14 @@ self.addEventListener('message', (event) => {
           )
         else if (event.data?.type === 'repair-shell') await prepareShell()
         else if (event.data?.type === 'prepare-engine') await prepareEngine(event.data.id)
-        else if (event.data?.type === 'clear-tools') {
+        else if (event.data?.type === 'remove-pack') {
+          const id = event.data.id
+          if (pending.size || !packs.has(id)) throw new Error('Invalid or busy offline pack.')
+          generation++
+          await caches.delete(packName(id))
+          const runtime = await caches.open(runtimeName)
+          for (const path of packs.get(id).files) await runtime.delete(uri(path))
+        } else if (event.data?.type === 'clear-tools') {
           if (pending.size) throw new Error('Wait until pack installation finishes.')
           generation++
           for (const name of [runtimeName, ...UTILITY_BUILD.packs.map((pack) => packName(pack.id))])

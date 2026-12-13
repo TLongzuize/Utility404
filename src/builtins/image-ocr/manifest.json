@@ -1,5 +1,6 @@
 {
   "api": 1,
+  "workflow": "file-text",
   "id": "image-ocr",
   "category": "image",
   "glyph": "OT",
@@ -13,7 +14,7 @@
     "Tải tài nguyên OCR khi dùng lần đầu. Kiểm tra kỹ dấu và số."
   ],
   "keywords": ["ocr", "scan", "tesseract"],
-  "input": ["Image"],
+  "input": ["JPEG", "PNG", "WebP"],
   "output": "Text",
   "files": {
     "min": 1,

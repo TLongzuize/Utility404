@@ -30,6 +30,35 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       'Review tool/category changes and regenerate the baseline explicitly.',
     )
   }
+  const categories = [
+    'pdf',
+    'image',
+    'audio',
+    'video',
+    'files',
+    'developer',
+    'text',
+    'security',
+    'design',
+    'calculators',
+  ]
+  for (const path of ['README.md', 'README.vi.md']) {
+    const before = await readFile(path, 'utf8')
+    let count = 0
+    const after = before
+      .replace(/<p align="center">\d+ (tools|công cụ)/, '<p align="center">' + tools.length + ' $1')
+      .replace(/(<summary><strong>.*?<\/strong> · )\d+<\/summary>[\s\S]*?<\/details>/g, (_, head) => {
+        const category = categories[count++]
+        const found = tools.filter((t) => t.category === category)
+        assert(found.length)
+        const list = found.map((t) => '- ' + (path === 'README.md' ? t.name : names[t.id])).join('\n')
+        return head + found.length + '</summary>\n\n' + list + '\n\n</details>'
+      })
+    assert.equal(count, categories.length)
+    if (process.argv.includes('--write')) await writeFile(path, after)
+    else
+      assert(after === before, path + ' catalog drift. Review changes before running npm run catalog:update')
+  }
   if (process.argv.includes('--list'))
     for (const tool of tools) console.log(tool.category, tool.id, tool.name, names[tool.id])
   console.log(tools.length, 'built-in tools')

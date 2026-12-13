@@ -18,7 +18,7 @@ export type ModuleSpec = {
   files?: Tool['files']
   input: string[]
   output: string
-  workflow?: 'text'
+  workflow?: 'text' | 'file-text'
 }
 export function manifest(s: ModuleSpec): Tool {
   if (s.api !== toolApi || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s.id) || !/^[A-Z]{1,3}$/.test(s.glyph))
@@ -33,7 +33,8 @@ export function manifest(s: ModuleSpec): Tool {
     s.keywords.some((v) => typeof v !== 'string' || !v.trim())
   )
     throw Error('Invalid module capabilities')
-  if (s.workflow !== undefined && s.workflow !== 'text') throw Error('Unrecognized workflow contract')
+  if (s.workflow !== undefined && s.workflow !== 'text' && s.workflow !== 'file-text')
+    throw Error('Unrecognized workflow contract')
   if (
     s.files &&
     (!s.files.accept || s.files.min < 1 || (s.files.max !== undefined && s.files.min > s.files.max))
@@ -41,7 +42,10 @@ export function manifest(s: ModuleSpec): Tool {
     throw Error('Invalid input types')
   const fields = s.fields ?? (s.files ? [] : [textInput])
   if (new Set(fields.map((f) => f.id)).size !== fields.length) throw Error('Duplicate tool field ' + s.id)
-  if (s.workflow && (s.files || !fields.some((f) => f.id === 'text'))) throw Error('Invalid workflow input')
+  if (s.workflow === 'file-text' && (!s.files || s.output !== 'Text'))
+    throw Error('Invalid document workflow')
+  if (s.workflow === 'text' && (s.files || !fields.some((f) => f.id === 'text')))
+    throw Error('Invalid workflow input')
   for (const pair of [s.name, s.description, s.limits]) {
     if (pair.length !== 2 || pair.some((s) => typeof s !== 'string' || !s.trim()))
       throw Error('Missing tool translation ' + s.id)

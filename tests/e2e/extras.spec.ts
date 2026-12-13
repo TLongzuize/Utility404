@@ -1,3 +1,4 @@
+import { origin as e2eOrigin } from './origin'
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { png } from './fixtures'
@@ -21,7 +22,7 @@ test('creates a scannable QR PNG and reads exact UTF-8 text', async ({ page }) =
 test('Markdown renders content locally and excludes network-capable elements', async ({ page }) => {
   const external: string[] = []
   page.context().on('request', (request) => {
-    if (new URL(request.url()).origin !== 'http://127.0.0.1:4173') external.push(request.url())
+    if (new URL(request.url()).origin !== e2eOrigin) external.push(request.url())
   })
   await page.goto('/#/tool/markdown-preview')
   await page

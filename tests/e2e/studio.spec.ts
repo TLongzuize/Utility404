@@ -1,3 +1,4 @@
+import { origin as e2eOrigin } from './origin'
 import { readFileSync } from 'node:fs'
 const catalog = JSON.parse(readFileSync('catalog/stable.json', 'utf8'))
 import { expect, test } from '@playwright/test'
@@ -9,7 +10,7 @@ test('Studio search is bilingual and moves actual resized bytes into Workspace',
   page.on('request', (request) => {
     if (
       /^https?:/.test(request.url()) &&
-      (!request.url().startsWith('http://127.0.0.1:4173/') || request.method() !== 'GET')
+      (!request.url().startsWith(e2eOrigin + '/') || request.method() !== 'GET')
     )
       external.push(request.url())
   })
@@ -204,7 +205,11 @@ test('the same pixel artwork follows a tool through discovery, favorites, search
   await expect(shortcut.locator('use')).toHaveAttribute('href', /#tool-merge-pdf$/)
   const icon = await shortcut.locator('use').getAttribute('href')
   await expect(page.locator('.category-card .sprite')).toHaveCount(10)
-  await expect(page.locator('.sidebar .nav-link .sprite')).toHaveCount(18)
+  await expect(page.locator('.sidebar .nav-link .sprite')).toHaveCount(19)
+  await expect(page.locator('.sidebar a[href="#/extensions"] .sprite use')).toHaveAttribute(
+    'href',
+    /#nav-extensions$/,
+  )
   await page.getByRole('button', { name: 'Favorite Merge PDF', exact: true }).click()
   await page.goto('/#/favorites')
   await expect(page.locator('main .tool-card use')).toHaveAttribute('href', icon!)

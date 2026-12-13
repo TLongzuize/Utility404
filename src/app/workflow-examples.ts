@@ -21,6 +21,7 @@ export const presetDetails = [
     output: 'One CSV, preserving numeric spelling',
     example: 'text',
   },
+  { input: 'One or more JPEG, PNG or WebP images', output: 'Word counts from recognized text' },
 ] as const
 
 export async function workflowExample(kind: 'image' | 'archive' | 'text') {

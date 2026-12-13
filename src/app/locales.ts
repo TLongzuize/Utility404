@@ -1,4 +1,21 @@
 export const copy = {
+  'Read scans and count words': ['Read scans and count words', 'Nhận dạng chữ và đếm tần suất từ'],
+  'Word counts from recognized text': [
+    'Word counts from recognized text',
+    'Tần suất từ trong văn bản nhận dạng được',
+  ],
+  'extensions.finish': ['Use this result with an extension', 'Xử lý kết quả bằng tiện ích'],
+  'extensions.confirm': [
+    'Allow this extension to read this result once',
+    'Cho phép tiện ích đọc kết quả này một lần',
+  ],
+  'extensions.choice': ['Choose an enabled extension', 'Chọn tiện ích đang bật'],
+  'offline.remove': ['Remove pack', 'Xóa gói'],
+  'offline.removed': ['Offline pack removed.', 'Đã xóa gói ngoại tuyến.'],
+  'offline.error': [
+    'Could not remove the pack. Wait for downloads to finish.',
+    'Chưa xóa được gói. Hãy chờ tải xong.',
+  ],
   'extensions.title': ['Extension Center', 'Trung tâm tiện ích'],
   'extensions.review': ['Review permissions', 'Xem quyền truy cập'],
   'extensions.catalog': ['Official extensions', 'Tiện ích chính thức'],

@@ -16,7 +16,7 @@ resources.sort()
 const ocr = ['ocr/core.wasm', 'ocr/eng.bin', 'ocr/vie.bin']
 const all = [...assets, ...resources, ...ocr, 'app.webmanifest', 'index.html']
 const initial =
-  /^(?:index|Center|extension\.worker|ToolPage|WorkflowPage|WorkspacePage|OfflineControls|FieldControl|WorkspaceTransfer|StructuredOutput|processor\.worker|foundation|rolldown-runtime|workspace-db|export|download|vi)-/
+  /^(?:index|Center|Finish|extension\.worker|ToolPage|WorkflowPage|WorkspacePage|OfflineControls|FieldControl|WorkspaceTransfer|StructuredOutput|processor\.worker|foundation|rolldown-runtime|workspace-db|export|download|vi)-/
 const helpers =
   /^(?:mark\.svg|sprites\.svg|studio-(?:day|night)\.png|app-\d+(?:-maskable)?\.png|(?:inter|space-grotesk)-(?:latin|latin-ext|vietnamese)-)/
 const staticModules = new Map()

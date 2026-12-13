@@ -1,3 +1,4 @@
+import { origin as e2eOrigin } from './origin'
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib'
@@ -338,7 +339,7 @@ test('U404-010, U404-011, U404-021 PDF assembly guards, searchable Vietnamese gl
   await run(page).click()
   const bytes = await downloaded(page, page.getByRole('button', { name: 'Download pages-watermark.pdf' }))
   const fontRequests = requests.filter((url) => url.endsWith('LiberationSans-Regular.ttf'))
-  expect(fontRequests).toEqual(['http://127.0.0.1:4173/pdf-assets/standard_fonts/LiberationSans-Regular.ttf'])
+  expect(fontRequests).toEqual([e2eOrigin + '/pdf-assets/standard_fonts/LiberationSans-Regular.ttf'])
   await page.goto('/#/tool/pdf-to-text')
   await choose(page).setInputFiles({ name: 'watermarked.pdf', mimeType: 'application/pdf', buffer: bytes })
   await run(page).click()

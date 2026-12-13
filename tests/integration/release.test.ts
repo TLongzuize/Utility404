@@ -38,7 +38,17 @@ test('the Studio catalog covers descriptions and field names in Vietnamese', () 
 test('every tool, family and sidebar destination has its own local pixel symbol', async () => {
   const sprite = await readFile(new URL('../../public/assets/sprites.svg', import.meta.url), 'utf8')
   const symbols = [...sprite.matchAll(/<symbol id="([^"]+)" viewBox="0 0 24 24">([\s\S]*?)<\/symbol>/g)]
-  const navigation = ['home', 'grid', 'star', 'clock', 'workspace', 'workflow', 'shield', 'settings']
+  const navigation = [
+    'home',
+    'grid',
+    'star',
+    'clock',
+    'workspace',
+    'workflow',
+    'extensions',
+    'shield',
+    'settings',
+  ]
   const expected = [
     ...tools.map((t) => 'tool-' + t.id),
     ...activeCategories,

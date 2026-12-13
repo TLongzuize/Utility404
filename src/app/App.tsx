@@ -24,7 +24,7 @@ const nav = [
   { route: 'workflows', label: 'Workflows', icon: 'nav-workflow' },
 ]
 const secondary = [
-  { route: 'extensions', label: 'extensions.title', icon: 'nav-grid' },
+  { route: 'extensions', label: 'extensions.title', icon: 'nav-extensions' },
   { route: 'privacy', label: 'Privacy Center', icon: 'nav-shield' },
   { route: 'settings', label: 'Settings', icon: 'nav-settings' },
 ]
@@ -120,7 +120,7 @@ function GlobalSearch({
       route: 'extensions',
       name: 'extensions.title',
       badge: 'extensions.catalog',
-      icon: 'nav-grid',
+      icon: 'nav-extensions',
     },
     {
       id: 'privacy',

@@ -82,3 +82,20 @@ test('document readers recover paragraphs, links and geometry, reject invalid fi
   for (const id of ['docx-text', 'pdf-inspect'])
     await expect(run(id, {}, [new File(['bad'], 'bad')])).rejects.toThrow()
 })
+test('document read steps change payload kind explicitly, batch output stays ordered', async () => {
+  const doc = await fixture('paragraph.docx')
+  const output = await executeWorkflow(
+    workflow('read', [
+      { tool: 'docx-text', options: {} },
+      { tool: 'word-frequency', options: {} },
+    ]),
+    { kind: 'files', files: [doc, doc] },
+    new AbortController().signal,
+    undefined,
+    async (tool, job, signal, report) => process(tool.id, job, report, signal),
+  )
+  expect(output).toEqual({ kind: 'text', text: 'nguyễn\t2\nđức\t2\nalice\t2\nsecond\t2' })
+  expect(() =>
+    parseWorkflow(workflow('cannot grant', [{ tool: 'forge404.clean-list', options: {} }])),
+  ).toThrow('unsupported')
+})

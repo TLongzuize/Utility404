@@ -31,20 +31,28 @@ export default function OfflineControls({ showOffline }: { showOffline: boolean 
   const [progress, setProgress] = useState<[number, number]>()
   const [error, setError] = useState<UserMessage>()
   const [note, setNote] = useState('')
-  const perform = async (type: 'clear-tools' | 'install-pack', id?: string) => {
+  const perform = async (type: 'clear-tools' | 'install-pack' | 'remove-pack', id?: string) => {
     setBusy(true)
     setProgress(undefined)
     setError(undefined)
     setNote('')
     try {
       setStatus(await requestCache(type, id, (done, total) => setProgress([done, total])))
-      setNote(type === 'clear-tools' ? 'Cached tool resources cleared.' : 'Offline pack installed.')
+      setNote(
+        type === 'remove-pack'
+          ? 'offline.removed'
+          : type === 'clear-tools'
+            ? 'Cached tool resources cleared.'
+            : 'Offline pack installed.',
+      )
     } catch {
       setError({
         key:
-          type === 'install-pack'
-            ? 'Could not install the offline pack. Check your connection and browser storage, then retry.'
-            : 'Could not clear the tool caches. Wait for any pack installation and try again.',
+          type === 'remove-pack'
+            ? 'offline.error'
+            : type === 'install-pack'
+              ? 'Could not install the offline pack. Check your connection and browser storage, then retry.'
+              : 'Could not clear the tool caches. Wait for any pack installation and try again.',
       })
       setStatus(await requestCache('status').catch(() => undefined))
     } finally {
@@ -186,6 +194,16 @@ export default function OfflineControls({ showOffline }: { showOffline: boolean 
                         : 'Install all engines',
               )}
             </button>
+            {pack.installed && (
+              <button
+                className="quiet-button"
+                disabled={busy}
+                aria-label={t('offline.remove') + ' ' + pack.id}
+                onClick={() => void perform('remove-pack', pack.id)}
+              >
+                {t('offline.remove')}
+              </button>
+            )}
           </div>
         ))}
       {offline.ready && (

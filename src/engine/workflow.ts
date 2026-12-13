@@ -12,7 +12,9 @@ export type Workflow = { type: 'utility404-workflow'; version: 1; name: string; 
 export type WorkflowInput = { kind: 'files'; files: File[] } | { kind: 'text'; text: string }
 type Progress = { step: number; total: number; units?: [number, number] }
 
+const readers = new Set(modules.filter((m) => m.workflow === 'file-text').map((m) => m.id))
 const supported = [
+  ...readers,
   'image-convert',
   'image-compress',
   'image-resize',
@@ -74,6 +76,7 @@ export const workflowPresets = [
   workflow('Convert audio and normalize peaks', [step('audio-convert'), step('audio-normalize')]),
   workflow('Rename files and create a ZIP', [step('file-rename'), step('zip-create')]),
   workflow('Format JSON and export CSV', [step('json-formatter'), step('json-to-csv')]),
+  workflow('Read scans and count words', [step('image-ocr'), step('word-frequency')]),
 ]
 
 function record(input: unknown): input is Record<string, unknown> {
@@ -245,7 +248,7 @@ export function inspectWorkflow(work: Workflow, fileCount?: number): WorkflowIss
     const provided = formats(tool.outputFormats)
     if (configured && provided.includes(configured)) output = [configured]
     else if (entry.tool !== 'file-rename' || !output.length) output = provided
-    lastFiles = files
+    lastFiles = files && !readers.has(tool.id)
   }
 }
 
@@ -317,6 +320,7 @@ export async function executeWorkflow(
           throw new Error('This step does not support one or more input file types.')
         const batches = tool.files.max === 1 ? current.files.map((file) => [file]) : [current.files]
         const output: File[] = []
+        const texts: string[] = []
         for (const [batchIndex, files] of batches.entries()) {
           signal.throwIfAborted()
           const job = { files, options }
@@ -324,11 +328,18 @@ export async function executeWorkflow(
           const result = await execute(tool, job, signal, (done, total) => {
             if (batches.length === 1) progress([done, total])
           })
-          if (!result.files?.length) throw new Error('The tool returned no files.')
-          for (const file of result.files) output.push(file)
+          if (readers.has(tool.id)) {
+            if (typeof result.text !== 'string') throw Error('The tool returned no text.')
+            texts.push(result.text)
+          } else {
+            if (!result.files?.length) throw new Error('The tool returned no files.')
+            for (const file of result.files) output.push(file)
+          }
           if (batches.length > 1) progress([batchIndex + 1, batches.length])
         }
-        current = { kind: 'files', files: output }
+        current = readers.has(tool.id)
+          ? { kind: 'text', text: texts.join('\n\n\f\n\n') }
+          : { kind: 'files', files: output }
       } else throw new Error('Provide the expected input type.')
     } catch (error) {
       signal.throwIfAborted()

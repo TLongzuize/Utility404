@@ -119,7 +119,8 @@ test('U404-027 sample presets document I/O and run real PDF, ZIP and exact-text 
 }) => {
   await page.goto('/#/workflows')
   const presets = page.locator('.workflow-presets')
-  await expect(presets.locator('article')).toHaveCount(6)
+  await expect(presets.locator('article')).toHaveCount(7)
+  await expect(presets.getByText('Word counts from recognized text')).toBeVisible()
   await expect(presets.getByText('One PDF with one page per image')).toBeVisible()
   await expect(presets.getByText('One ZIP with renamed entries in input order')).toBeVisible()
   const sample = (name: string) => page.getByRole('button', { name: `Use sample inputs for ${name}` })

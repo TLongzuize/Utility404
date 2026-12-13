@@ -1,3 +1,4 @@
+import { origin as e2eOrigin } from './origin'
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
@@ -6,12 +7,7 @@ test('AES-GCM files restore exact bytes without saving or uploading a passphrase
   page.context().on('request', (request) => {
     const url = new URL(request.url())
     // WebKit reports local Blob reads as requests as well as network traffic.
-    if (
-      url.origin !== 'http://127.0.0.1:4173' ||
-      request.method() !== 'GET' ||
-      request.postData() ||
-      url.search
-    )
+    if (url.origin !== e2eOrigin || request.method() !== 'GET' || request.postData() || url.search)
       external.push(request.url())
   })
   const secret = 'test passphrase 1967'

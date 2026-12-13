@@ -1,7 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const port = 4173
-
+import {port} from './tests/e2e/origin'
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 35_000,

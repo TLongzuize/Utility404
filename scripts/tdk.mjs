@@ -23,8 +23,16 @@ if (command === 'test' || command === 'category' || command === 'changed') {
     throw Error('Unknown tool or category')
   let args = ['tests/unit', 'tests/integration']
   if (command === 'test' && tools.some((t) => t.id === id && t.engine === 'modules'))
-    args = ['tests/integration/modules.test.ts', 'tests/integration/release.test.ts']
-  if (command === 'changed') args.push('--changed', 'v1.0.0-r11')
+    args = [
+      'tests/integration/modules.test.ts',
+      'tests/integration/release.test.ts',
+      'tests/integration/' + id + '.test.ts',
+    ]
+  if (command === 'changed') {
+    const ref = spawnSync('git', ['rev-parse', '--verify', 'v1.0.0-r11^{commit}'])
+    if (ref.status === 0) args.push('--changed', 'v1.0.0-r11')
+    else console.log('Release history unavailable. Running the full Vitest suite.')
+  }
   const status = spawnSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', ...args], {
     stdio: 'inherit',
   }).status
@@ -71,10 +79,21 @@ if (command === 'test' || command === 'category' || command === 'changed') {
       { flag: 'wx' },
     )
     await writeFile(
+      dir + '/processor.test.ts',
+      "import {expect,test} from 'vitest'\nimport {process} from '../../src/builtins/" +
+        id +
+        "/processor'\ntest('" +
+        id +
+        " has an independent expected result',async()=>{\n const result=await process('" +
+        id +
+        "',{files:[],options:{}},()=>{})\n expect(result.text).toBe('REPLACE_WITH_EXPECTED_OUTPUT')\n})\n",
+      { flag: 'wx' },
+    )
+    await writeFile(
       dir + '/README.md',
       '# ' +
         id +
-        '\n\nComplete both languages, replace the processor and add an independent expectation in tests/integration/modules.test.ts before moving to src/builtins. See docs/development/TOOL_DEVELOPMENT.md.\n',
+        '\n\nComplete both languages, replace the processor and add an independent expectation in tests/integration/ (move processor.test.ts there and rename it) before moving to src/builtins. See docs/development/TOOL_DEVELOPMENT.md.\n',
     )
   }
   console.log(dir, kind, values['dry-run'] ? 'dry run' : 'created outside the registry')

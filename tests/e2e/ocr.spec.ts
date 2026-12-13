@@ -1,3 +1,4 @@
+import { origin as e2eOrigin } from './origin'
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { PDFDocument } from 'pdf-lib'
@@ -7,7 +8,7 @@ test('OCR reads a Vietnamese image offline with no external requests', async ({ 
   test.setTimeout(60000)
   const external: string[] = []
   context.on('request', (r) => {
-    if (r.url().startsWith('http') && (!r.url().startsWith('http://127.0.0.1:4173/') || r.method() !== 'GET'))
+    if (r.url().startsWith('http') && (!r.url().startsWith(e2eOrigin + '/') || r.method() !== 'GET'))
       external.push(r.method())
   })
   await page.goto('/#/settings?section=offline')
@@ -44,4 +45,22 @@ test('printed PDF OCR handles cancellation, page selection and real downloads', 
     page.locator('.text-download button').click(),
   ])
   expect(await readFile(await download.path(), 'utf8')).toBe(sample)
+})
+test('language packs can be removed individually without deleting other packs', async ({ page }) => {
+  await page.goto('/#/settings?section=offline')
+  for (const lang of ['English', 'Vietnamese']) {
+    await page.getByRole('button', { name: 'Install ' + lang + ' OCR' }).click()
+    await expect(
+      page.getByRole('button', { name: 'Remove pack ocr-' + (lang === 'English' ? 'eng' : 'vie') }),
+    ).toBeVisible({ timeout: 15000 })
+  }
+  await page.getByRole('button', { name: 'Remove pack ocr-eng' }).click()
+  await expect(page.getByRole('button', { name: 'Install English OCR' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Remove pack ocr-vie' })).toBeVisible()
+  expect(
+    await page.evaluate(async () => {
+      const keys = await caches.keys()
+      return keys.some((key) => key.endsWith(':pack:ocr-eng'))
+    }),
+  ).toBe(false)
 })

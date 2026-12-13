@@ -1,7 +1,7 @@
 <p align="center"><img src="public/assets/app-192.png" width="80" alt=""></p>
 <h1 align="center">Utility404</h1>
 <p align="center"><strong>Everything you need. Nothing to pay.</strong></p>
-<p align="center">121 tools · 10 categories · Browser-local processing · MIT</p>
+<p align="center">130 tools · 10 categories · Browser-local processing · MIT</p>
 <p align="center"><strong>English</strong> · <a href="README.vi.md">Tiếng Việt</a>　|　<a href="#quick-start">Quick start</a> · <a href="#tool-catalog">Tools</a> · <a href="#packages">Packages</a></p>
 
 <p align="center">
@@ -15,7 +15,13 @@
 
 **Utility404** is a free, open-source toolbox by **FORGE404 STUDIOS™**. Turn a folder of receipt photos into one PDF, check a download against a checksum or clean up a CSV. Your browser does the work on your device. No account, ads, subscriptions or paid APIs.
 
-> **v1.0.0-r11** · Stable Release
+> **v1.1.0-r1** · **EVOLUTION · Local release candidate**. The public links above still point to R11. [Release checks](RELEASE_READINESS.md) · [Developer guides](docs/README.md)
+
+### What's new
+
+- Read printed images and scanned PDFs in English or Vietnamese. Review accents and numbers before using recognized text.
+- Open **Extension Center**, inspect the steps and permissions, then install a text pipeline. Disable it, roll back an update or uninstall locally. Check the source of community packages.
+- Filter and sort workspace files, duplicate steps and search in either language. Only an explicit one-time action shares a workflow result with an extension.
 
 ## Quick start
 
@@ -53,14 +59,14 @@ npm run preview
 2. Choose **Use sample inputs**, then **Run workflow**.
 3. Download `images.pdf` and open it. The sample produces a one-page document.
 
-Use **Workspace** to send results to another compatible tool. For repeated jobs, start from one of six presets, change the steps and [save or export the workflow](WORKFLOWS.md).
+Use **Workspace** to send results to another compatible tool. For repeated jobs, start from one of seven presets, change the steps and [save or export the workflow](WORKFLOWS.md).
 
 ## Tool catalog
 
 Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to search. Pin favorites for quick access. Choose English or Vietnamese and a light or dark theme in Settings. Some advanced messages remain in English.
 
 <details>
-<summary><strong>PDF Tools</strong> · 15</summary>
+<summary><strong>PDF Tools</strong> · 17</summary>
 
 - Merge PDF
 - Split PDF
@@ -77,11 +83,13 @@ Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to search.
 - PDF Metadata Viewer
 - PDF Metadata Editor
 - Fill PDF Form
+- PDF Page Inspector
+- Scanned PDF to Text
 
 </details>
 
 <details>
-<summary><strong>Image Tools</strong> · 15</summary>
+<summary><strong>Image Tools</strong> · 16</summary>
 
 - Image Converter
 - Image Compressor
@@ -98,6 +106,7 @@ Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to search.
 - Image to Base64
 - Base64 to Image
 - Favicon Generator
+- Image to Text
 
 </details>
 
@@ -129,7 +138,7 @@ Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to search.
 </details>
 
 <details>
-<summary><strong>File &amp; Archive</strong> · 13</summary>
+<summary><strong>File &amp; Archive</strong> · 14</summary>
 
 - Create ZIP
 - ZIP Contents
@@ -144,11 +153,12 @@ Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to search.
 - Base64 to File
 - Split File
 - Merge File Parts
+- DOCX to Text
 
 </details>
 
 <details>
-<summary><strong>Developer Tools</strong> · 22</summary>
+<summary><strong>Developer Tools</strong> · 24</summary>
 
 - JSON Formatter
 - JSON Validator
@@ -172,11 +182,13 @@ Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to search.
 - JWT Inspector
 - Number Base Converter
 - Markdown Workspace
+- JSON Pointer Index
+- URL Slug Maker
 
 </details>
 
 <details>
-<summary><strong>Text Tools</strong> · 12</summary>
+<summary><strong>Text Tools</strong> · 13</summary>
 
 - Word Counter
 - Case Converter
@@ -190,6 +202,7 @@ Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to search.
 - Text Normalization
 - Lorem Ipsum
 - UTF-8 Hex Encoder / Decoder
+- Word Frequency
 
 </details>
 
@@ -225,7 +238,7 @@ Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to search.
 </details>
 
 <details>
-<summary><strong>Calculators</strong> · 10</summary>
+<summary><strong>Calculators</strong> · 12</summary>
 
 - Scientific Calculator
 - Percentage Calculator
@@ -237,10 +250,12 @@ Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to search.
 - Age Calculator
 - Ratio Simplifier
 - Average Calculator
+- Descriptive Statistics
+- Loan Payment
 
 </details>
 
-**Format limits** · Image output depends on browser encoders. Quality applies to JPEG and WebP. Audio edits export WAV. Video tools inspect properties and export PNG frames or thumbnail sheets. PDF text extraction needs a text layer. Scanned pages require separate OCR. Some protected or structured PDFs cannot be edited safely.
+**Format limits** · Image output depends on browser encoders. Quality applies to JPEG and WebP. Audio edits export WAV. Video tools inspect properties and export PNG frames or thumbnail sheets. PDF text extraction needs a text layer. For scanned pages use Scanned PDF to Text. Some protected or structured PDFs cannot be edited safely.
 
 ## Privacy and storage
 
@@ -258,7 +273,7 @@ Use **Privacy Center** to inspect storage and clear saved data. Downloads remain
 **Do I need an offline pack?** No, if you are online or your local server is running. Packs help when you plan to disconnect.
 
 1. Open the production build over HTTPS or localhost. Wait for **Ready offline**. This covers the app shell and basic tools.
-2. In **Settings → Advanced settings**, choose **Install PDF pack** or **Install all engines** as needed. Test your intended workflow offline before leaving.
+2. In **Settings → Advanced settings**, install an OCR language for images and add the PDF pack for scans. Alternatively, choose **Install PDF pack** or **Install all engines** as needed. Test your intended workflow offline before leaving.
 3. To install the app, use your browser’s install menu. On iOS, choose **Share → Add to Home Screen**.
 
 If setup stalls, check site storage permissions, free space and connectivity, then choose **Retry offline setup**. Save work before **Reload to update**. Browsers can evict cached files, so recheck packs after updates.
@@ -267,13 +282,15 @@ If setup stalls, check site storage permissions, free space and connectivity, th
 
 | Archive | Choose it for |
 | --- | --- |
-| `utility404-source-v1.0.0.zip` | Development, tests and documentation |
-| `utility404-web-pwa-v1.0.0.zip` | Static hosting, including GitHub Pages |
-| `utility404-self-hosted-v1.0.0.zip` | Running locally with the included Node.js server |
-| `utility404-offline-pdf-v1.0.0.zip` | PDF processing resources |
-| `utility404-offline-all-v1.0.0.zip` | All optional processing resources |
+| `utility404-source-v1.1.0.zip` | Development, tests and documentation |
+| `utility404-web-pwa-v1.1.0.zip` | Static hosting, including GitHub Pages |
+| `utility404-self-hosted-v1.1.0.zip` | Running locally with the included Node.js server |
+| `utility404-offline-pdf-v1.1.0.zip` | PDF processing resources |
+| `utility404-offline-ocr-eng-v1.1.0.zip` | English OCR |
+| `utility404-offline-ocr-vie-v1.1.0.zip` | Vietnamese OCR |
+| `utility404-offline-all-v1.1.0.zip` | All optional processing resources |
 
-Archive names use the app version. Check `RELEASE.json` for the exact tag and commit, and `VERIFICATION.json` for package checks. With all five ZIPs and a trusted `SHA256SUMS` in one directory, run the following on Linux.
+Archive names use the app version. Check `RELEASE.json` for the exact tag and commit, and `VERIFICATION.json` for package checks. With all seven ZIPs and a trusted `SHA256SUMS` in one directory, run the following on Linux.
 
 ```sh
 sha256sum -c SHA256SUMS
@@ -290,16 +307,19 @@ The React and TypeScript interface uses Vite. The [registry](src/tools/registry.
 After `npm ci`, run the following checks from the project root.
 
 ```sh
+npm run format:check
 npm run lint
 npm run typecheck
 npm test
+npm run plugin:test
 npm run build
 npx playwright install --with-deps chromium firefox webkit
 npm run test:e2e
+npm run catalog:verify
 npm audit --omit=dev
 ```
 
-For an upgrade test, follow [HANDOFF.md](HANDOFF.md) with a previous Web/PWA build. To reproduce the release packages, use a separate clean checkout of `v1.0.0-r11` with Git, Zip, UnZip and Playwright Chromium installed. Run `npm run release:packages -- v1.0.0-r11`. Output goes to `release/v1.0.0-r11/`. Keep original archives separate.
+For an upgrade test, follow [HANDOFF.md](HANDOFF.md) with a previous Web/PWA build. To reproduce the release packages, use a separate clean checkout of `v1.1.0-r1` with Git, Zip, UnZip and Playwright Chromium installed. Run `npm run release:packages -- v1.1.0-r1`. Output goes to `release/v1.1.0-r1/`. Keep original archives separate.
 
 ## Community and license
 

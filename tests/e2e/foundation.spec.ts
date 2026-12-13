@@ -1,3 +1,4 @@
+import { origin as e2eOrigin } from './origin'
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
@@ -5,7 +6,7 @@ test('responsive overview, keyboard search, worker output and downloads stay loc
   const attemptedExternal: string[] = []
   await page.context().route('**/*', (route) => {
     const request = route.request()
-    if (!request.url().startsWith('http://127.0.0.1:4173/') || request.method() !== 'GET') {
+    if (!request.url().startsWith(e2eOrigin + '/') || request.method() !== 'GET') {
       attemptedExternal.push(request.url())
       return route.abort()
     }

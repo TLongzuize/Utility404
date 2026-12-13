@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { editOrder } from './workflow-editor'
 import { ConfirmDialog, type Confirmation } from '../components/ConfirmDialog'
 import { useLanguage } from './LanguageProvider'
@@ -30,6 +31,7 @@ import { messageDetail, type UserMessage } from '../engine/messages'
 import { supportsFile } from '../engine/workspace'
 import { presetDetails, workflowExample } from './workflow-examples'
 
+const FinishWithExtension = lazy(() => import('../extensions/Finish'))
 function loadSaved(): Workflow[] {
   try {
     return readWorkflowStorage().flatMap((entry) => {
@@ -390,6 +392,9 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                   >
                     {t('Download result')}
                   </button>
+                  <Suspense fallback={null}>
+                    <FinishWithExtension text={result.text} />
+                  </Suspense>
                 </>
               ) : (
                 <>

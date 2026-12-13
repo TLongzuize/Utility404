@@ -76,6 +76,13 @@ try {
         'README.md',
         'package-lock.json',
         'src/app/App.tsx',
+        'sdk/index.ts',
+        'scripts/plugin.mjs',
+        'scripts/tdk.mjs',
+        'catalog/r11.json',
+        'catalog/stable.json',
+        'src/ocr/assets.json',
+        'tests/integration/sdk.test.ts',
         'AUDIT_REMEDIATION.md',
         'tests/e2e/stabilization.spec.ts',
       ]
@@ -88,6 +95,10 @@ try {
         .at(-1)
       assert.equal(archiveComment, release.commit)
     } else {
+      assert.deepEqual(
+        await inventory(join(destination, 'site', 'licenses')),
+        await inventory(join(temp, 'web-pwa', 'licenses')),
+      )
       const pack = await readJson(join(destination, 'PACK.json'))
       assert.equal(pack.version, release.version)
       assert.equal(pack.tag, release.tag)
