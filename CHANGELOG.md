@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0 — EVOLUTION · local review v2.0.0-r1 · 2026-12-14
+
+- Promote the existing EVOLUTION build. Preserve the 121 original IDs, nine additions, extension API, local storage and workflow v1. Keep v1.1.0-r1 as historical evidence.
+- Keep 128 tool versions unchanged from the previous candidate. Image OCR and PDF OCR 1.0.1 retry an empty recognition on uneven lighting. Add multiscenario OCR measurements and distinct bilingual scan pages.
+- Serialize extension changes on browsers with Web Locks, bind approvals to inspected versions and reject stale input. Respect workspace opt-out across tabs. Keep unreadable workflow lists intact on save.
+- Clarify extension selection, small-screen batch actions, Vietnamese drafts, empty states and version indicators. Extract tool details and workflow presets.
+- Verify application and resource versions in PWA and release packages. Exercise upgrades with disabled extensions. Strengthen offline output checks. Exclude the recovery branch from automatic Vercel Git deployment.
+- Local candidate only. See [release checks](RELEASE_READINESS.md) for conditions and evidence.
+
 ## Recovery · 2026-12-14
 Preserved interrupted EVOLUTION documentation changes, maintenance rehearsal and continuation instructions. No product release.
 

@@ -127,10 +127,10 @@ ratio-calculator | Ratio Simplifier | 1.0.0 | 1.0.0 | 1.0.0 | unchanged | Same t
 average | Average Calculator | 1.0.0 | 1.0.0 | 1.0.0 | unchanged | Same tool inputs, output and processing behavior. Shared UI and formatting only. | src/tools/ · extras
 descriptive-stats | Descriptive Statistics | — | — | 1.0.0 | new | Find a median, range and population standard deviation. | src/builtins/descriptive-stats/processor.ts
 docx-text | DOCX to Text | — | — | 1.0.0 | new | Read paragraph text from a Word document. | src/builtins/docx-text/processor.ts
-image-ocr | Image to Text | — | — | 1.0.0 | new | Recognize printed text in one or more images locally. | src/builtins/image-ocr/processor.ts, src/ocr/recognize.ts
+image-ocr | Image to Text | — | — | 1.0.1 | patch | Correct an empty OCR result on unevenly lit paper with one bounded retry in the shared recognizer. Non-empty results, supported formats and options are unchanged. Only these two tools use this engine. | catalog/contracts.json, src/builtins/image-ocr/manifest.json, src/builtins/pdf-ocr/manifest.json, src/ocr/lighting.ts, src/ocr/recognize.ts
 json-paths | JSON Pointer Index | — | — | 1.0.0 | new | List RFC 6901 pointers to the leaves of a JSON document. | src/builtins/json-paths/processor.ts
 loan-payment | Loan Payment | — | — | 1.0.0 | new | Estimate fixed monthly payments and total interest. | src/builtins/loan-payment/processor.ts
 pdf-inspect | PDF Page Inspector | — | — | 1.0.0 | new | Inspect page geometry, rotation and annotation counts. | src/builtins/pdf-inspect/processor.ts
-pdf-ocr | Scanned PDF to Text | — | — | 1.0.0 | new | Recognize printed text in scanned pages locally. | src/builtins/pdf-ocr/processor.ts, src/ocr/recognize.ts
+pdf-ocr | Scanned PDF to Text | — | — | 1.0.1 | patch | Correct an empty OCR result on unevenly lit paper with one bounded retry in the shared recognizer. Non-empty results, supported formats and options are unchanged. Only these two tools use this engine. | catalog/contracts.json, src/builtins/image-ocr/manifest.json, src/builtins/pdf-ocr/manifest.json, src/ocr/lighting.ts, src/ocr/recognize.ts
 slug-maker | URL Slug Maker | — | — | 1.0.0 | new | Turn a title into a lowercase URL segment. | src/builtins/slug-maker/processor.ts
 word-frequency | Word Frequency | — | — | 1.0.0 | new | Count repeated words and rank them by frequency. | src/builtins/word-frequency/processor.ts

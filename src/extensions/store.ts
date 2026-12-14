@@ -11,9 +11,11 @@ export function ids() {
   }
   return entries.sort()
 }
-export async function read(id: string): Promise<Installed | undefined> {
+export function snapshot(id: string) {
+  return localStorage.getItem(prefix + id)
+}
+export async function read(id: string, raw = snapshot(id)): Promise<Installed | undefined> {
   assertId(id)
-  const raw = localStorage.getItem(prefix + id)
   if (raw === null) return
   if (raw.length > 140000) throw Error('plugin.corrupt')
   const state = JSON.parse(raw)
@@ -28,28 +30,37 @@ export async function read(id: string): Promise<Installed | undefined> {
   return { active, previous, enabled: state.enabled }
 }
 export type Action = 'remove' | 'rollback' | 'enable' | 'disable' | 'install'
-export async function change(id: string, action: Action, bundle?: Bundle) {
-  if (action === 'remove') {
-    localStorage.removeItem(prefix + id)
-    return
+// An approval applies only to the exact state the user saw, including
+// the rollback target. Never silently rebase it onto another tab's update.
+export async function change(id: string, action: Action, bundle?: Bundle, original = snapshot(id)) {
+  const write = async () => {
+    if (snapshot(id) !== original) throw Error('plugin.changed')
+    if (action === 'remove') {
+      localStorage.removeItem(prefix + id)
+      return
+    }
+    const old = await read(id, original)
+    let next: Installed
+    if (action === 'install' && bundle) {
+      const active = await inspect(JSON.stringify(bundle))
+      if (active.definition.id !== id) throw Error('plugin.invalid')
+      if (old && !newer(active.definition.version, old.active.definition.version))
+        throw Error('plugin.version')
+      next = { active, previous: old?.active, enabled: true }
+    } else {
+      if (!old) throw Error('plugin.unavailable')
+      if (action === 'rollback' && old.previous)
+        next = { active: old.previous, previous: old.active, enabled: false }
+      else if (action === 'enable' || action === 'disable') next = { ...old, enabled: action === 'enable' }
+      else throw Error('plugin.unavailable')
+    }
+    if (localStorage.getItem(prefix + id) !== original) throw Error('plugin.changed')
+    localStorage.setItem(prefix + id, JSON.stringify(next))
   }
-  const original = localStorage.getItem(prefix + id)
-  const old = await read(id)
-  let next: Installed
-  if (action === 'install' && bundle) {
-    const active = await inspect(JSON.stringify(bundle))
-    if (active.definition.id !== id) throw Error('plugin.invalid')
-    if (old && !newer(active.definition.version, old.active.definition.version)) throw Error('plugin.version')
-    next = { active, previous: old?.active, enabled: true }
-  } else {
-    if (!old) throw Error('plugin.unavailable')
-    if (action === 'rollback' && old.previous)
-      next = { active: old.previous, previous: old.active, enabled: false }
-    else if (action === 'enable' || action === 'disable') next = { ...old, enabled: action === 'enable' }
-    else throw Error('plugin.unavailable')
-  }
-  if (localStorage.getItem(prefix + id) !== original) throw Error('plugin.changed')
-  localStorage.setItem(prefix + id, JSON.stringify(next))
+  // Storage events are asynchronous. Serialize the full read/verify/write,
+  // even for deletion. Older contexts still get both snapshot comparisons.
+  if (globalThis.navigator?.locks) await navigator.locks.request(prefix + id, write)
+  else await write()
 }
 export function subscribe(stop: () => void) {
   const listener = (event: StorageEvent) => {

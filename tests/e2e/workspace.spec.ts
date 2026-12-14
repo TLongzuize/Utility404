@@ -100,3 +100,34 @@ test('U404-018 clearing confirms exact file scopes and queue entries remain sepa
   await expect(page.getByText('new.png', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Disable saving and delete stored copies' })).toBeVisible()
 })
+
+test('workspace revocation in another tab prevents stale saves and keeps temporary bytes', async ({
+  page,
+  context,
+}) => {
+  const item = raster('local-only.png')
+  await page.goto('/#/workspace')
+  await page.getByRole('button', { name: 'Enable file saving' }).click()
+  await page.getByLabel('Add files from device').setInputFiles(item)
+  await page.getByRole('checkbox', { name: 'Select local-only.png' }).check()
+  const save = page.getByRole('button', { name: 'Save selected locally' })
+  await save.click()
+  await expect(page.getByText(/Saved locally/)).toBeVisible()
+  const other = await context.newPage()
+  await other.goto('/#/workspace')
+  await expect(other.getByText('local-only.png', { exact: true })).toBeVisible()
+  await other.getByRole('button', { name: 'Disable saving and delete stored copies' }).click()
+  await other.getByRole('dialog').getByRole('button', { name: 'Confirm' }).click()
+  await expect(other.getByRole('button', { name: 'Enable file saving' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Enable file saving' })).toBeVisible()
+  await expect(save).toHaveCount(0)
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download local-only.png' }).click(),
+  ])
+  expect(await readFile((await file.path())!)).toEqual(item.buffer)
+  await page.reload()
+  await page.getByRole('button', { name: 'Enable file saving' }).click()
+  await expect(page.getByRole('button', { name: 'Disable saving and delete stored copies' })).toBeVisible()
+  await expect(page.getByText('local-only.png', { exact: true })).toHaveCount(0)
+})

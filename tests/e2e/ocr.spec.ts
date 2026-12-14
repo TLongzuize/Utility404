@@ -28,9 +28,10 @@ test('OCR reads a Vietnamese image offline with no external requests', async ({ 
 test('printed PDF OCR handles cancellation, page selection and real downloads', async ({ page }) => {
   test.setTimeout(60000)
   const doc = await PDFDocument.create()
-  const img = await doc.embedPng(await readFile('tests/fixtures/ocr-eng.png'))
-  for (let i = 0; i < 2; i++)
+  for (const lang of ['vie', 'eng']) {
+    const img = await doc.embedPng(await readFile('tests/fixtures/ocr-' + lang + '.png'))
     doc.addPage([740, 82.5]).drawImage(img, { x: 0, y: 0, width: 740, height: 82.5 })
+  }
   await page.goto('/#/tool/pdf-ocr')
   await page
     .getByLabel('Choose files', { exact: true })

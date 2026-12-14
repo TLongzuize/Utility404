@@ -1,11 +1,19 @@
+import { userError } from './messages'
 import { toolsById } from '../tools/registry'
 import type { Workflow } from './workflow'
 
 export const workflowStorageKey = 'utility404.workflows'
 
 export function readWorkflowStorage(): unknown[] {
-  const value: unknown = JSON.parse(localStorage.getItem(workflowStorageKey) ?? '[]')
-  return Array.isArray(value) ? value : []
+  // Only a missing key denotes a new collection. Never erase an unreadable
+  // store or a future schema by interpreting it as an empty array.
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(workflowStorageKey) ?? '[]')
+    if (Array.isArray(value)) return value
+  } catch {
+    // Keep malformed JSON and denied reads intact for manual recovery.
+  }
+  throw userError('workflow.unreadable')
 }
 
 export function subscribeToWorkflows(refresh: () => void) {
@@ -20,7 +28,7 @@ export function subscribeToWorkflows(refresh: () => void) {
 
 async function changeSavedWorkflows(change: () => void) {
   // Serialize the read and write with other tabs on browsers that support Web Locks.
-  if (navigator.locks) await navigator.locks.request(workflowStorageKey, change)
+  if (navigator.locks) await navigator.locks.request(workflowStorageKey, async () => change())
   else change()
 }
 
@@ -30,7 +38,11 @@ export function updateSavedWorkflow(name: string, definition?: Workflow) {
       (entry) => !(entry && typeof entry === 'object' && 'name' in entry && entry.name === name),
     )
     if (definition) next.push(definition)
-    localStorage.setItem(workflowStorageKey, JSON.stringify(next))
+    try {
+      localStorage.setItem(workflowStorageKey, JSON.stringify(next))
+    } catch {
+      throw userError('workflow.writeFailed')
+    }
   })
 }
 

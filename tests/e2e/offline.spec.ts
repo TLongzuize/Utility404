@@ -391,6 +391,7 @@ if (baseline)
       if (!identifier) throw new Error(`Missing build identifier in ${directory}`)
       return identifier
     }
+    const fromEvolution = process.env.UTILITY404_UPGRADE_EXTENSIONS === '1'
     const before = await build(baseline)
     const after = await build(candidate)
     expect(after).not.toBe(before)
@@ -444,6 +445,17 @@ if (baseline)
       await expect(page.getByLabel('Workflow name')).toHaveValue(definition.name)
       await page.getByRole('button', { name: 'Save workflow locally' }).click()
       await expect(saved).toBeVisible()
+      if (fromEvolution) {
+        await privacy.goto(app + '#/extensions')
+        await privacy
+          .locator('article')
+          .filter({ hasText: 'Clean list' })
+          .getByText('Review permissions')
+          .click()
+        await privacy.getByText('Approve and install').click()
+        await privacy.getByRole('button', { name: 'Disable', exact: true }).click()
+        await expect(privacy.getByText('Enable text access')).toBeVisible()
+      }
       const workspaceName = 'saved-before-upgrade.txt'
       const workspaceBytes = Buffer.from('Utility404 saved workspace bytes')
       await privacy.goto(`${app}#/workspace`)
@@ -533,6 +545,15 @@ if (baseline)
       ])
       expect(await readFile((await workspaceDownload.path())!)).toEqual(workspaceBytes)
 
+      if (fromEvolution) {
+        await page.goto(app + '#/extensions')
+        await expect(page.getByRole('button', { name: 'Open extension' })).toHaveCount(0)
+        await page.getByText('Enable text access').click()
+        await page.getByRole('button', { name: 'Open extension' }).click()
+        await page.getByLabel('Input text').fill('b\na\na')
+        await page.getByRole('button', { name: 'Run extension' }).click()
+        await expect(page.getByLabel('Result text')).toHaveValue('a\nb')
+      }
       await context.setOffline(false)
       await privacy.getByRole('link', { name: 'Manage in Settings' }).click()
       await privacy.getByRole('button', { name: 'Install PDF pack' }).click()

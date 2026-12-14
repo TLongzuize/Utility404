@@ -243,5 +243,73 @@
         ]
       }
     ]
+  },
+  {
+    "reason": "App 2.0.0 only. Review binds extension approvals to a snapshot, protects saved workflow storage and improves EN/VI presentation. No tool input, computation, output, SDK or engine change for any of the 130 IDs.",
+    "reviewedFiles": [
+      "package-lock.json",
+      "src/app/Catalog.tsx",
+      "src/app/Preferences.tsx",
+      "src/app/ToolPage.tsx",
+      "src/app/WorkflowPage.tsx",
+      "src/app/WorkflowPresets.tsx",
+      "src/app/WorkspacePage.tsx",
+      "src/app/locales.ts",
+      "src/components/ToolDetails.tsx",
+      "src/engine/workflow-storage.ts",
+      "src/extensions/Center.tsx",
+      "src/extensions/store.ts"
+    ],
+    "decisions": []
+  },
+  {
+    "reason": "Web Locks and consent checks coordinate Workspace persistence across tabs. An async lock callback releases the workflow lock even after a storage failure. No individual tool contract or processing output changes.",
+    "reviewedFiles": [
+      "src/app/WorkspaceProvider.tsx",
+      "src/engine/workflow-storage.ts",
+      "src/engine/workspace.ts",
+      "src/ocr/lighting.ts"
+    ],
+    "decisions": []
+  },
+  {
+    "reason": "Correct an empty OCR result on unevenly lit paper with one bounded retry in the shared recognizer. Non-empty results, supported formats and options are unchanged. Only these two tools use this engine.",
+    "reviewedFiles": [
+      "catalog/contracts.json",
+      "src/builtins/image-ocr/manifest.json",
+      "src/builtins/pdf-ocr/manifest.json",
+      "src/ocr/lighting.ts",
+      "src/ocr/recognize.ts"
+    ],
+    "decisions": [
+      {
+        "ids": [
+          "image-ocr"
+        ],
+        "change": "patch",
+        "reason": "Correct an empty OCR result on unevenly lit paper with one bounded retry in the shared recognizer. Non-empty results, supported formats and options are unchanged. Only these two tools use this engine.",
+        "files": [
+          "catalog/contracts.json",
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/ocr/lighting.ts",
+          "src/ocr/recognize.ts"
+        ]
+      },
+      {
+        "ids": [
+          "pdf-ocr"
+        ],
+        "change": "patch",
+        "reason": "Correct an empty OCR result on unevenly lit paper with one bounded retry in the shared recognizer. Non-empty results, supported formats and options are unchanged. Only these two tools use this engine.",
+        "files": [
+          "catalog/contracts.json",
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/ocr/lighting.ts",
+          "src/ocr/recognize.ts"
+        ]
+      }
+    ]
   }
 ]

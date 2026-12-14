@@ -146,6 +146,18 @@ async function verify(page, id, button) {
     assert.equal(buffer.toString('ascii', 0, 4), 'RIFF')
     assert.equal(buffer.toString('ascii', 8, 12), 'WAVE')
     assert.equal(buffer.readUInt32LE(4) + 8, buffer.length)
+    assert.equal(buffer.readUInt16LE(20), 1)
+    const channels = buffer.readUInt16LE(22),
+      rate = buffer.readUInt32LE(24)
+    assert(channels > 0 && rate > 0)
+    assert.equal(buffer.readUInt16LE(34), 16)
+    assert.equal(buffer.readUInt32LE(28), rate * channels * 2)
+    assert.equal(buffer.readUInt32LE(40) + 44, buffer.length)
+    assert.equal((buffer.length - 44) % (channels * 2), 0)
+    assert(
+      buffer.subarray(44).some((byte) => byte !== 0),
+      'Synthetic tone became silent',
+    )
   } else if (extension === '.ico') assert.equal(buffer.readUInt32LE(0), 65536)
   else if (extension === '.u404') assert.equal(buffer.toString('ascii', 0, 8), 'U404AES1')
   else if (extension === '.zip') assert.equal(buffer.readUInt32LE(0), 0x04034b50)
@@ -154,6 +166,21 @@ async function verify(page, id, button) {
   ) {
     const text = new TextDecoder('utf-8', { fatal: true }).decode(buffer)
     assert(text.trim().length > 0)
+    const sample = 'Utility404 keeps your files on your device.\nEvery small task has a place here.'
+    const exact = {
+      'json-validator': 'Valid JSON.',
+      'json-minifier': '{"project":"Utility404","local":true,"tools":["text","developer"]}',
+      base64: Buffer.from(sample).toString('base64'),
+      'url-encoder': 'Utility404%20%2F%20local%20tools%3F',
+      'unix-timestamp': '2024-01-01T00:00:00.000Z',
+      'case-converter': sample.toUpperCase(),
+      'line-dedupe': 'pdf\nimage\ntext',
+      'sort-lines': 'Page 1\nPage 10\nPage 2',
+      'find-replace': 'Welcome world! Welcome again.',
+    }
+    if (Object.hasOwn(exact, id)) assert.equal(text, exact[id])
+    if (id === 'json-formatter')
+      assert.deepEqual(JSON.parse(text), { project: 'Utility404', local: true, tools: ['text', 'developer'] })
     if (id.endsWith('-ocr')) assert.equal(text, 'The quick brown fox jumps over the lazy dog')
     if (id === 'docx-text') assert.equal(text, 'Nguyễn Đức & Alice\nSecond')
     if (id === 'word-frequency') assert.equal(text, 'bình\t2\nminh\t1\nyên\t1')

@@ -79,18 +79,35 @@ export class Workspace {
     if (this.loading) return this.loading
     try {
       if (globalThis.localStorage?.getItem(persistenceKey) === 'yes')
-        this.loading = this.enableSaving().catch(() => {})
+        this.loading = this.enableSaving(true).catch(() => {})
     } catch {
       /* An unavailable storage origin still supports temporary files. */
     }
     return this.loading
   }
 
+  private markTemporary() {
+    this.update({ saving: false, files: this.snapshot.files.map((item) => ({ ...item, saved: false })) })
+  }
+
+  observeConsent() {
+    // Other tabs may revoke persistence. Never automatically opt this tab
+    // back in or discard its temporary files.
+    const refresh = (event: StorageEvent) => {
+      if ((event.key === persistenceKey || event.key === null) && event.newValue !== 'yes')
+        this.markTemporary()
+    }
+    window.addEventListener('storage', refresh)
+    return () => window.removeEventListener('storage', refresh)
+  }
+
   private async store(action: () => Promise<void>) {
     if (this.snapshot.busy) throw new Error('Another file storage operation is running.')
     this.update({ busy: true, storageError: '' })
     try {
-      await action()
+      // Serialize consent checks and IndexedDB commits across active tabs.
+      if (globalThis.navigator?.locks) await navigator.locks.request(persistenceKey, action)
+      else await action()
     } catch (error) {
       this.update({ storageError: message(error) })
       throw error
@@ -99,11 +116,13 @@ export class Workspace {
     }
   }
 
-  async enableSaving() {
+  async enableSaving(restoreOnly = false) {
     await this.store(async () => {
       const { readSaved } = await import('./workspace-db')
       const saved = await readSaved()
-      localStorage.setItem(persistenceKey, 'yes')
+      if (restoreOnly) {
+        if (localStorage.getItem(persistenceKey) !== 'yes') return
+      } else localStorage.setItem(persistenceKey, 'yes')
       const known = new Set(this.snapshot.files.map((item) => item.id))
       const restored = saved
         .filter((item) => !known.has(item.id))
@@ -134,6 +153,10 @@ export class Workspace {
           modified: file.lastModified,
           created,
         })
+      }
+      if (localStorage.getItem(persistenceKey) !== 'yes') {
+        this.markTemporary()
+        throw Error('Enable file saving before saving files locally.')
       }
       await writeSaved(records)
       this.update({

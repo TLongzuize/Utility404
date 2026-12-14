@@ -1,4 +1,23 @@
 export const copy = {
+  'catalog.favoritesHint': ['Your starred tools, ready to use.', 'Các công cụ bạn đã đánh dấu sao.'],
+  'catalog.recentHint': ['Pick up with a tool you opened recently.', 'Mở lại công cụ bạn vừa sử dụng.'],
+  'workflow.untitled': ['Untitled workflow', 'Quy trình chưa đặt tên'],
+  'extensions.choose': ['Choose package', 'Chọn gói'],
+  'extensions.installed': ['Installed', 'Đã cài'],
+  'extensions.disabled': ['Disabled', 'Đã tắt'],
+  'workflow.writeFailed': [
+    'Could not save changes. Export your draft as JSON and free up browser storage before trying again.',
+    'Không lưu được thay đổi. Hãy xuất bản nháp thành JSON và giải phóng bộ nhớ trình duyệt rồi thử lại.',
+  ],
+  'extensions.packageHint': ['Review permissions before installation.', 'Xem quyền truy cập trước khi cài.'],
+  'ocr.upright': [
+    'For best results, rotate sideways pages first and match the language to the print.',
+    'Xoay trang cho thẳng trước khi nhận dạng và chọn đúng ngôn ngữ của tài liệu.',
+  ],
+  'workflow.unreadable': [
+    'Saved workflows could not be read. Export your draft before checking browser storage.',
+    'Không đọc được quy trình đã lưu. Hãy xuất bản nháp trước khi kiểm tra bộ nhớ trình duyệt.',
+  ],
   'Read scans and count words': ['Read scans and count words', 'Nhận dạng chữ và đếm tần suất từ'],
   'Word counts from recognized text': [
     'Word counts from recognized text',

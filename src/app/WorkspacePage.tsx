@@ -160,7 +160,7 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
                   </label>
                 </div>
                 {!visible.length && <p role="status">{t('workspace.noMatch')}</p>}
-                <div className="selection-bar">
+                <div className="selection-bar" hidden={!visible.length}>
                   <button
                     className="quiet-button"
                     onClick={() =>
@@ -171,7 +171,10 @@ export default function WorkspacePage({ view, toast }: { view: View; toast: (mes
                   </button>
                   <span role="status">{t('{count} selected', { count: selected.length })}</span>
                 </div>
-                <div className="workspace-actions">
+                <div
+                  className="workspace-actions selection-actions"
+                  data-active={Boolean(selected.length || exporting)}
+                >
                   <button
                     className="button secondary"
                     disabled={!selected.length}

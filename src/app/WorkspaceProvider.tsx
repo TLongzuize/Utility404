@@ -6,7 +6,9 @@ const Context = createContext<Workspace | null>(null)
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [workspace] = useState(() => new Workspace())
   useEffect(() => {
+    const unsubscribe = workspace.observeConsent()
     void workspace.init()
+    return unsubscribe
   }, [workspace])
   return <Context.Provider value={workspace}>{children}</Context.Provider>
 }

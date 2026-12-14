@@ -38,6 +38,24 @@ async function checkSite(site) {
     (await inventory(site)).filter((file) => file.path !== 'RELEASE.json'),
     release.files,
   )
+  const pwa = await readJson(join(site, 'app.webmanifest'))
+  assert.equal(pwa.version, release.version)
+  assert.equal(pwa.id, './')
+  assert.equal(pwa.scope, './')
+  const worker = (await readFile(join(site, 'sw.js'), 'utf8')).split('\n', 1)[0]
+  const config = JSON.parse(worker.replace(/^const UTILITY_BUILD = /, '').replace(/;$/, ''))
+  assert.equal(config.version, release.version)
+  assert.equal(config.offlineSchema, release.contracts.offlineSchema)
+  assert.deepEqual(config.packs, await readJson(join(site, 'offline-packs.json')))
+  for (const pack of config.packs) {
+    assert.equal(pack.appVersion, release.version)
+    assert.equal(pack.schema, config.offlineSchema)
+    assert.equal(pack.identifier, config.identifier)
+    assert.equal(
+      pack.bytes,
+      pack.files.reduce((sum, path) => sum + release.files.find((f) => f.path === path).bytes, 0),
+    )
+  }
   const licenses = await readJson(join(site, 'licenses/runtime.json'))
   assert(
     licenses.some((item) => item.name === 'tesseract.js-core' && item.version === release.contracts.ocrCore),
@@ -113,6 +131,9 @@ try {
       for (const name of required) assert(names.includes(prefix + name), `Missing source file ${name}`)
       assert.equal((await readJson(join(destination, prefix, 'package.json'))).version, release.version)
       assert.deepEqual(await fileDigest(join(destination, prefix, 'package-lock.json')), release.packageLock)
+      const installed = await readJson(join(destination, prefix, 'package-lock.json'))
+      assert.equal(installed.version, release.version)
+      assert.equal(installed.packages[''].version, release.version)
       const lock = await readJson(join(destination, prefix, 'catalog/versions.lock.json'))
       assert.deepEqual(release.toolVersions, lock.versions)
       assert.deepEqual(release.contracts, lock.contracts)

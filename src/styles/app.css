@@ -1928,3 +1928,118 @@ body:has(dialog[open]) {
 .workflow-step-actions {
   flex-wrap: wrap;
 }
+
+/* Let the first file stay in view before a selection on compact screens. */
+.selection-bar[hidden] {
+  display: none;
+}
+@media (max-width: 600px) {
+  .selection-actions[data-active='false'] > button:not(:first-child) {
+    display: none;
+  }
+}
+.app-version {
+  display: block;
+  color: var(--accent);
+  font: 600 0.78rem/1.6 var(--mono);
+  margin-top: 8px;
+}
+.ocr-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+  color: var(--muted);
+  font-size: 0.86rem;
+  margin: 0 0 14px;
+}
+.ocr-tip svg {
+  color: var(--accent);
+  flex: none;
+  margin-top: 2px;
+}
+.tool-category.text-link {
+  min-height: 28px;
+}
+.extensions .page-heading {
+  margin-bottom: 0;
+}
+.extensions .package-picker {
+  position: relative;
+  cursor: pointer;
+  background: var(--accent-soft);
+  border-color: var(--control-border);
+  border-style: dashed;
+  justify-content: space-between;
+  gap: 14px;
+}
+.package-description {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  align-items: center;
+  min-width: 0;
+}
+.package-description svg {
+  grid-row: span 2;
+  color: var(--accent);
+}
+.package-description small {
+  grid-column: 2;
+}
+.package-picker:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.extensions .extension-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  margin: 0;
+}
+.extensions article.panel {
+  padding: clamp(16px, 2vw, 22px);
+  align-content: start;
+  gap: 10px 14px;
+}
+.extensions article h3 {
+  font-size: 1.04rem;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.extensions article h3 svg {
+  color: var(--accent);
+}
+.extensions article h3 small {
+  margin-left: auto;
+  width: auto;
+  letter-spacing: 0;
+  font: 500 0.76rem var(--mono);
+}
+.extensions .extension-state,
+.extension-count {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 600 0.82rem var(--font);
+  padding: 4px 9px;
+  border-radius: 7px;
+  vertical-align: middle;
+}
+.extensions h2 {
+  font-size: 1.18rem;
+  margin: 10px 0 0;
+}
+.extensions .extension-empty {
+  margin-block: -4px 4px;
+}
+.extensions .review {
+  scroll-margin-top: calc(var(--topbar) + 12px);
+}
+@media (max-width: 600px) {
+  .extensions .package-picker .button {
+    width: 100%;
+  }
+  .extensions .extension-list {
+    gap: 12px;
+  }
+}

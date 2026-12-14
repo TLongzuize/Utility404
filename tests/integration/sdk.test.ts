@@ -133,3 +133,25 @@ test('timed out and aborted text workers are terminated, not reused', async () =
     vi.useRealTimers()
   }
 })
+
+test('a reviewed approval cannot overwrite a different version, restore a removal, or remove a replacement', async () => {
+  const data = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    setItem: (k: string, v: string) => data.set(k, v),
+    getItem: (k: string) => data.get(k) ?? null,
+    removeItem: (k: string) => data.delete(k),
+  })
+  const id = clean.id
+  const one = await pack(clean)
+  const two = await pack({ ...clean, version: '1.0.1' })
+  const three = await pack({ ...clean, version: '1.0.2' })
+  await change(id, 'install', one)
+  const reviewed = [...data.values()][0]
+  await change(id, 'install', two)
+  await expect(change(id, 'install', three, reviewed)).rejects.toThrow('plugin.changed')
+  await expect(change(id, 'remove', undefined, reviewed)).rejects.toThrow('plugin.changed')
+  expect(await approved(two)).toEqual(two)
+  await change(id, 'remove')
+  await expect(change(id, 'install', three, reviewed)).rejects.toThrow('plugin.changed')
+  expect(data.size).toBe(0)
+})

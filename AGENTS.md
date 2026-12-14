@@ -11,6 +11,10 @@ Preserve local-only processing, supported existing behavior, and original input 
 
 Follow the milestones in [ROADMAP.md](ROADMAP.md). Before a completed checkpoint, run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e`. Verify actual output, device layouts, error paths and privacy behavior. Record environment limitations and update [CHANGELOG.md](CHANGELOG.md), [PROJECT_STATUS.md](PROJECT_STATUS.md), and [HANDOFF.md](HANDOFF.md). Use meaningful local Git commits and tags. Wait for explicit publication authorization.
 
+## Phục hồi EVOLUTION
+
+Ứng dụng 2.0.0, các phiên bản công cụ xem trong [bảng tra](docs/releases/TOOL_VERSIONS.md). Tag sản phẩm cục bộ v2.0.0-r1, nhánh bàn giao evolution/platform. Kiểm gói bằng [HANDOFF](HANDOFF.md). Đừng suy ra quyền ghi Git từ việc đọc API. Cần kiểm trigger trước thao tác remote được phép. Chạy `node scripts/check-docs.mjs` sau đổi tài liệu.
+
 ## Phiên bản và phạm vi
 
 - Đọc [hướng dẫn công cụ](docs/development/TOOL_DEVELOPMENT.md) khi sửa hành vi. Mỗi ID có SemVer riêng. Giữ nguyên nếu chỉ định dạng, dịch hoặc tái cấu trúc tương đương. Sửa lỗi tương thích tăng patch, thêm khả năng tương thích tăng minor, phá hợp đồng tăng major kèm kế hoạch di chuyển. Công cụ mới bắt đầu ở 1.0.0.

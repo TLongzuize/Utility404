@@ -15,7 +15,7 @@
 
 **Utility404** là bộ công cụ miễn phí, mã nguồn mở của **FORGE404 STUDIOS™**. Bạn có thể gom ảnh hóa đơn thành một tệp PDF, kiểm tra mã băm của tệp vừa tải hoặc làm sạch dữ liệu CSV. Trình duyệt xử lý dữ liệu ngay trên thiết bị của bạn. Không cần tài khoản, không quảng cáo, không thuê bao và không cần API trả phí.
 
-> **v1.1.0-r1** · **EVOLUTION · Bản thử cục bộ**. Các liên kết công khai ở trên vẫn dành cho R11. [Bảng kiểm phát hành](RELEASE_READINESS.md) · [Tài liệu phát triển](docs/README.md) · [Phiên bản từng công cụ](docs/releases/TOOL_VERSIONS.md)
+> **v2.0.0-r1** · **EVOLUTION · Bản thử cục bộ**. Các liên kết công khai ở trên vẫn dành cho R11. [Bảng kiểm phát hành](RELEASE_READINESS.md) · [Tài liệu phát triển](docs/README.md) · [Phiên bản từng công cụ](docs/releases/TOOL_VERSIONS.md)
 
 ### Điểm mới
 
@@ -282,13 +282,13 @@ Nếu quá trình chuẩn bị bị kẹt, kiểm tra quyền lưu trữ của t
 
 | Tệp | Mục đích |
 | --- | --- |
-| `utility404-source-v1.1.0.zip` | Phát triển, kiểm thử và đọc tài liệu |
-| `utility404-web-pwa-v1.1.0.zip` | Đưa lên máy chủ tĩnh như GitHub Pages |
-| `utility404-self-hosted-v1.1.0.zip` | Chạy trên máy với máy chủ Node.js đi kèm |
-| `utility404-offline-pdf-v1.1.0.zip` | Tài nguyên xử lý PDF |
-| `utility404-offline-ocr-eng-v1.1.0.zip` | OCR tiếng Anh |
-| `utility404-offline-ocr-vie-v1.1.0.zip` | OCR tiếng Việt |
-| `utility404-offline-all-v1.1.0.zip` | Toàn bộ tài nguyên xử lý tùy chọn |
+| `utility404-source-v2.0.0.zip` | Phát triển, kiểm thử và đọc tài liệu |
+| `utility404-web-pwa-v2.0.0.zip` | Đưa lên máy chủ tĩnh như GitHub Pages |
+| `utility404-self-hosted-v2.0.0.zip` | Chạy trên máy với máy chủ Node.js đi kèm |
+| `utility404-offline-pdf-v2.0.0.zip` | Tài nguyên xử lý PDF |
+| `utility404-offline-ocr-eng-v2.0.0.zip` | OCR tiếng Anh |
+| `utility404-offline-ocr-vie-v2.0.0.zip` | OCR tiếng Việt |
+| `utility404-offline-all-v2.0.0.zip` | Toàn bộ tài nguyên xử lý tùy chọn |
 
 Tên tệp dùng phiên bản ứng dụng. Xem tag và commit cụ thể trong `RELEASE.json`, kết quả kiểm gói trong `VERIFICATION.json`. Trên Linux, đặt cả bảy tệp ZIP cùng tệp `SHA256SUMS` từ nguồn tin cậy trong một thư mục rồi chạy lệnh sau.
 
@@ -319,7 +319,7 @@ npm run catalog:verify
 npm audit --omit=dev
 ```
 
-Để thử nâng cấp, làm theo [HANDOFF.md](HANDOFF.md) với bản Web/PWA trước đó. Để dựng lại các gói phát hành, dùng bản sao Git sạch riêng tại `v1.1.0-r1` có Git, Zip, UnZip và Playwright Chromium. Chạy `npm run release:packages -- v1.1.0-r1`. Kết quả nằm trong `release/v1.1.0-r1/`. Giữ riêng các gói gốc.
+Để thử nâng cấp, làm theo [HANDOFF.md](HANDOFF.md) với bản Web/PWA trước đó. Để dựng lại các gói phát hành, dùng bản sao Git sạch riêng tại `v2.0.0-r1` có Git, Zip, UnZip và Playwright Chromium. Chạy `npm run release:packages -- v2.0.0-r1`. Kết quả nằm trong `release/v2.0.0-r1/`. Giữ riêng các gói gốc.
 
 ## Cộng đồng và giấy phép
 

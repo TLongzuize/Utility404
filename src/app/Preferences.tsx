@@ -1,3 +1,4 @@
+import { displayVersion } from '../version'
 import { useLanguage } from './LanguageProvider'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
@@ -31,6 +32,7 @@ export function Preferences({
       <div className="page-heading">
         <h1>{t('Settings')}</h1>
         <p>{t('Customize your local workspace.')}</p>
+        <small className="app-version">Utility404 v{displayVersion} · EVOLUTION</small>
       </div>
       <div className="panel preference-panel settings-panel">
         <div className="preference-row">

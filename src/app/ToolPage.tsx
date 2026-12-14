@@ -1,3 +1,4 @@
+import { ToolDetails } from '../components/ToolDetails'
 import { useToolOffline } from './useToolOffline'
 import { useLanguage } from './LanguageProvider'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -362,6 +363,12 @@ export default function ToolPage({
                 {!resourceIssue && <FilePreview file={files[0]} />}
               </>
             )}
+            {['image-ocr', 'pdf-ocr'].includes(tool.id) && (
+              <p className="ocr-tip">
+                <Icon name="info" size={17} />
+                {t('ocr.upright')}
+              </p>
+            )}
             <div className="control-grid" ref={controls}>
               {tool.fields.map((field) => (
                 <FieldControl
@@ -717,39 +724,7 @@ export default function ToolPage({
           )}
         </section>
       </div>
-      <details className="panel tool-details">
-        <summary>
-          <Icon name="info" size={18} /> {t('About this tool')}
-        </summary>
-        <dl>
-          <div>
-            <dt>{t('Input')}</dt>
-            <dd>{tool.inputFormats.map((format) => t(format)).join(', ')}</dd>
-          </div>
-          <div>
-            <dt>{t('Output')}</dt>
-            <dd>{tool.outputFormats.map((format) => t(format)).join(', ')}</dd>
-          </div>
-          <div>
-            <dt>{t('Browser support')}</dt>
-            <dd>{t(tool.browser)}</dd>
-          </div>
-          <div>
-            <dt>{t('Validation')}</dt>
-            <dd>{t(tool.validation)}</dd>
-          </div>
-          <div>
-            <dt>{t('Limitations')}</dt>
-            <dd>{t(tool.limitations)}</dd>
-          </div>
-          <div>
-            <dt>{t('Version')}</dt>
-            <dd>
-              {tool.version} · {t(tool.status)}
-            </dd>
-          </div>
-        </dl>
-      </details>
+      <ToolDetails tool={tool} />
       {transfer === 'pick' && (
         <PickWorkspaceFiles
           tool={tool}

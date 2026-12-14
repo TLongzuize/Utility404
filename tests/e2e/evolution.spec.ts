@@ -96,3 +96,79 @@ test('OCR workflow requires a fresh extension action, revocation in another tab 
   await expect(page.getByText('Use this result with an extension')).toHaveCount(0)
   await expect(page.getByLabel('Workflow result text')).toHaveValue(/^the\t4/)
 })
+
+test('two tabs cannot approve conflicting replacements from one reviewed extension snapshot', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/#/extensions')
+  await page.locator('article').filter({ hasText: 'Clean list' }).getByText('Review permissions').click()
+  await page.getByText('Approve and install').click()
+  await expect(page.getByText('Open extension')).toBeVisible()
+  const other = await context.newPage()
+  await other.goto('/#/extensions')
+  await expect(other.getByText('Open extension')).toBeVisible()
+  const key = 'utility404.extension.v1.' + clean.id
+  for (const [tab, version] of [
+    [page, '1.0.1'],
+    [other, '1.0.2'],
+  ] as const) {
+    await tab.locator('.extensions input[type=file]').setInputFiles({
+      name: 'new.u404plugin',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(await pack({ ...clean, version }))),
+    })
+    await expect(tab.getByText('Approve update')).toBeVisible()
+  }
+  // Hold the coordinator until both clients have requested the same origin lock.
+  await page.evaluate(
+    (key) =>
+      new Promise<void>((ready) => {
+        void navigator.locks.request(
+          key,
+          () =>
+            new Promise<void>((release) => {
+              window.addEventListener('release-test', () => release(), { once: true })
+              ready()
+            }),
+        )
+      }),
+    key,
+  )
+  try {
+    for (const [i, tab] of [page, other].entries()) {
+      await tab.getByRole('button', { name: 'Approve update' }).click()
+      await expect
+        .poll(() =>
+          page.evaluate(
+            async (key) => (await navigator.locks.query()).pending?.filter((l) => l.name === key).length,
+            key,
+          ),
+        )
+        .toBe(i + 1)
+    }
+  } finally {
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('release-test'))
+    })
+  }
+  for (const tab of [page, other]) {
+    await expect(tab.locator('article').filter({ hasText: 'Clean list' }).first()).toContainText('1.0.1')
+    await tab.reload()
+    await expect(tab.getByText('Restore previous version · 1.0.0')).toBeVisible()
+    const record = await tab.evaluate((key) => JSON.parse(localStorage.getItem(key)!), key)
+    expect(record.active.definition.version).toBe('1.0.1')
+    expect(record.previous.definition.version).toBe('1.0.0')
+  }
+})
+
+test('cold Vietnamese favorites, recent tools, and default workflow name are localized', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('utility404.language', 'vi'))
+  await page.goto('/#/favorites')
+  await expect(page.getByText('Các công cụ bạn đã đánh dấu sao.')).toBeVisible()
+  await page.goto('/#/recent')
+  await expect(page.getByText('Mở lại công cụ bạn vừa sử dụng.')).toBeVisible()
+  await page.goto('/#/workflows')
+  await page.reload()
+  await expect(page.getByLabel('Tên quy trình', { exact: true })).toHaveValue('Quy trình chưa đặt tên')
+})

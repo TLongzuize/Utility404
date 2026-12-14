@@ -1,3 +1,4 @@
+import { PDFDocument } from 'pdf-lib'
 import { chromium, firefox, webkit } from 'playwright'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { startStatic } from './serve-static.mjs'
@@ -28,18 +29,84 @@ try {
         if (r.url().startsWith('http') && (!r.url().startsWith(server.url) || r.method() !== 'GET'))
           unexpected.push(r.method())
       })
-      for (const [language, expected] of Object.entries(cases)) {
-        for (const variant of ['clean', 'small', 'sideways', 'bilingual', 'corrected']) {
+      const screenshot = await browser.newPage({ viewport: { width: 740, height: 85 } })
+      await screenshot.setContent(
+        '<body style="font:24px sans-serif;margin:24px;color:#223528">' + cases.vie + '</body>',
+      )
+      const capture = await screenshot.screenshot()
+      await screenshot.close()
+      const scan = await PDFDocument.create()
+      for (const lang of ['eng', 'vie']) {
+        const image = await scan.embedPng(await readFile('tests/fixtures/ocr-' + lang + '.png'))
+        scan.addPage([740, 82.5]).drawImage(image, { x: 0, y: 0, width: 740, height: 82.5 })
+      }
+      const pdf = { name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await scan.save()) }
+      for (const [language, reference] of Object.entries(cases)) {
+        for (const variant of [
+          'clean',
+          'small',
+          'sideways',
+          'bilingual',
+          'corrected',
+          'blur',
+          'uneven',
+          'small-rescaled',
+          ...(language === 'vie' ? ['screenshot', 'mixed', 'scanned-pdf'] : []),
+        ]) {
+          const scanned = variant === 'scanned-pdf'
+          const expected = scanned
+            ? cases.eng + '\n\n\f\n\n' + cases.vie
+            : variant === 'mixed'
+              ? cases.eng + '\n' + cases.vie
+              : reference
           const bytes = await readFile('tests/fixtures/ocr-' + language + '.png')
           console.log(engine.name(), language, variant)
-          await page.goto(server.url + (variant === 'corrected' ? '#/workflows' : '#/tool/image-ocr'))
+          await page.goto(
+            server.url +
+              (variant === 'corrected' ? '#/workflows' : scanned ? '#/tool/pdf-ocr' : '#/tool/image-ocr'),
+          )
           await page.reload()
           const image = await page.evaluate(
-            async ({ raw, variant }) => {
+            async ({ raw, variant, english }) => {
               const img = new Image()
               img.src = 'data:image/png;base64,' + raw
               await img.decode()
               if (variant === 'clean' || variant === 'bilingual') return raw
+              if (['blur', 'uneven', 'small-rescaled', 'mixed'].includes(variant)) {
+                const canvas = document.createElement('canvas')
+                canvas.width = img.width
+                canvas.height = img.height * (variant === 'mixed' ? 2 : 1)
+                const ctx = canvas.getContext('2d')
+                if (variant === 'mixed') {
+                  const first = new Image()
+                  first.src = 'data:image/png;base64,' + english
+                  await first.decode()
+                  ctx.drawImage(first, 0, 0)
+                  ctx.drawImage(img, 0, img.height)
+                } else if (variant === 'blur') {
+                  // Fixed 5x5 box blur, including browsers without Canvas filter.
+                  ctx.fillStyle = 'white'
+                  ctx.fillRect(0, 0, canvas.width, canvas.height)
+                  for (let i = 0; i < 25; i++) {
+                    ctx.globalAlpha = 1 / (i + 1)
+                    ctx.drawImage(img, (i % 5) - 2, Math.floor(i / 5) - 2)
+                  }
+                } else if (variant === 'uneven') {
+                  ctx.drawImage(img, 0, 0)
+                  const shade = ctx.createLinearGradient(0, 0, img.width, img.height)
+                  shade.addColorStop(0, 'rgba(0,0,0,.55)')
+                  shade.addColorStop(1, 'rgba(0,0,0,0)')
+                  ctx.fillStyle = shade
+                  ctx.fillRect(0, 0, img.width, img.height)
+                } else {
+                  const small = document.createElement('canvas')
+                  small.width = Math.round(img.width / 6)
+                  small.height = Math.round(img.height / 6)
+                  small.getContext('2d').drawImage(img, 0, 0, small.width, small.height)
+                  ctx.drawImage(small, 0, 0, img.width, img.height)
+                }
+                return canvas.toDataURL().split(',')[1]
+              }
               const sideways = variant === 'sideways' || variant === 'corrected'
               const canvas = document.createElement('canvas')
               canvas.width = sideways ? img.height : Math.round(img.width / 6)
@@ -52,9 +119,19 @@ try {
               } else ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
               return canvas.toDataURL().split(',')[1]
             },
-            { raw: bytes.toString('base64'), variant },
+            {
+              raw: bytes.toString('base64'),
+              variant,
+              english: (await readFile('tests/fixtures/ocr-eng.png')).toString('base64'),
+            },
           )
-          const file = { name: 'test.png', mimeType: 'image/png', buffer: Buffer.from(image, 'base64') }
+          const file = scanned
+            ? pdf
+            : {
+                name: 'test.png',
+                mimeType: 'image/png',
+                buffer: variant === 'screenshot' ? capture : Buffer.from(image, 'base64'),
+              }
           const corrected = variant === 'corrected'
           if (corrected) {
             const definition = {
@@ -77,7 +154,7 @@ try {
             await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
             await page
               .getByLabel('Recognition language')
-              .selectOption(variant === 'bilingual' ? 'vie+eng' : language)
+              .selectOption(['bilingual', 'mixed', 'scanned-pdf'].includes(variant) ? 'vie+eng' : language)
           }
           const start = performance.now()
           await page
@@ -100,7 +177,8 @@ try {
             failure,
             ms: Math.round(performance.now() - start),
             cer: distance([...expected], [...text]),
-            wer: distance(expected.split(' '), text ? text.split(/\s+/) : []),
+            wer: distance(expected.split(/\s+/), text ? text.split(/\s+/) : []),
+            expected,
           })
         }
       }
@@ -111,7 +189,12 @@ try {
   }
   await mkdir('release', { recursive: true })
   await writeFile('release/ocr-quality.json', JSON.stringify(results, null, 2) + '\n')
-  for (const item of results.filter((r) => ['clean', 'corrected'].includes(r.variant)))
+  assert.equal(results.length, 57)
+  for (const item of results.filter(
+    (r) =>
+      ['clean', 'corrected', 'bilingual', 'scanned-pdf'].includes(r.variant) ||
+      (r.language === 'vie' && r.variant === 'uneven'),
+  ))
     assert.equal(item.cer, 0)
   console.log('Checked', results.length, 'OCR cases. See release/ocr-quality.json for scores.')
 } finally {

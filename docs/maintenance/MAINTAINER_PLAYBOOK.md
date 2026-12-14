@@ -30,3 +30,7 @@ Record the ID, changed paths, commit, commands and exact passes, failures and sk
 - Read AGENTS and the first status section, take one unblocked backlog item, reproduce it with synthetic input, change only its module and tests, review version impact and report evidence.
 - Check my diff against the affected tool manifests and workflow v1, verify downloaded output and report the smallest reproducible discrepancy without publishing.
 - Open HANDOFF, verify the local candidate and checksums, report only new findings and leave all remote actions pending.
+
+## Recover a review build
+
+Compare `git status -sb` and `git log -1 --oneline` with PROJECT_STATUS. For a failed change, save a local branch or patch first. Reproduce in a separate clean worktree at the product tag, e.g. `git worktree add --detach ../u404-check v2.0.0-r1`. Never reset a shared checkout. Restore missing history with the [bundle procedure](../../HANDOFF.md). A successful repository API read does not prove Git push access. On HTTP 403, check the owner, selected repository, app installation and connector authorization. Do not paste tokens. Recheck deployment triggers, remote history and permissions before any approved push.

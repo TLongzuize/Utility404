@@ -1,5 +1,7 @@
 # EVOLUTION · Independent review closure
 
+The following table records the v1.1.0-r1 investigation. Preserve its measurements as historical evidence. The [current gates](RELEASE_READINESS.md) and the v2.0.0 review report cover independent reruns, including new cross-tab, lighting and deployment evidence. Check the release version before comparing test IDs.
+
 Scope is the December review of d3fb0b1, replayed under Node 24.22.3. Earlier U404 numbers in test names and [archived reports](docs/archive/AUDIT_REMEDIATION.md) describe different audits. The current regression cases use EVO prefixes. R11 and R12 logs are historical local runs retained separately from [candidate results](RELEASE_READINESS.md). The independent 109-test and 60/62 Chromium report was a starting point only.
 
 | ID | Evidence and diagnosis | Intervention and actual check | Status and limit |

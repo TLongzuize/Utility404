@@ -1,3 +1,4 @@
+import { correctUnevenPaper } from './lighting'
 import initialize from 'tesseract.js-core/tesseract-core-lstm.js'
 import assets from './assets.json'
 import { canvas2d, decodeRaster } from '../engine/raster'
@@ -43,10 +44,16 @@ export const process: Processor = async (id, { files, options }, report) => {
     const pointer = core._malloc(data.length)
     if (!pointer) throw Error('Insufficient memory for OCR.')
     try {
-      core.HEAPU8.set(data, pointer)
-      api.SetImage(pointer, width, height, 4, width * 4)
-      api.SetSourceResolution(200)
-      texts.push(api.GetUTF8Text().trim())
+      const pass = () => {
+        core.HEAPU8.set(data, pointer)
+        api.SetImage(pointer, width, height, 4, width * 4)
+        api.SetSourceResolution(200)
+        return api.GetUTF8Text().trim()
+      }
+      const initial = pass()
+      // Preserve every non-empty first pass. A second pass reuses the same
+      // allocation and runs only on a plausible unevenly lit sheet.
+      texts.push(!initial && correctUnevenPaper(data, width, height) ? pass() : initial)
       scores.push(api.MeanTextConf())
     } finally {
       core._free(pointer)
@@ -63,11 +70,14 @@ export const process: Processor = async (id, { files, options }, report) => {
         try {
           checkMemory(reserve + image.width * image.height * 20)
           const { canvas, context } = canvas2d(image.width, image.height)
-          context.fillStyle = 'white'
-          context.fillRect(0, 0, image.width, image.height)
-          context.drawImage(image, 0, 0)
-          recognize(context)
-          canvas.width = canvas.height = 0
+          try {
+            context.fillStyle = 'white'
+            context.fillRect(0, 0, image.width, image.height)
+            context.drawImage(image, 0, 0)
+            recognize(context)
+          } finally {
+            canvas.width = canvas.height = 0
+          }
         } finally {
           image.close()
         }

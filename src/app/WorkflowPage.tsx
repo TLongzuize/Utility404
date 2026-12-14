@@ -15,7 +15,6 @@ import {
   inspectWorkflow,
   parseWorkflow,
   workflow,
-  workflowPresets,
   workflowTools,
   workflowIssueMessage,
   type Workflow,
@@ -29,7 +28,8 @@ import { useWorkspace } from './WorkspaceProvider'
 import { readWorkflowStorage, subscribeToWorkflows, updateSavedWorkflow } from '../engine/workflow-storage'
 import { messageDetail, type UserMessage } from '../engine/messages'
 import { supportsFile } from '../engine/workspace'
-import { presetDetails, workflowExample } from './workflow-examples'
+import { WorkflowPresets } from './WorkflowPresets'
+import { workflowExample } from './workflow-examples'
 
 const FinishWithExtension = lazy(() => import('../extensions/Finish'))
 function loadSaved(): Workflow[] {
@@ -49,7 +49,7 @@ function loadSaved(): Workflow[] {
 export default function WorkflowPage({ toast }: { toast: (message: string) => void }) {
   const { t, size, name } = useLanguage()
   const { workspace, state } = useWorkspace()
-  const [definition, setDefinition] = useState(() => workflow(t('Untitled workflow')))
+  const [definition, setDefinition] = useState(() => workflow(t('workflow.untitled')))
   const [saved, setSaved] = useState(loadSaved)
   const [selection, setSelection] = useState('')
   const [files, setFiles] = useState<File[]>([])
@@ -623,57 +623,14 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
           </fieldset>
         </section>
         <section className="panel workflow-presets" ref={library} tabIndex={-1}>
-          <h2>{t('Presets')}</h2>
-          <div className="workflow-preset-list">
-            {workflowPresets.map((preset, index) => {
-              const details = presetDetails[index]
-              const example = 'example' in details ? details.example : undefined
-              return (
-                <article key={preset.name} className="workflow-preset">
-                  <h3>
-                    <button
-                      className="quiet-button workflow-preset-name"
-                      disabled={busy}
-                      onClick={() => {
-                        choosePreset(preset)
-                        actionPanel.current?.focus()
-                      }}
-                    >
-                      {t(preset.name)}
-                    </button>
-                  </h3>
-                  <dl>
-                    <div>
-                      <dt>{t('Input')}</dt>
-                      <dd>{t(details.input)}</dd>
-                    </div>
-                    <div>
-                      <dt>{t('Output')}</dt>
-                      <dd>{t(details.output)}</dd>
-                    </div>
-                  </dl>
-                  <ol>
-                    {preset.steps.map((step) => (
-                      <li key={step.tool}>
-                        <ToolIcon id={step.tool} size={20} />
-                        {name(toolsById.get(step.tool)!)}
-                      </li>
-                    ))}
-                  </ol>
-                  {example && (
-                    <button
-                      aria-label={t('Use sample inputs for {preset}', { preset: t(preset.name) })}
-                      className="button secondary"
-                      disabled={busy}
-                      onClick={() => void useSample(preset, example)}
-                    >
-                      {t('Use sample inputs')}
-                    </button>
-                  )}
-                </article>
-              )
-            })}
-          </div>
+          <WorkflowPresets
+            busy={busy}
+            choosePreset={(preset) => {
+              choosePreset(preset)
+              actionPanel.current?.focus()
+            }}
+            useSample={useSample}
+          />
           {saved.length > 0 && (
             <>
               <h2>{t('Saved workflows')}</h2>

@@ -4,6 +4,8 @@ test('manifest icons, responsive shell and workflow navigation are deployable', 
   const manifest = await request.get('/app.webmanifest')
   expect(manifest.ok()).toBe(true)
   const config = await manifest.json()
+  expect(config.version).toBe('2.0.0')
+  expect(config.id).toBe('./')
   expect(config.display).toBe('standalone')
   expect(config.scope).toBe('./')
   for (const icon of config.icons) {
@@ -27,8 +29,10 @@ test('manifest icons, responsive shell and workflow navigation are deployable', 
 
 test('app and tool versions remain independent on desktop and mobile', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/#/settings')
+  await expect(page.locator('main .app-version')).toHaveText('Utility404 v2.0.0 · EVOLUTION')
   await page.goto('/#/tool/video-frame')
-  await expect(page.locator('.sidebar .version')).toHaveText('v1.1.0')
+  await expect(page.locator('.sidebar .version')).toHaveText('v2.0.0')
   await page.getByText('About this tool', { exact: true }).click()
   await expect(page.locator('.tool-details')).toContainText('1.0.1 · stable')
   for (const [id, version] of [
@@ -36,7 +40,8 @@ test('app and tool versions remain independent on desktop and mobile', async ({ 
     ['video-metadata', '1.0.0'],
     ['video-thumbnails', '1.0.1'],
     ['zip-extract', '1.1.0'],
-    ['image-ocr', '1.0.0'],
+    ['image-ocr', '1.0.1'],
+    ['pdf-ocr', '1.0.1'],
   ]) {
     await page.goto('/#/tool/' + id)
     await page.getByText('About this tool', { exact: true }).click()
@@ -44,5 +49,5 @@ test('app and tool versions remain independent on desktop and mobile', async ({ 
   }
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Open navigation' }).click()
-  await expect(page.getByRole('dialog', { name: 'Navigation' }).locator('.version')).toHaveText('v1.1.0')
+  await expect(page.getByRole('dialog', { name: 'Navigation' }).locator('.version')).toHaveText('v2.0.0')
 })

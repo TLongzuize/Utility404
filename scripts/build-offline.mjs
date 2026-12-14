@@ -4,6 +4,14 @@ import { basename, dirname, join, normalize } from 'node:path/posix'
 
 const base = new URL('../dist/', import.meta.url)
 const root = (path) => new URL(path, base)
+const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+const { offlineSchema } = JSON.parse(
+  await readFile(new URL('../catalog/contracts.json', import.meta.url), 'utf8'),
+)
+// Keep the installed identity, scope and start URL stable. The release metadata
+// participates in the cache fingerprint before the new worker is generated.
+const manifest = JSON.parse(await readFile(root('app.webmanifest'), 'utf8'))
+await writeFile(root('app.webmanifest'), JSON.stringify({ ...manifest, version }, null, 2) + '\n')
 const assets = (await readdir(root('assets'), { recursive: true }))
   .filter((file) => /\.(?:m?js|css|woff2|png|svg|webp)$/.test(file))
   .map((file) => `assets/${file}`)
@@ -76,10 +84,11 @@ for (const id of [
 async function pack(id, files) {
   let bytes = 0
   for (const file of files) bytes += (await stat(root(file))).size
-  return { id, files, bytes }
+  return { id, files, bytes, appVersion: version, schema: offlineSchema, identifier }
 }
 const serviceWorker = await readFile(new URL('service-worker.js', import.meta.url), 'utf8')
 const hash = createHash('sha256')
+  .update(JSON.stringify({ version, offlineSchema }))
   .update(all.join('|'))
   .update(JSON.stringify(engines))
   .update(serviceWorker)
@@ -113,6 +122,8 @@ const integrity = Object.fromEntries(
 )
 
 const config = {
+  version,
+  offlineSchema,
   integrity,
   identifier,
   core,

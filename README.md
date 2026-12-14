@@ -15,7 +15,7 @@
 
 **Utility404** is a free, open-source toolbox by **FORGE404 STUDIOS™**. Turn a folder of receipt photos into one PDF, check a download against a checksum or clean up a CSV. Your browser does the work on your device. No account, ads, subscriptions or paid APIs.
 
-> **v1.1.0-r1** · **EVOLUTION · Local release candidate**. The public links above still point to R11. [Release checks](RELEASE_READINESS.md) · [Developer guides](docs/README.md) · [Individual tool versions](docs/releases/TOOL_VERSIONS.md)
+> **v2.0.0-r1** · **EVOLUTION · Local release candidate**. The public links above still point to R11. [Release checks](RELEASE_READINESS.md) · [Developer guides](docs/README.md) · [Individual tool versions](docs/releases/TOOL_VERSIONS.md)
 
 ### What's new
 
@@ -282,13 +282,13 @@ If setup stalls, check site storage permissions, free space and connectivity, th
 
 | Archive | Choose it for |
 | --- | --- |
-| `utility404-source-v1.1.0.zip` | Development, tests and documentation |
-| `utility404-web-pwa-v1.1.0.zip` | Static hosting, including GitHub Pages |
-| `utility404-self-hosted-v1.1.0.zip` | Running locally with the included Node.js server |
-| `utility404-offline-pdf-v1.1.0.zip` | PDF processing resources |
-| `utility404-offline-ocr-eng-v1.1.0.zip` | English OCR |
-| `utility404-offline-ocr-vie-v1.1.0.zip` | Vietnamese OCR |
-| `utility404-offline-all-v1.1.0.zip` | All optional processing resources |
+| `utility404-source-v2.0.0.zip` | Development, tests and documentation |
+| `utility404-web-pwa-v2.0.0.zip` | Static hosting, including GitHub Pages |
+| `utility404-self-hosted-v2.0.0.zip` | Running locally with the included Node.js server |
+| `utility404-offline-pdf-v2.0.0.zip` | PDF processing resources |
+| `utility404-offline-ocr-eng-v2.0.0.zip` | English OCR |
+| `utility404-offline-ocr-vie-v2.0.0.zip` | Vietnamese OCR |
+| `utility404-offline-all-v2.0.0.zip` | All optional processing resources |
 
 Archive names use the app version. Check `RELEASE.json` for the exact tag and commit, and `VERIFICATION.json` for package checks. With all seven ZIPs and a trusted `SHA256SUMS` in one directory, run the following on Linux.
 
@@ -319,7 +319,7 @@ npm run catalog:verify
 npm audit --omit=dev
 ```
 
-For an upgrade test, follow [HANDOFF.md](HANDOFF.md) with a previous Web/PWA build. To reproduce the release packages, use a separate clean checkout of `v1.1.0-r1` with Git, Zip, UnZip and Playwright Chromium installed. Run `npm run release:packages -- v1.1.0-r1`. Output goes to `release/v1.1.0-r1/`. Keep original archives separate.
+For an upgrade test, follow [HANDOFF.md](HANDOFF.md) with a previous Web/PWA build. To reproduce the release packages, use a separate clean checkout of `v2.0.0-r1` with Git, Zip, UnZip and Playwright Chromium installed. Run `npm run release:packages -- v2.0.0-r1`. Output goes to `release/v2.0.0-r1/`. Keep original archives separate.
 
 ## Community and license
 

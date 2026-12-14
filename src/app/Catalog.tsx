@@ -249,9 +249,9 @@ export function Catalog({
   const description = category
     ? categories[category].description
     : view === 'favorites'
-      ? 'Your starred tools, ready to use.'
+      ? 'catalog.favoritesHint'
       : view === 'recent'
-        ? 'Pick up with a tool you opened recently.'
+        ? 'catalog.recentHint'
         : 'Find a utility for your next task.'
   const matching = findTools(query, category, names)
   const ids = view === 'favorites' ? settings.favorites : settings.recent
