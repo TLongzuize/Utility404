@@ -5,6 +5,7 @@
 - Supersede local v2.0.0-r1 after two WebKit failures in the later GitHub run. Preserve all earlier tags.
 - Decline overlapping extension changes immediately when another tab owns the lock. Require a new review and preserve the previous version. This affects the host manager only. Tool, engine, SDK, permission and package versions stay unchanged.
 - Confirm the target media tool has mounted before selecting input after a hash transition. Keep the complete frame and sheet pixel checks, deadlines and parallel execution.
+- Rebuilt from the source archive and compared 346 asset digests. See the [local r2 checks](docs/releases/V2_R2_VERIFIED.md) for package identities, OCR errors, performance samples and verification limits.
 
 ## 2.0.0 — EVOLUTION · local review v2.0.0-r1 · 2026-12-14
 

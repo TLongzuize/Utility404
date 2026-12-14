@@ -9,6 +9,10 @@ Lượt 49262870833 tại 2efb158 đạt. Lượt 49265028189 tại bb9fff0 ch�
 
 Kiểm lại hai ca trên cả bốn cấu hình đạt 8/8 tại 5cb6e12. Xem [điều kiện và số liệu cuối](RELEASE_READINESS.md) và gói bằng chứng để phân biệt các vòng.
 
+## MEDIA-02 · Bảng ảnh Firefox trên gói R2
+
+**MEDIA-02 · FAIL trong lượt bổ sung.** Firefox 159 trên Web/PWA ngoại tuyến khi đồng thời chạy các bộ kiểm khác đạt 129/130 và 132 lần tải. Trong video-thumbnails, bộ kiểm chờ kết quả hoặc cảnh báo rồi không tìm thấy nút tải. Log đầu ghi AssertionError ở dòng 256, thiếu nội dung cảnh báo và sự kiện tua. Khi chạy riêng toàn bộ danh mục trên cùng ZIP, Firefox đạt 130/130 và 133 lần tải. Bài đích chạy 16 lần từ tệp audit-red-blue.webm, kiểm pixel trung tâm của 128 ô trên PNG. Đã thử thêm 12 lần theo thứ tự xem thông tin video, lấy một khung, tạo bảng ảnh. Cả 28 PNG đều có bốn ô đỏ rồi bốn ô xanh. Trong 96 lần tua có ghi thời điểm đặt vị trí, dấu thời gian khung mới khớp vị trí phát. Xem ff-order.log và ff-pixels.log. Bộ kiểm 1 FPS của Firefox cũng đạt 6/6. Không đổi mã bộ giải mã, không tăng timeout hoặc số lần retry. Chưa chứng minh được nguyên nhân hay mối liên hệ với lỗi 0,5 giây trong lịch sử. Giữ mở mục này trước khi xét Stable. Xem ff-concurrent.log, ff-concurrent.json, ff-probe.log và site-firefox.json.
+
 ## v2.0.0 · Đối chiếu độc lập
 
 | ID | Vấn đề và kết luận | Bằng chứng và giới hạn của lượt v2 |
