@@ -1,5 +1,32 @@
 # EVOLUTION · Independent review closure
 
+## v2.0.0 · Đối chiếu độc lập
+
+| ID | Vấn đề và kết luận | Bằng chứng và giới hạn của lượt v2 |
+| --- | --- | --- |
+| U404-001 | Đã xác nhận cấu hình Node 24 | package.json yêu cầu 24.x. npm ci, build và Vitest chạy trên 24.22.3, npm 11.19.1. |
+| U404-002 | Kiểm một phần cảnh báo cache-dir | Chạy đúng hai lệnh vercel.json với cả hai biến cache. Không còn cảnh báo đó trong mô phỏng. Xem host-check.log. Chưa có log Vercel riêng. |
+| U404-003 | Đã kiểm chính sách ExifReader | Bản 4.57.0 bị chặn postinstall theo tên gói. Không đổi dependency. Đọc EXIF vẫn chạy được. |
+| U404-004 | Không tái hiện lộ EXIF với mẫu kiểm | corpus.spec.ts kiểm tác giả, hướng 6, pixel và kích thước sau khi làm sạch trên 4 cấu hình. Không che nội dung nhạy cảm nhìn thấy trong ảnh. |
+| U404-005 | Bị chặn trên host ứng viên | 9/9 tệp HTTPS của 3 host khớp R11. Đã kiểm máy chủ tĩnh cục bộ. Cần URL v2 được duyệt, thiết bị và log riêng. |
+| U404-006 | Đã sửa sai lệch đồng hồ tại 1 giây trong chu kỳ trước | Mẫu mô phỏng chênh 0,34 ms và kiểm pixel, hủy, tua lặp trong media.spec.ts. Kiểm thêm Firefox và WebKit. Chưa đủ trace để gán cùng nguyên nhân cho lỗi 0,5 giây. |
+| U404-007 | Đã xác minh lại ước lượng theo tác vụ | memory.ts vẫn chọn 256 MiB khi không có gợi ý. Hai PDF 15 MiB cần khoảng 173 MiB theo phép tính mới. stress-pdf.mjs kiểm thứ tự, kích thước và hash ảnh. Không phải trần RAM được bảo đảm. |
+| U404-008 | Kiểm một phần header | Cấu hình chống nhúng ở HTTP và CSP giới hạn tài nguyên trong HTML. Kiểm phản hồi cục bộ, chờ Vercel v2. GitHub Pages không hỗ trợ đặt tùy ý các header này. |
+| U404-009 | Đã xác minh định dạng | Prettier kiểm src, tests, scripts, sdk. Không gộp thay đổi định dạng hàng loạt vào sửa bảo mật. |
+| U404-010 | Giảm ghép nối một phần | Tách ToolDetails và WorkflowPresets, trang công cụ còn 745 dòng, trang quy trình còn 701. Đã chạy kiểm hủy, lỗi và nháp. Còn việc UI-01. |
+| U404-011 | Đã sắp xếp, kiểm lại đường dẫn | Mục lục docs/README.md, hướng dẫn bảo trì, lịch sử tách riêng. check-docs.mjs kiểm liên kết tương đối. |
+| U404-012 | Di chuyển khóa dịch một phần | Các trạng thái trống và tên nháp dùng khóa ổn định. Đã kiểm khởi động lạnh tiếng Việt và biến nội suy. Còn chuỗi cũ qua lớp tương thích. |
+| U404-013 | Đã kiểm lại bằng Node 24 | Xem bảng chạy thật. 109/109 và 60/62 trong báo cáo cũ chỉ là mốc tham khảo. |
+| U404-014 | Đã kiểm lại 5 thao tác ghép trang | Mặc định nghiêm ngặt. Chế độ bản sao cần chọn rõ, giữ liên kết web hỗ trợ, loại dấu trang và cấu trúc theo cảnh báo. Vẫn từ chối form hoặc hành động không hỗ trợ. Chưa có tệp Office thật được phép kiểm. |
+| U404-015 | Đã kiểm lại Unicode tiếng Việt | Nhúng Liberation Sans theo phạm vi glyph. Mở lại trường Nguyễn Đức và kiểm mực hiển thị. Không suy diễn sang mọi hệ chữ hay trình đọc. |
+| U404-016 | Đã kiểm luồng JPEG phù hợp | corpus.spec.ts kiểm byte gốc khi nhúng trực tiếp và nhánh xoay theo EXIF. Kích thước PDF còn phụ thuộc chuyển đổi và số trang. |
+| U404-017 | Đã kiểm CSV | Dấu phẩy, chấm phẩy, tab, BOM, dấu nháy, nhiều dòng và đầu vào mơ hồ. Tệp tải từ công cụ và workflow giữ số nguyên lớn, số âm, số thập phân dài và 1e-400. |
+| U404-018 | Đã kiểm bộ lọc macOS | Chỉ lọc khi chọn. Tệp ẩn khác vẫn giữ. Bộ thử ZIP kiểm dữ liệu sau trích xuất. |
+| U404-019 | Đã kiểm tên ZIP | Chuẩn hóa log 10:30.txt, tên dành riêng và trùng sau đổi tên. Giữ chặn đường dẫn nguy hiểm, liên kết và giải nén vượt ước lượng. |
+| U404-020 | Chưa tái hiện hai lỗi Chromium được báo | Bộ đầy đủ dùng hai worker, không thêm retry. Thiếu tên và trace gốc. Lỗi thanh Workspace trong lúc chỉnh CSS đã được nhận diện và sửa riêng. |
+
+## v1.1.0-r1 · Historical diagnosis
+
 The following table records the v1.1.0-r1 investigation. Preserve its measurements as historical evidence. The [current gates](RELEASE_READINESS.md) and the v2.0.0 review report cover independent reruns, including new cross-tab, lighting and deployment evidence. Check the release version before comparing test IDs.
 
 Scope is the December review of d3fb0b1, replayed under Node 24.22.3. Earlier U404 numbers in test names and [archived reports](docs/archive/AUDIT_REMEDIATION.md) describe different audits. The current regression cases use EVO prefixes. R11 and R12 logs are historical local runs retained separately from [candidate results](RELEASE_READINESS.md). The independent 109-test and 60/62 Chromium report was a starting point only.

@@ -22,6 +22,8 @@ git rev-parse 'v1.0.0-r11^{commit}' 'v1.0.0-r12^{commit}' 'v1.1.0-r1^{commit}' '
 
 Dùng gói phục hồi cuối để lấy tag ứng viên. Gói cứu hộ ban đầu dừng ở eb19112. Bản sao từ bundle có origin trỏ vào tệp cục bộ. Không tự đặt remote hoặc đẩy mã. Nếu chỉ có source.zip, dùng `unzip -z source.zip` để xem commit và giải nén vào thư mục mới. ZIP sản phẩm có tên utility404-source-v2.0.0.zip và commit trong phần chú thích, kiểm thêm RELEASE.json nếu có. ZIP không kèm lịch sử hoặc các thư mục release, node_modules, attachments. Có thể kiểm, build và dev mà không có Git. Cần bundle nếu muốn đóng gói đúng tag.
 
+Khi Cloud tự thêm checkout `Utility404/` cạnh `attachments/`, dùng `git rev-parse --show-toplevel` để chọn repo đã xác minh. Không thêm hai thư mục đó vào Git. Lệnh quét đệ quy nên chạy trong bản sao sạch hoặc worktree tách biệt, tránh nhặt nhầm test và cấu hình của R11.
+
 ## Chạy dự án
 
 Node.js 24.x. Phiên kiểm dùng 24.22.3 và npm 11.19.1. Chạy `npm ci` rồi `npm run dev`, mở URL localhost do Vite cung cấp. Với ZIP self-hosted, chạy `node serve.mjs --root site --port 8173`. Không mở index.html trực tiếp. Khi thiếu trình duyệt, chạy `npx playwright install --with-deps chromium firefox webkit` trên máy tương thích. Cloud hiện tại cần libGLESv2 bổ sung cho WebKit. Chỉ trong môi trường đã xác nhận có thư viện này, dùng `export LD_LIBRARY_PATH=/tmp/studio-libs PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1`. Cờ này bỏ kiểm tra thư viện của launcher, không bỏ ca kiểm nào.
@@ -94,4 +96,4 @@ npm run release:sdk -- release/v2.0.0-r1/developer
 (cd release/v2.0.0-r1/developer && sha256sum -c SHA256SUMS)
 ```
 
-Với R12 dùng bản sao riêng tại v1.0.0-r12 và verifier 5 gói của tag đó. Checksum của bản dựng lại có thể khác do nén và thời gian. Đối chiếu bằng manifest của chính bản dựng. API GitHub đọc được repo. Lần thử kiểm quyền ghi Git bị từ chối HTTP 403. Chỉ được sao lưu nhánh evolution/platform khi quyền đã xác minh và đã kiểm trigger. Không force-push, không đẩy tag, không gộp main, phát hành hay triển khai. Ghi lại log đã lọc, không lưu token.
+Với R12 dùng bản sao riêng tại v1.0.0-r12 và verifier 5 gói của tag đó. Checksum của bản dựng lại có thể khác do nén và thời gian. Đối chiếu bằng manifest của chính bản dựng. Sau khi chủ dự án thêm repo vào Cloud và cài connector, GitHub đã xác nhận quyền ghi. Đẩy đúng nhánh evolution/platform và đối chiếu từ xa được checkpoint 2efb158. Nếu gặp lại HTTP 403, kiểm quyền cài ứng dụng cho đúng repo và môi trường trước khi thử lại. Chỉ được sao lưu nhánh evolution/platform sau khi xác minh quyền và trigger. Không force-push, không đẩy tag, không gộp main, phát hành hay triển khai. Ghi lại log đã lọc, không lưu token.
