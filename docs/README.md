@@ -9,7 +9,7 @@ Start with [status](../PROJECT_STATUS.md) and [the next task](maintenance/BACKLO
 | Assess permissions | [Threat model](security/EXTENSION_SECURITY.md) | sdk/index.ts, store.ts, run.ts |
 | Change data or cache contracts | [Compatibility](architecture/COMPATIBILITY.md), [evolution](architecture/ARCHITECTURE_EVOLUTION.md) | src/engine, scripts/service-worker.js |
 | Fix an issue | [Recipes](maintenance/MAINTAINER_PLAYBOOK.md), [session costs](maintenance/MAINTAINER_EFFICIENCY.md) | start from a test |
-| Evaluate release | [v2 package checks](releases/V2_VERIFIED.md), [Gates](../RELEASE_READINESS.md), [audit](../AUDIT_REMEDIATION.md), [v1.1.0 comparison](releases/R11_VS_V1.1.0.md), [release draft](releases/EVOLUTION.md) | scripts/artifacts.mjs |
+| Evaluate release | [r1 historical checks](releases/V2_VERIFIED.md), [Gates](../RELEASE_READINESS.md), [audit](../AUDIT_REMEDIATION.md), [v1.1.0 comparison](releases/R11_VS_V1.1.0.md), [release draft](releases/EVOLUTION.md) | scripts/artifacts.mjs |
 | Check history | [v1.1.0-r1](releases/EVOLUTION_VERIFIED.md), [R12](releases/R12_REVIEW.md), [past status](archive/PROJECT_STATUS.md), [prior audit](archive/AUDIT_REMEDIATION.md), [prior handoff](archive/HANDOFF.md) | historical IDs use different meanings |
 
 See the [full per-tool version inventory](releases/TOOL_VERSIONS.md) for individual changes.

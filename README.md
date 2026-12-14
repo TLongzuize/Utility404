@@ -15,7 +15,7 @@
 
 **Utility404** is a free, open-source toolbox by **FORGE404 STUDIOS™**. Turn a folder of receipt photos into one PDF, check a download against a checksum or clean up a CSV. Your browser does the work on your device. No account, ads, subscriptions or paid APIs.
 
-> **v2.0.0-r1** · **EVOLUTION · Local release candidate**. The public links above still point to R11. [Release checks](RELEASE_READINESS.md) · [Developer guides](docs/README.md) · [Individual tool versions](docs/releases/TOOL_VERSIONS.md)
+> **v2.0.0-r2** · **EVOLUTION · Local release candidate**. The public links above still point to R11. [Release checks](RELEASE_READINESS.md) · [Developer guides](docs/README.md) · [Individual tool versions](docs/releases/TOOL_VERSIONS.md)
 
 ### What's new
 
@@ -319,7 +319,7 @@ npm run catalog:verify
 npm audit --omit=dev
 ```
 
-For an upgrade test, follow [HANDOFF.md](HANDOFF.md) with a previous Web/PWA build. To reproduce the release packages, use a separate clean checkout of `v2.0.0-r1` with Git, Zip, UnZip and Playwright Chromium installed. Run `npm run release:packages -- v2.0.0-r1`. Output goes to `release/v2.0.0-r1/`. Keep original archives separate.
+For an upgrade test, follow [HANDOFF.md](HANDOFF.md) with a previous Web/PWA build. To reproduce the release packages, use a separate clean checkout of `v2.0.0-r2` with Git, Zip, UnZip and Playwright Chromium installed. Run `npm run release:packages -- v2.0.0-r2`. Output goes to `release/v2.0.0-r2/`. Keep original archives separate.
 
 ## Community and license
 

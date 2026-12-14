@@ -13,7 +13,7 @@ Follow the milestones in [ROADMAP.md](ROADMAP.md). Before a completed checkpoint
 
 ## Phục hồi EVOLUTION
 
-Ứng dụng 2.0.0, các phiên bản công cụ xem trong [bảng tra](docs/releases/TOOL_VERSIONS.md). Tag sản phẩm cục bộ v2.0.0-r1, nhánh bàn giao evolution/platform. Kiểm gói bằng [HANDOFF](HANDOFF.md). Đừng suy ra quyền ghi Git từ việc đọc API. Cần kiểm trigger trước thao tác remote được phép. Chạy `node scripts/check-docs.mjs` sau đổi tài liệu.
+Ứng dụng 2.0.0, các phiên bản công cụ xem trong [bảng tra](docs/releases/TOOL_VERSIONS.md). Tag sản phẩm cục bộ v2.0.0-r2, nhánh bàn giao evolution/platform. Kiểm gói bằng [HANDOFF](HANDOFF.md). Đừng suy ra quyền ghi Git từ việc đọc API. Cần kiểm trigger trước thao tác remote được phép. Chạy `node scripts/check-docs.mjs` sau đổi tài liệu.
 
 ## Phiên bản và phạm vi
 

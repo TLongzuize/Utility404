@@ -1,5 +1,14 @@
 # EVOLUTION · Independent review closure
 
+## Sau kiểm tra CI của v2.0.0-r1
+
+Lượt 49262870833 tại 2efb158 đạt. Lượt 49265028189 tại bb9fff0 chỉ đổi Markdown nhưng có hai ca WebKit thất bại, còn lại 298 đạt. Các mục dưới đây tách biệt với U404-006 và hai lỗi Chromium không có trace trong U404-020. Bản cũ bị rút khỏi diện phát hành dù từng qua đủ các bước cục bộ.
+
+- **V2-01 · tranh chấp phê duyệt.** Trace 16739904827 ghi nhận 1.0.2 cùng bản quay lui 1.0.0 thay vì 1.0.1. Thử độc lập 200 lần trong WebKit với yêu cầu khóa xếp hàng ghi nhận bốn lần cả hai bên cùng ghi sau khi đọc giá trị cũ. Đổi src/extensions/store.ts sang khóa độc quyền không chờ. Khi bận, từ chối sớm và yêu cầu người dùng xem lại. Thử 200 lần khi giữ khóa trước khi gửi yêu cầu thứ hai cho 200 lần chỉ bên thứ nhất ghi. Kiểm hai thẻ thực trong evolution.spec.ts giữ lần duyệt đầu ở bước tính digest, xác nhận thông báo, chỉ một lần ghi và cả hai trạng thái sau tải lại. Không suy diễn tính nguyên tử của localStorage sau khi nhả khóa, nhất là khi không có Web Locks.
+- **V2-02 · chọn tệp trước khi trang mới gắn vào DOM.** Trace WebKit bắt đầu setInputFiles ở 247092,987 ms. Ảnh DOM khi đó vẫn tham chiếu trang video-frame dù hash đã đổi. Trang mới xuất hiện ở 247156,820 ms, trống tệp nên Run bị vô hiệu hóa. Trong media.spec.ts đợi icon đúng ID trong tiêu đề trước khi chọn tệp sau đổi tuyến. Không tăng timeout hoặc retry, không thay decoder, giữ các đối chứng pixel.
+
+Kiểm lại hai ca trên cả bốn cấu hình đạt 8/8 tại 5cb6e12. Xem [điều kiện và số liệu cuối](RELEASE_READINESS.md) và gói bằng chứng để phân biệt các vòng.
+
 ## v2.0.0 · Đối chiếu độc lập
 
 | ID | Vấn đề và kết luận | Bằng chứng và giới hạn của lượt v2 |

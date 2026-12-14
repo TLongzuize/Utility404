@@ -2,7 +2,7 @@
 
 | Surface | Candidate | Policy |
 | --- | --- | --- |
-| Web application | 2.0.0 | Local build tag v2.0.0-r1. Earlier v1.1.0-r1 and v1.1.0 are immutable. ZIP names use the app version. Verify the release tag and commit separately. |
+| Web application | 2.0.0 | Local build tag v2.0.0-r2. Earlier v1.1.0-r1 and v1.1.0 are immutable. ZIP names use the app version. Verify the release tag and commit separately. |
 | Built-ins | [individual inventory](../releases/TOOL_VERSIONS.md) | R11 and R12 both reported 1.0.0. IDs, categories and hash routes retained. No inferred version from package.json. |
 | Tool API | 1 | Typed jobs and results are internal. Older implementations use the grouped adapters. No arbitrary code import. |
 | Workflow JSON | 1 | Named step IDs and string options. Only supported IDs, option shapes, transitions and major 1. Add a tested migration before accepting any new major. No extension step from JSON. |

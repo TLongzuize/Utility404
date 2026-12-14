@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0 — EVOLUTION · local candidate v2.0.0-r2 · 2026-12-14
+
+- Supersede local v2.0.0-r1 after two WebKit failures in the later GitHub run. Preserve all earlier tags.
+- Decline overlapping extension changes immediately when another tab owns the lock. Require a new review and preserve the previous version. This affects the host manager only. Tool, engine, SDK, permission and package versions stay unchanged.
+- Confirm the target media tool has mounted before selecting input after a hash transition. Keep the complete frame and sheet pixel checks, deadlines and parallel execution.
+
 ## 2.0.0 — EVOLUTION · local review v2.0.0-r1 · 2026-12-14
 
 - Promote the existing EVOLUTION build. Preserve the 121 original IDs, nine additions, extension API, local storage and workflow v1. Keep v1.1.0-r1 as historical evidence.

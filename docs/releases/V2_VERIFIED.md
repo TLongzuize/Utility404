@@ -1,6 +1,6 @@
 # Utility404 v2.0.0 — EVOLUTION · 14/12/2026
 
-**CONDITIONAL GO để duyệt tại máy. Chưa phát hành Stable.** Mã đóng gói `80ac8af11c8a568febcdfb5134cc6f03175bef1f` được nhận diện bằng tag cục bộ `v2.0.0-r1`. Các chỉnh sửa từ 2efb158 đến mã này chỉ là tài liệu. GitHub Actions [Verify](https://github.com/TLongzuize/Utility404/actions/runs/49262870833) thành công cho 2efb158. Việc ghi lại biên bản này không thay đổi chương trình hay byte của các gói đã đóng.
+**LỊCH SỬ · r1 bị rút khỏi diện phát hành sau khi CI WebKit tại bb9fff0 báo hai lỗi. Không dùng các gói này làm ứng viên hiện hành. Xem [kết quả mới](../../RELEASE_READINESS.md).** Mã đóng gói `80ac8af11c8a568febcdfb5134cc6f03175bef1f` được nhận diện bằng tag cục bộ `v2.0.0-r1`. Các chỉnh sửa từ 2efb158 đến mã này chỉ là tài liệu. GitHub Actions [Verify](https://github.com/TLongzuize/Utility404/actions/runs/49262870833) thành công cho 2efb158. Việc ghi lại biên bản này không thay đổi chương trình hay byte của các gói đã đóng.
 
 ## Kiểm độc lập
 

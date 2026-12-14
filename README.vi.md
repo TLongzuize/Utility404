@@ -15,7 +15,7 @@
 
 **Utility404** là bộ công cụ miễn phí, mã nguồn mở của **FORGE404 STUDIOS™**. Bạn có thể gom ảnh hóa đơn thành một tệp PDF, kiểm tra mã băm của tệp vừa tải hoặc làm sạch dữ liệu CSV. Trình duyệt xử lý dữ liệu ngay trên thiết bị của bạn. Không cần tài khoản, không quảng cáo, không thuê bao và không cần API trả phí.
 
-> **v2.0.0-r1** · **EVOLUTION · Bản thử cục bộ**. Các liên kết công khai ở trên vẫn dành cho R11. [Bảng kiểm phát hành](RELEASE_READINESS.md) · [Tài liệu phát triển](docs/README.md) · [Phiên bản từng công cụ](docs/releases/TOOL_VERSIONS.md)
+> **v2.0.0-r2** · **EVOLUTION · Bản thử cục bộ**. Các liên kết công khai ở trên vẫn dành cho R11. [Bảng kiểm phát hành](RELEASE_READINESS.md) · [Tài liệu phát triển](docs/README.md) · [Phiên bản từng công cụ](docs/releases/TOOL_VERSIONS.md)
 
 ### Điểm mới
 
@@ -319,7 +319,7 @@ npm run catalog:verify
 npm audit --omit=dev
 ```
 
-Để thử nâng cấp, làm theo [HANDOFF.md](HANDOFF.md) với bản Web/PWA trước đó. Để dựng lại các gói phát hành, dùng bản sao Git sạch riêng tại `v2.0.0-r1` có Git, Zip, UnZip và Playwright Chromium. Chạy `npm run release:packages -- v2.0.0-r1`. Kết quả nằm trong `release/v2.0.0-r1/`. Giữ riêng các gói gốc.
+Để thử nâng cấp, làm theo [HANDOFF.md](HANDOFF.md) với bản Web/PWA trước đó. Để dựng lại các gói phát hành, dùng bản sao Git sạch riêng tại `v2.0.0-r2` có Git, Zip, UnZip và Playwright Chromium. Chạy `npm run release:packages -- v2.0.0-r2`. Kết quả nằm trong `release/v2.0.0-r2/`. Giữ riêng các gói gốc.
 
 ## Cộng đồng và giấy phép
 

@@ -1,6 +1,6 @@
 # Utility404 v2.0.0 — EVOLUTION
 
-Local candidate v2.0.0-r1 · Announcement draft for owner review
+Local candidate v2.0.0-r2 · Announcement draft for owner review
 
 **More powerful. More refined. Still free.**
 

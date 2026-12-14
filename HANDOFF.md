@@ -4,7 +4,7 @@
 
 ## Nhận diện và phục hồi
 
-**Ứng viên ứng dụng 2.0.0** tại `80ac8af11c8a568febcdfb5134cc6f03175bef1f` ([biên bản](docs/releases/V2_VERIFIED.md)) dùng tag cục bộ `v2.0.0-r1`. Đối chiếu mã sản phẩm với RELEASE.json. Gói Utility404-v2.0.0-recovery.zip có lịch sử Git và tài liệu sau kiểm. HEAD bàn giao có thể mới hơn tag sản phẩm. Nhánh bàn giao là evolution/platform, nhánh làm việc evolution/v2-engineering. R11 d3fb0b1 và R12 5931e0c giữ nguyên. Nếu cần phục hồi R12 riêng, giải nén gói R12 rồi chạy `git clone -b evolution/r12-reviewed r12.bundle utility404-r12`. Xem [biên bản v1.1.0-r1](docs/releases/EVOLUTION_VERIFIED.md) cho 3a40db7. Bản bàn giao 8c320fa nối tiếp mốc cứu hộ eb19112 và phiên bản riêng a46d643. Không đặt lại các tag này.
+**Ứng viên ứng dụng 2.0.0** dùng mã chạy `5cb6e12ddb023bf34a14b281999ff3e50d582ef2` và tag cục bộ `v2.0.0-r2`. Đối chiếu mã sản phẩm với RELEASE.json. Gói Utility404-v2.0.0-r2-recovery.zip có lịch sử Git và tài liệu sau kiểm. HEAD bàn giao có thể mới hơn tag sản phẩm. Nhánh bàn giao là evolution/platform, nhánh làm việc evolution/v2-webkit-approval. R11 d3fb0b1 và R12 5931e0c giữ nguyên. Nếu cần phục hồi R12 riêng, giải nén gói R12 rồi chạy `git clone -b evolution/r12-reviewed r12.bundle utility404-r12`. Xem [biên bản v1.1.0-r1](docs/releases/EVOLUTION_VERIFIED.md) cho 3a40db7. Bản bàn giao 8c320fa nối tiếp mốc cứu hộ eb19112 và phiên bản riêng a46d643. Không đặt lại các tag này.
 
 Nếu có gói phục hồi, giải nén vào thư mục mới rồi chạy ngay cạnh history.bundle. Luôn đối chiếu SHA256SUMS với bản nhận qua kênh tin cậy.
 
@@ -17,12 +17,16 @@ cat COMMIT
 cd utility404
 git status -sb
 git log -1 --oneline
-git rev-parse 'v1.0.0-r11^{commit}' 'v1.0.0-r12^{commit}' 'v1.1.0-r1^{commit}' 'v2.0.0-r1^{commit}'
+git rev-parse 'v1.0.0-r11^{commit}' 'v1.0.0-r12^{commit}' 'v1.1.0-r1^{commit}' 'v2.0.0-r1^{commit}' 'v2.0.0-r2^{commit}'
 ```
 
 Dùng gói phục hồi cuối để lấy tag ứng viên. Gói cứu hộ ban đầu dừng ở eb19112. Bản sao từ bundle có origin trỏ vào tệp cục bộ. Không tự đặt remote hoặc đẩy mã. Nếu chỉ có source.zip, dùng `unzip -z source.zip` để xem commit và giải nén vào thư mục mới. ZIP sản phẩm có tên utility404-source-v2.0.0.zip và commit trong phần chú thích, kiểm thêm RELEASE.json nếu có. ZIP không kèm lịch sử hoặc các thư mục release, node_modules, attachments. Có thể kiểm, build và dev mà không có Git. Cần bundle nếu muốn đóng gói đúng tag.
 
 Khi Cloud tự thêm checkout `Utility404/` cạnh `attachments/`, dùng `git rev-parse --show-toplevel` để chọn repo đã xác minh. Không thêm hai thư mục đó vào Git. Lệnh quét đệ quy nên chạy trong bản sao sạch hoặc worktree tách biệt, tránh nhặt nhầm test và cấu hình của R11.
+
+## Hai lỗi WebKit của r1
+
+Không dùng gói v2.0.0-r1 để phát hành. Lượt CI 49265028189 tại bb9fff0 có 298/300. Thử lại bằng `npm run test:e2e -- --project=webkit -g 'two tabs cannot approve|U404-001 U404-023 WebM' --workers=2` sau khi build. Trong lúc một thẻ đang duyệt, thẻ thứ hai phải nhận thông báo bận, không ghi. Sau khi tải lại, cả hai có 1.0.1 và bản quay lui 1.0.0. Với video, kiểm đúng tệp trên màn hình mới, PNG và hai ô màu, giữ nguyên giới hạn thời gian. Xem AUDIT_REMEDIATION.md trước khi thay đổi cơ chế khóa.
 
 ## Chạy dự án
 
@@ -85,15 +89,15 @@ Trong gói bằng chứng v2, đọc logs/browser.log, logs/catalog.json, logs/o
 
 ## Gói và quyền
 
-Trong bản sao Git sạch, chuyển sang tag cục bộ bằng `git switch --detach v2.0.0-r1`. Cần zip, unzip, Node, Git và Chromium. Dùng thư mục mới, giữ nguyên gói gốc.
+Trong bản sao Git sạch, chuyển sang tag cục bộ bằng `git switch --detach v2.0.0-r2`. Cần zip, unzip, Node, Git và Chromium. Dùng thư mục mới, giữ nguyên gói gốc.
 
 ```sh
 npm ci
-npm run release:packages -- v2.0.0-r1
-node scripts/verify-artifacts.mjs release/v2.0.0-r1
-npm run release:sdk -- release/v2.0.0-r1/developer
-(cd release/v2.0.0-r1 && sha256sum -c SHA256SUMS)
-(cd release/v2.0.0-r1/developer && sha256sum -c SHA256SUMS)
+npm run release:packages -- v2.0.0-r2
+node scripts/verify-artifacts.mjs release/v2.0.0-r2
+npm run release:sdk -- release/v2.0.0-r2/developer
+(cd release/v2.0.0-r2 && sha256sum -c SHA256SUMS)
+(cd release/v2.0.0-r2/developer && sha256sum -c SHA256SUMS)
 ```
 
 Với R12 dùng bản sao riêng tại v1.0.0-r12 và verifier 5 gói của tag đó. Checksum của bản dựng lại có thể khác do nén và thời gian. Đối chiếu bằng manifest của chính bản dựng. Sau khi chủ dự án thêm repo vào Cloud và cài connector, GitHub đã xác nhận quyền ghi. Đẩy đúng nhánh evolution/platform và đối chiếu từ xa được checkpoint 2efb158. Nếu gặp lại HTTP 403, kiểm quyền cài ứng dụng cho đúng repo và môi trường trước khi thử lại. Chỉ được sao lưu nhánh evolution/platform sau khi xác minh quyền và trigger. Không force-push, không đẩy tag, không gộp main, phát hành hay triển khai. Ghi lại log đã lọc, không lưu token.
