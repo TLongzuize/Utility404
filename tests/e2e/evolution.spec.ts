@@ -120,33 +120,49 @@ test('two tabs cannot approve conflicting replacements from one reviewed extensi
     })
     await expect(tab.getByText('Approve update')).toBeVisible()
   }
-  // Hold the coordinator until both clients have requested the same origin lock.
-  await page.evaluate(
-    (key) =>
-      new Promise<void>((ready) => {
-        void navigator.locks.request(
-          key,
-          () =>
-            new Promise<void>((release) => {
-              window.addEventListener('release-test', () => release(), { once: true })
-              ready()
-            }),
-        )
-      }),
-    key,
-  )
-  try {
-    for (const [i, tab] of [page, other].entries()) {
-      await tab.getByRole('button', { name: 'Approve update' }).click()
-      await expect
-        .poll(() =>
-          page.evaluate(
-            async (key) => (await navigator.locks.query()).pending?.filter((l) => l.name === key).length,
-            key,
-          ),
-        )
-        .toBe(i + 1)
+  // Delay the first approval inside its real critical section. Neither the
+  // browser lock nor release order is mocked. Count writes in both processes.
+  for (const tab of [page, other]) {
+    await tab.evaluate((key) => {
+      const save = Storage.prototype.setItem
+      Storage.prototype.setItem = function (id, value) {
+        if (this === localStorage && id === key)
+          console.info('approved-write', JSON.parse(value).active.definition.version)
+        return save.call(this, id, value)
+      }
+    }, key)
+  }
+  const writes: string[] = []
+  for (const tab of [page, other])
+    tab.on('console', (event) => {
+      if (event.text().startsWith('approved-write ')) writes.push(event.text())
+    })
+  await page.evaluate(() => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle)
+    crypto.subtle.digest = async (...args) => {
+      crypto.subtle.digest = digest
+      await new Promise<void>((resolve) => {
+        window.addEventListener('release-test', () => resolve(), { once: true })
+        document.documentElement.dataset.approval = 'held'
+      })
+      return digest(...args)
     }
+  })
+  try {
+    await page.getByRole('button', { name: 'Approve update' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-approval', 'held')
+    expect(
+      await other.evaluate(
+        async (key) => (await navigator.locks.query()).held?.filter((l) => l.name === key).length,
+        key,
+      ),
+    ).toBe(1)
+    await other.getByRole('button', { name: 'Approve update' }).click()
+    await expect(other.getByRole('alert')).toContainText('Another update is in progress')
+    expect(writes).toEqual([])
+    expect(
+      await other.evaluate((key) => JSON.parse(localStorage.getItem(key)!).active.definition.version, key),
+    ).toBe('1.0.0')
   } finally {
     await page.evaluate(() => {
       window.dispatchEvent(new Event('release-test'))
@@ -160,6 +176,7 @@ test('two tabs cannot approve conflicting replacements from one reviewed extensi
     expect(record.active.definition.version).toBe('1.0.1')
     expect(record.previous.definition.version).toBe('1.0.0')
   }
+  expect(writes).toEqual(['approved-write 1.0.1'])
 })
 
 test('cold Vietnamese favorites, recent tools, and default workflow name are localized', async ({ page }) => {

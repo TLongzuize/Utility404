@@ -57,10 +57,15 @@ export async function change(id: string, action: Action, bundle?: Bundle, origin
     if (localStorage.getItem(prefix + id) !== original) throw Error('plugin.changed')
     localStorage.setItem(prefix + id, JSON.stringify(next))
   }
-  // Storage events are asynchronous. Serialize the full read/verify/write,
-  // even for deletion. Older contexts still get both snapshot comparisons.
-  if (globalThis.navigator?.locks) await navigator.locks.request(prefix + id, write)
-  else await write()
+  // WebKit can grant the next queued lock before the previous tab's
+  // localStorage mutation becomes visible. Fail closed instead of queuing
+  // a stale approval, including for disable, rollback and removal.
+  if (globalThis.navigator?.locks) {
+    await navigator.locks.request(prefix + id, { ifAvailable: true }, async (lock) => {
+      if (!lock) throw Error('plugin.busy')
+      await write()
+    })
+  } else await write()
 }
 export function subscribe(stop: () => void) {
   const listener = (event: StorageEvent) => {

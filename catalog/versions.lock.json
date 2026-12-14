@@ -157,7 +157,7 @@
     },
     "ocrCore": "6.1.2"
   },
-  "reviewDigest": "7d2aedc34d827d8fcc4a2c71cd70eeac15799c0396f7c88c28c8f32287b5708c",
+  "reviewDigest": "6882c5f8aedaefb911069962ce1f06fa6112fab32e0f84040bb91e8766c07506",
   "sources": {
     "catalog/contracts.json": "3ba6b6de77c340b2b2f665246160031ea13ef38b39b8fc61610b46efdd9908fe",
     "package-lock.json": "08121d545321f51192f23f474ddc04214d2c118f4a93786dd365f64edadae319",
@@ -179,7 +179,7 @@
     "src/app/WorkspacePage.tsx": "5bfcade4e5a60370937e601372875f5533113026eab81092f5d105a664793ee8",
     "src/app/WorkspaceProvider.tsx": "427c1e040a152cfd9d1e84a7648ce3f1e59ade203391cdc20b3bf23f0e7a74b6",
     "src/app/icons.tsx": "ac12ce72878d39d6313d60183c3c06811091d6847b146b7219b19e88f4905f51",
-    "src/app/locales.ts": "5f0f1df50a02c0268553fe4b35d6979944190442db72ee29e73c8e6056934292",
+    "src/app/locales.ts": "13842a74c3ccacc2c90af59eb184733f841360356aa62d70afd87747c6d2040f",
     "src/app/offline-cache.ts": "43d17b96353d9f6a5acf121fc30b8da46d1e0c7c14005e501cb9c466a0517476",
     "src/app/state.ts": "2c21b53788efed1ac0f138699e01b2518bc25e61d2a098a01c4e2387a9a771a3",
     "src/app/useToolOffline.ts": "be1343a3d13c0e767f7d81b929ebf2b3e4ef406b21f8ffc946039358edaa57b2",
@@ -242,7 +242,7 @@
     "src/extensions/Finish.tsx": "61789f1c44e50c10b1df40ce3ee2b1ecf2e31f4158be866df608255529835fb7",
     "src/extensions/extension.worker.ts": "5dc6f85d113c98cfa284063b0fd3c41faf987cd8d98ee663a5ca5052187fbb64",
     "src/extensions/run.ts": "484cb76fd54748fb9540fd277effde4c17f869c4cf8d1d94d049a18a95709239",
-    "src/extensions/store.ts": "0c269945f08894dac4f3cb275e9bcee732fbc46959e9bdd35c867eb4dd96b0fe",
+    "src/extensions/store.ts": "5b766def30af1eafb134a3efe28d844a472b9e686b9453b0f50ad68a23318996",
     "src/main.tsx": "998039d056aaddc21767b1c8a87be19630ffed3b29187032a5c0e5db2cb4dd1c",
     "src/ocr/assets.json": "28f4c73b75c9575c8942d2db379f278107cfd5af6ffd7cde4c451db4fb5829b3",
     "src/ocr/core.d.ts": "201d2dfc4610a5c738103e06789674a1f5171418aef3e61ce9fbeed108096cad",

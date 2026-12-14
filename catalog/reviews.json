@@ -311,5 +311,13 @@
         ]
       }
     ]
+  },
+  {
+    "reason": "Extension manager refuses a concurrent write on an occupied lock and prompts for a new review. No built-in processing, permissions, SDK operations or package formats changed.",
+    "reviewedFiles": [
+      "src/app/locales.ts",
+      "src/extensions/store.ts"
+    ],
+    "decisions": []
   }
 ]

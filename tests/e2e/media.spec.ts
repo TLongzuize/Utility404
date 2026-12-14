@@ -30,6 +30,7 @@ test('audio clipping and waveform output have real data', async ({ page }) => {
   expect(output.toString('ascii', 0, 4)).toBe('RIFF')
   expect(output.readUInt32LE(40)).toBe(8000)
   await page.goto('/#/tool/audio-waveform')
+  await expect(page.locator('.tool-heading use[href$="#tool-audio-waveform"]')).toBeAttached()
   await page.getByLabel('Choose files', { exact: true }).setInputFiles(wav)
   await page.getByRole('button', { name: 'Run tool' }).click()
   await expect(page.getByAltText('Preview of tone-waveform.png')).toBeVisible()
@@ -78,6 +79,7 @@ test('browser video decoder generates frame and contact sheet PNGs', async ({ pa
     ['video-thumbnails', 'thumbnails', 960, 360],
   ] as const) {
     await page.goto(`/#/tool/${id}`)
+    await expect(page.locator(`.tool-heading use[href$="#tool-${id}"]`)).toBeAttached()
     await choose()
     await run()
     const pending = page.waitForEvent('download')
@@ -189,6 +191,7 @@ test('U404-001 U404-023 WebM: exact PNG pixels across repeated seeks, boundaries
     await expect(page.locator('.frame-decoder')).toHaveCount(0)
   }
   await page.goto('/#/tool/video-thumbnails')
+  await expect(page.locator('.tool-heading use[href$="#tool-video-thumbnails"]')).toBeAttached()
   await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
   for (const [label, value] of [
     ['Thumbnail count', '2'],
@@ -240,6 +243,7 @@ for (const [finding, stem, extension] of [
     }
 
     await page.goto('/#/tool/video-thumbnails')
+    await expect(page.locator('.tool-heading use[href$="#tool-video-thumbnails"]')).toBeAttached()
     await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
     await page.getByLabel('Thumbnail width (pixels)', { exact: true }).fill('64')
     for (const count of [2, 6]) {

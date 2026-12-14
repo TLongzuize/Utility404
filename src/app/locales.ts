@@ -90,6 +90,10 @@ export const copy = {
     'Chỉ có thể cài đè bằng phiên bản mới hơn.',
   ],
   'plugin.percent': ['Enter one percentage, such as 25%.', 'Nhập một tỷ lệ phần trăm, ví dụ 25%.'],
+  'plugin.busy': [
+    'Another update is in progress. Wait for it to finish, then review the extension again.',
+    'Đang có một thay đổi khác. Hãy đợi hoàn tất rồi xem lại tiện ích.',
+  ],
   'plugin.changed': [
     'Another tab changed this extension. Reopen it.',
     'Thẻ khác đã thay đổi tiện ích. Hãy mở lại.',
