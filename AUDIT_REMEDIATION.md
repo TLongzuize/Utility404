@@ -1,89 +1,35 @@
-# Utility404 audit remediation
+# EVOLUTION · Independent review closure
 
-The local audit branch starts at `b5b70611587bf22cf5bc666e12666ec56d24f141`, the commit named by the v1.0.0 audit. The brief supplied separately matches the copy in the archive. All checksums in the audit archive matched. The baseline passed lint, strict TypeScript, 101 unit and integration cases, the production build and 100 browser cases.
+Scope is the December review of d3fb0b1, replayed under Node 24.22.3. Earlier U404 numbers in test names and [archived reports](docs/archive/AUDIT_REMEDIATION.md) describe different audits. The current regression cases use EVO prefixes. R11 and R12 logs are historical local runs retained separately from [candidate results](RELEASE_READINESS.md). The independent 109-test and 60/62 Chromium report was a starting point only.
 
-Before editing, the Chromium replay exported a stale red pixel for one of three 1.4 s attempts on the red/blue fixture. JSON to CSV returned `0.12345678901234568` and `0` for `0.1234567890123456789` and `1e-400`. Image to PDF → Merge PDF → Extract passed Builder preflight and then failed at Merge PDF because it received one PDF.
+| ID | Evidence and diagnosis | Intervention and actual check | Status and limit |
+| --- | --- | --- | --- |
+| U404-001 | Review used Node 22. R11 requires 24.x. | Kept package engines and CI. Clean install, build and test ran on 24.22.3. | Confirmed and resolved in R11 |
+| U404-002 | Vercel supplied unsupported cache-dir configuration. | Preserved targeted filtering in vercel.json. R11 simulated both cases. No new suppression. | Partially verified. Private build logs unavailable. |
+| U404-003 | ExifReader optional custom build warned. | Scoped install policy unchanged. Locked ExifReader works without custom postinstall, including artist and orientation fixtures. | Confirmed and resolved in R11 for the pinned build |
+| U404-004 | Verify metadata accuracy and residual information. | tests/e2e/corpus.spec.ts checks known artist, orientation 6, cleaned metadata, dimensions and colored pixels. | Not reproduced for tested JPEG. Raster metadata removal cannot remove visible content. |
+| U404-005 | Production parity and PWA installation. | Tested static site and project prefix on localhost. R11 public site results do not validate the new build. | Blocked by environment for the new hosted build and physical installations |
+| U404-006 | A prior Firefox job could not confirm the 0.5 s frame. | R11 local matrix passed. Candidate media.spec.ts checks pixels, repeat seeks, boundaries, contact sheets, stale callbacks and abort. No retry or assertion changes. | Confirmed but unresolved in a separate repeat of the candidate. 9 passed and one failure at 0.500 s after the full green matrix. Preserve the trace. |
+| U404-007 | Hidden memory hint and a 10× aggregate estimate rejected a 30 MiB merge. Reproduced on all three engines. | src/engine/memory.ts and src/tools/pdf.ts budget per operation, input peak, PDF objects, raster and output. stress-pdf.mjs verified two ordered pages and both image stream digests from each downloaded PDF on R12 and EVOLUTION. | Confirmed and resolved for this case. Browser OOM remains possible. |
+| U404-008 | Meta CSP cannot enforce frame-ancestors. R11 lacked explicit Vercel headers. | vercel.json and scripts/serve-static.mjs set defensive response headers. Local verifier checks frame refusal and nosniff. | Partially verified. Remote Vercel pending. GitHub Pages cannot set equivalent arbitrary response headers. |
+| U404-009 | Long source lines complicated changes. | Formatting checkpoint edf9f30 separated from functional changes. npm run format:check covers src, tests, scripts and sdk. | Confirmed and resolved within configured scope |
+| U404-010 | Large React pages mixed editor and execution work. | src/app/useToolOffline.ts, workflow-editor.ts and src/extensions/Finish.tsx move specific responsibilities out. Browser tests cover permission and draft behavior. | Partially verified. ToolPage and WorkflowPage remain large. |
+| U404-011 | Root reports mixed current instructions with old evidence. | docs/README.md routes contributors to technical guides and historical reports. Key entry points remain in the root. | Confirmed and resolved for navigation. Historical claims are dated. |
+| U404-012 | Copy-based lookup could break translations. | src/app/locales.ts namespaced entries, typed EN/VI module pairs and legacy adapters. Registry, translation and browser tests cover labels and interpolation. | Partially verified. Legacy keys remain. A comprehensive native-speaker review is pending. |
+| U404-013 | Incomplete prior matrix on another runtime. | R11 local clean checks, 109 Vitest passes, 248 Playwright passes and 121 offline samples. Candidate results reported separately. | Confirmed and resolved for local replay. No physical device inference. |
+| U404-014 | Shared openForAssembly rejected linked Chromium PDFs in all five operations. | pdf-assembly.ts and pdf.ts retain the strict default. Explicit portable mode keeps supported URI links and geometry while dropping tags and outlines. Five positive cases and negative form and active-action cases pass. | Confirmed and resolved for the supported subset. Complex annotations, structure preservation and real Office exports remain outside verification. |
+| U404-015 | WinAnsi failed on Nguyễn Đức in all three baseline browsers. | pdf.ts embeds local Liberation Sans after checking coverage. Browser corpus reopens the saved field and checks appearance data and rendered ink. | Confirmed and resolved for supported glyphs. No flatten or universal font support. |
+| U404-016 | Re-encoding a noisy JPEG as a raster inflated the PDF. | jpeg.ts checks eligibility. Exact stream checks and orientation-aware fallback tests pass. The R12 Chromium trial produced 1,220,076 bytes from 1,219,098, versus 5,609,660 on R11. | Confirmed and resolved for eligible JPEGs. Metadata and transforms can require rasterization. |
+| U404-017 | Delimiter assumptions broke semicolon rows and quoted fields. | developer.ts supports comma, semicolon, tab and explicit choice. BOM, escaped multiline text, ambiguous headers and malformed cases covered in reliability.test.ts. extras.spec.ts compares exact numeric tokens and spreadsheet protections. | Confirmed and resolved for supported delimiters. Explicit selection is best for ambiguous files. |
+| U404-018 | Archive extraction included Finder metadata. | archives.ts offers opt-in recognition after integrity and path checks. Fixture retains unrelated dotfiles. | Confirmed and resolved. No blanket deletion. |
+| U404-019 | One colon rejected an archive. | Portable flat names, collision handling and result report. log 10:30.txt, reserved names, duplicates and unsafe paths covered by archive and reliability tests. | Confirmed and resolved for supported ZIP. Hierarchy is flattened by design. |
+| U404-020 | Two unnamed Chromium tests failed only in parallel for the reviewer. | No original trace or test names. R11 parallel matrix passed. Current suite uses two workers and separate contexts. A later navigation mismatch is tracked below. | Not reproduced on R11. No invented root cause. |
 
-| Issue | Checkpoint | Status | Implementation and acceptance evidence |
-|---|---|---|---|
-| U404-001 | A | FIXED | Video seek and contact-sheet repaint in `src/tools/video.ts`. Playwright decodes downloaded PNGs and samples the requested frame and sheet tiles. The test also observes cancellation and Blob URL revocation. |
-| U404-002 | A | FIXED | `src/tools/developer.ts` retains original JSON number tokens in scalar cells. Integration and Playwright compare CSV text and downloaded bytes, including spreadsheet escaping, Unicode, long decimals and nonzero negative exponents. |
-| U404-003 | A | FIXED | `src/engine/workflow.ts` propagates file formats and count ranges and checks dynamic counts at execution. Builder highlights Merge PDF before Run. Integration and Playwright check v1 imports, corrected PDF geometry, queue behavior and the other audit chains. |
-| U404-004 | B | FIXED | `src/tools/calculators.ts` sums binary64 inputs exactly before rounding the mean. The integration test returns 1/3 for all six cancellation orderings and checks extreme finite values, subnormals and invalid inputs. |
-| U404-005 | B | FIXED | `Modal.tsx` focuses the query after showModal. The browser regression types immediately, moves among accessible options, opens a route, and uses Escape to restore the opener or main content. |
-| U404-006 | B | FIXED | `WorkflowPage.tsx` puts validation, Choose files and Run ahead of the step editor. The 320×568 and 390×844 browser checks confirm that these controls are visible together before scrolling. |
-| U404-007 | B | FIXED | Parameterized worker and workflow messages resolve in the active locale. Playwright checks clean and resumed VI, exact filenames and glyph codes in translated errors, and no horizontal clipping at 320 and 390 px. |
-| U404-008 | B | FIXED | `Preferences.tsx` displays saved definition and text-field counts without exposing field contents. Browser checks use a synthetic watermark, reload, settings reset, cancel and exact workflow-key deletion. |
-| U404-009 | B | FIXED | `ToolPage.tsx` shows input bytes, output bytes and signed change. Tests verify a smaller JPEG and a larger JPEG from a tiny WebP, exact JPEG bytes and adjustment focus. |
-| U404-010 | B | FIXED | `pdf-manifests.ts` surfaces page-assembly limits near the picker. Browser tests reject the linked PDF with its filename in Merge, Reorder and Extract and verify a supported three-page merged PDF. |
-| U404-011 | B | FIXED | `pdf-watermark-font.ts` lazily subsets the existing OFL Liberation Sans with fontkit. Browser tests extract Đà Nẵng from the produced PDF, verify the same-origin font request and check an actionable VI error for an unsupported glyph. |
-| U404-012 | B | FIXED | `ToolPage.tsx` assigns the primary action to the current stage. Playwright checks Choose, Run, keyboard focus on Download, real output, worker cancellation, retry and malformed input. |
-| U404-013 | C | FIXED | `Catalog.tsx` puts search and four working tasks ahead of the hero. The browser suite verifies the first view at 320, 390 and 1440 px. Before and after screenshots cover these widths. |
-| U404-014 | C | FIXED | `registry.ts` ranks exact names, prefixes, keywords, formats, categories and descriptions. The palette groups commands and tools and opens the full relevant catalog. Browser tests cover ambiguous searches, keyboard selection, VI and dark contrast. |
-| U404-015 | B | FIXED | `OfflineProvider.tsx` tracks verified shell and optional pack state. Playwright checks cold offline processing, PDF pack use, cache clearing, recovery after HTTP failure and two worker updates under a subdirectory. |
-| U404-016 | B | FIXED | `memory.ts` derives an estimated budget and guards buffer-heavy jobs, ZIP expansion, audio and canvas geometry. Unit tests check just below and above an estimated 32 MiB boundary. Browser tests reject oversized PNG dimensions before decoding and successfully retry. Physical limits and native memory are not measured. |
-| U404-017 | D | FIXED | `scripts/artifacts.mjs` rebuilds from the exact tagged Git source ZIP. `verify-artifacts.mjs` verifies the five archives, CRC, SHA-256, relative paths, runtime notices and packed site behavior. Exact file sizes, hashes and Git provenance accompany the archives. |
-| U404-018 | B | FIXED | `WorkspacePage.tsx` confirms temporary and saved file scopes, distinguishes queue and undo retention, and confirms finished-job removal. Browser tests cancel, confirm, preserve then clear separate queue entries, and reload. |
-| U404-019 | B | FIXED | Shared controls use at least 24 px targets in the audited settings and tool paths, with 44 px primary controls on narrow screens. Browser tests measure the checkbox and verify focus and mobile layout. |
-| U404-020 | B | FIXED | `video.ts` reads supported ISO/EBML container markers separately from declared MIME. Browser tests use WebM with and without a MIME declaration. The browser does not expose a reliable codec ID. |
-| U404-021 | B | FIXED | `pdf-manifests.ts` clarifies the Info dictionary and XMP near the editor. Browser tests parse the exported PDF and verify the new Info title and byte-identical XMP stream. |
-| U404-022 | D | EXTERNALLY BLOCKED | `scripts/serve-static.mjs` and `SELF_HOSTING.md` provide a response-header path. Packed root and subdirectory tests verify the headers and Chromium refusal to frame the app. The actual HTTPS deployment still needs the approved host and its response check. |
-| U404-023 | A | FIXED | `tests/e2e/media.spec.ts` exercises real pixels at start, end and repeated timestamps across browser profiles. |
-| U404-024 | D | FIXED | `HANDOFF.md` maps every catalog area to manifests, processors and tests. It documents fast checks, supported inputs, sensitive operations, offline pack recovery, and exact release and verification commands. |
-| U404-025 | D | EXTERNALLY BLOCKED | The audit evidence identifies the two exact GitHub names listed below and their public context. The project owner must resolve the public naming decision. Legal clearance remains unverified. |
-| U404-026 | C | FIXED | `image.ts` and `ToolPage.tsx` review batch outputs in input order with individual errors, types, sizes and previews. The Playwright test reads the ZIP entries and PNG bytes, then transfers the successful images to Image to PDF. |
-| U404-027 | C | FIXED | `WorkflowPage.tsx` presents each existing preset with its job, inputs, outputs and steps. Browser tests run sample PDF, ZIP and CSV outputs and verify import and v1 workflow regression coverage. |
-| U404-028 | D | FIXED | `scripts/benchmark.mjs` records cold and warm launches, CPU/network controls, job and frame timings, page and available worker heap samples and Linux process-tree PSS. Two profiles with three samples each ran. The maintainer handoff includes a physical device checklist. |
+## Additional findings
 
-## Checkpoint A verification
+- EVO-NAV · The previous 276/280 run expected 18 navigation entries after adding Extensions. The correction asserts 19 and verifies specific sprite usage. The interrupted follow-up stopped after 192 successes. Neither log is counted as a complete run.
+- EVO-PRIVATE · Turning on strict version checks exposed a private package-outputs job without a manifest version. This caused a lazy tool route to throw. The preliminary run was stopped, the job given its own 1.0.0 and a regression added in tests/integration/registry.test.ts. The clean rerun and 130 offline UI cases verify the fix. The job stays out of the public count.
+- EVO-EXT · Rehearsal rejects altered official definition content with an unchanged version. A greater extension version and explicit built-in impact decision are required.
+- EVO-OCR · Recognition of rotated print is unreliable without correction. The quality study records errors rather than treating nonempty recognition as success. Use a manual rotation. Searchable PDF remains deferred.
 
-A clean npm install, lint, strict TypeScript, 103 unit and integration cases, the production build and all 124 Playwright cases passed. The browser run covered desktop Chromium, Pixel 7 emulation, Firefox and WebKit. The separate WebKit media repeat passed 21 cases. The audit fixture PNGs contain red at 0 and 0.5 seconds and blue at 1.4, 1.8 and the end boundary. Both contact-sheet tiles were sampled. Codec support is browser-dependent. The no-frame-callback path is bounded and an unconfirmed seek produces a recovery message.
-
-## Checkpoint B verification
-
-A clean npm install, lint, strict TypeScript, 105 unit and integration cases, the production build and all 160 Playwright cases passed. The browser suite covered the four existing profiles and verified synthetic outputs, narrowly scoped deletion, local processing and offline recovery. The built shell JavaScript was 101.83 kB gzip. The build included 43 installed package notices. The local tag is `v1.0.1`.
-
-## Checkpoint C verification
-
-Clean install, lint, strict TypeScript, 105 unit and integration cases, the production build and all 176 Playwright cases passed across the four profiles. The initial full run caught a 320 px search overflow and ambiguous test selectors after adding sample buttons. The rerun passed with the sizing fix and exact preset selectors. The layout sweep checked 140 combinations across 10 viewports. It retained matching audit screenshots and captured current US English and Vietnamese screens, including a mixed-success batch. The tested checkpoint is tagged `audit-c` pending distribution verification.
-
-## Checkpoint D scope and external conditions
-
-The local packaging rehearsal rebuilt from its Git source ZIP, verified all five archives and checked actual ZIP contents, runtime notices and SHA-256 digests. Chromium opened both packed sites, ran a worker, reloaded offline and refused a frame under the included server response headers. The final package proof belongs to the exact release tag and is recorded in the distributed `VERIFICATION.json` and `RELEASE.json`.
-
-The audit's public exact-name search identified two unrelated GitHub repositories. The npm evidence returned no exact name.
-
-- LeonardShep's Utility404 was created in October 2021. The audit snapshot listed no repository description and a last push in January 2022. [Public repository](https://github.com/LeonardShep/Utility404)
-- shekharjosh's utility404 was created in January 2019. Its public description covers finding 404 page URLs and large image URLs, and the audit listed a last push in May 2019. [Public repository](https://github.com/shekharjosh/utility404)
-
-The owner still needs to decide how to handle the name after a search covering the intended products and jurisdictions. The existing Utility404 branding continues in this local engineering checkpoint. Publication and deployment await authorization. Verification of the actual deployment's response policy depends on the approved host. Physical device and assistive-technology results are outside the headless and emulated evidence. See the [physical-device verification checklist](HANDOFF.md).
-
-
-## Final regression gates
-
-| Checkpoint | Unit and integration | Browser cases | Additional verification |
-| --- | ---: | ---: | --- |
-| A `audit-a` | 103 passed | 124 passed | 21 WebKit media repeat cases |
-| B `v1.0.1` | 105 passed | 160 passed | PDF output, offline failure and update recovery |
-| C `audit-c` | 105 passed | 176 passed | 140 layout checks, before and after screenshots |
-| D `v1.1.0` | 105 passed | 176 passed | 140 layout checks, packed-site smoke, benchmark |
-
-Clean installation, lint, type checking and the production build passed. The full npm audit reported zero known vulnerabilities. The build includes notices for 43 runtime packages. The browser suite used Chromium 159.0.8154.6, Pixel 7 emulation with the same Chromium engine, Firefox 159.0 and WebKit 27.2. All four profiles exercised VP9 WebM and H.264 Baseline MP4. Browser checks inspect real PNG, JPEG, WebP where encodable, CSV, PDF, WAV and ZIP outputs. Tests cover local requests, deletion, cancel and retry, and offline packs and updates.
-
-## Measured performance
-
-Three samples per profile in headless Chromium on Linux with two allocated CPUs and an 8 GiB container memory limit. The constrained profile uses a 390 px emulated viewport, 4× CPU throttling, 40 ms page-session network latency, 6 Mbps downstream, 2 Mbps upstream and a 128 MiB V8 old-space cap. Cold loads use a new browser context and warm loads reuse its HTTP cache. Service workers were disabled for these measurements.
-
-| Profile | Cold heading | Warm heading | Six resizes | 5 MP resize | First and repeat PDF render |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| local desktop | 124.6 ms | 60.5 ms | 244.2 ms | 242.3 ms | 346.5 / 232.9 ms |
-| constrained mobile emulation | 1077.4 ms | 287.1 ms | 1175.3 ms | 327.1 ms | 1952.7 / 421.1 ms |
-
-Six-resize medians show the longest sampled animation-frame gap, peak samples of the main and individual worker JS heaps, and browser process-tree proportional set size before and after the job.
-
-| Profile | Frame gap | Main JS heap | Worker JS heap | Browser PSS before and after |
-| --- | ---: | ---: | ---: | ---: |
-| local desktop | 16.8 ms | 9.13 MiB | 0.45 MiB | 264.8 / 273.1 MiB |
-| constrained mobile emulation | 200.0 ms | 9.18 MiB | 0.45 MiB | 240.0 / 248.5 MiB |
-
-The production shell used 101,715 gzip bytes of entry JavaScript and 7,368 gzip bytes of CSS under Node's gzip measurement. PSS includes measured native and JavaScript allocations across the browser process tree, with shared pages weighted proportionally. The harness does not isolate decoder or GPU allocations. The V8 setting limits old-space and is separate from total browser memory. Raw samples and process counts accompany the release evidence.
+See [R12](docs/releases/R12_REVIEW.md) for original scope and [test fixture origins](tests/fixtures/README.md) for redistribution details. Release evidence uses base/red.log, base/probe.log, r12/probe-final.log and current close/ logs.

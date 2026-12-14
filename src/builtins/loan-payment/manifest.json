@@ -1,5 +1,6 @@
 {
   "api": 1,
+  "version": "1.0.0",
   "id": "loan-payment",
   "category": "calculators",
   "glyph": "LN",

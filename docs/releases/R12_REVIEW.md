@@ -13,3 +13,7 @@ R11 baseline d3fb0b1. No publication. The new Vitest corpus reproduced nine fail
 
 ## 2026-12-13 local verification
 Node 24.22.3. Clean npm ci, lint, typecheck, test (119 passed), build, npm audit (0) and replay of the complete Playwright matrix from R11 (264 passed, 0 failed, 0 skipped). The first matrix run was interrupted by the compute environment. Independent offline Chromium catalog passed 121/121 with 124 downloads after scoping the numeric input selector to exclude the new opt-in checkbox. Command logs accompany the review in release/evo/r12. No production deployment.
+
+## 2026-12-14 independent replay
+
+Local tag v1.0.0-r12 points to 5931e0c5dce074def47f079a88ce27e273e99c09 on the independent reliability branch. The five original ZIPs matched SHA256SUMS. Re-ran the R12 verifier in its own checkout. It verified five packages and two installed sites, including response headers and offline operation. No rebuild or tag movement. Using scripts/stress-pdf.mjs from EVOLUTION, both ordered image streams and page widths in a 31,458,417-byte merge were verified in Chromium, Firefox and WebKit without a memory hint. The identical inputs had been refused on R11. These results supplement the earlier metadata test.

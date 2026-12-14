@@ -15,7 +15,7 @@
 
 **Utility404** là bộ công cụ miễn phí, mã nguồn mở của **FORGE404 STUDIOS™**. Bạn có thể gom ảnh hóa đơn thành một tệp PDF, kiểm tra mã băm của tệp vừa tải hoặc làm sạch dữ liệu CSV. Trình duyệt xử lý dữ liệu ngay trên thiết bị của bạn. Không cần tài khoản, không quảng cáo, không thuê bao và không cần API trả phí.
 
-> **v1.1.0-r1** · **EVOLUTION · Bản thử cục bộ**. Các liên kết công khai ở trên vẫn dành cho R11. [Bảng kiểm phát hành](RELEASE_READINESS.md) · [Tài liệu phát triển](docs/README.md)
+> **v1.1.0-r1** · **EVOLUTION · Bản thử cục bộ**. Các liên kết công khai ở trên vẫn dành cho R11. [Bảng kiểm phát hành](RELEASE_READINESS.md) · [Tài liệu phát triển](docs/README.md) · [Phiên bản từng công cụ](docs/releases/TOOL_VERSIONS.md)
 
 ### Điểm mới
 

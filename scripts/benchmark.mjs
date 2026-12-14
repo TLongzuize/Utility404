@@ -3,12 +3,12 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { availableParallelism, arch, platform, release, totalmem } from 'node:os'
 import { performance } from 'node:perf_hooks'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { startStatic } from './serve-static.mjs'
 import { browserTreePss, workerMemory } from './benchmark-memory.mjs'
 
-const dist = new URL('../dist/', import.meta.url)
+const dist = process.argv[2] ? pathToFileURL(process.argv[2] + '/') : new URL('../dist/', import.meta.url)
 const html = await readFile(new URL('index.html', dist), 'utf8')
 const script = html.match(/src="\.\/([^"]+\.js)"/)?.[1]
 const css = html.match(/href="\.\/([^"]+\.css)"/)?.[1]

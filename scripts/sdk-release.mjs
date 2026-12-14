@@ -10,6 +10,7 @@ const run = (entry, args, cwd) => execFileSync(process.execPath, [entry, ...args
 try {
   const sdk = join(temp, 'package')
   await mkdir(join(sdk, 'scripts'), { recursive: true })
+  const contracts = JSON.parse(await readFile('catalog/contracts.json', 'utf8'))
   const main = JSON.parse(await readFile('package.json', 'utf8'))
   const scripts = Object.fromEntries(
     Object.entries(main.scripts).filter(([key]) => key.startsWith('plugin:')),
@@ -19,7 +20,7 @@ try {
     JSON.stringify(
       {
         name: 'utility404-plugin-sdk',
-        version: '1.0.0',
+        version: contracts.sdk,
         private: true,
         type: 'module',
         license: 'MIT',
@@ -42,7 +43,7 @@ try {
     await cp(file, join(sdk, file), { recursive: true })
   await copyFile('docs/development/PLUGIN_DEVELOPMENT.md', join(sdk, 'README.md'))
   await mkdir(target, { recursive: true })
-  const name = 'utility404-plugin-sdk-v1.0.0.zip'
+  const name = 'utility404-plugin-sdk-v' + contracts.sdk + '.zip'
   const file = join(temp, name)
   execFileSync('zip', ['-Xqr', file, '.'], { cwd: sdk })
   execFileSync('unzip', ['-tq', file])

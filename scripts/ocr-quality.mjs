@@ -29,9 +29,10 @@ try {
           unexpected.push(r.method())
       })
       for (const [language, expected] of Object.entries(cases)) {
-        for (const variant of ['clean', 'small', 'sideways', 'bilingual']) {
+        for (const variant of ['clean', 'small', 'sideways', 'bilingual', 'corrected']) {
           const bytes = await readFile('tests/fixtures/ocr-' + language + '.png')
-          await page.goto(server.url + '#/tool/image-ocr')
+          console.log(engine.name(), language, variant)
+          await page.goto(server.url + (variant === 'corrected' ? '#/workflows' : '#/tool/image-ocr'))
           await page.reload()
           const image = await page.evaluate(
             async ({ raw, variant }) => {
@@ -39,7 +40,7 @@ try {
               img.src = 'data:image/png;base64,' + raw
               await img.decode()
               if (variant === 'clean' || variant === 'bilingual') return raw
-              const sideways = variant === 'sideways'
+              const sideways = variant === 'sideways' || variant === 'corrected'
               const canvas = document.createElement('canvas')
               canvas.width = sideways ? img.height : Math.round(img.width / 6)
               canvas.height = sideways ? img.width : Math.round(img.height / 6)
@@ -53,15 +54,40 @@ try {
             },
             { raw: bytes.toString('base64'), variant },
           )
-          await page
-            .getByLabel('Choose files', { exact: true })
-            .setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: Buffer.from(image, 'base64') })
-          await page
-            .getByLabel('Recognition language')
-            .selectOption(variant === 'bilingual' ? 'vie+eng' : language)
+          const file = { name: 'test.png', mimeType: 'image/png', buffer: Buffer.from(image, 'base64') }
+          const corrected = variant === 'corrected'
+          if (corrected) {
+            const definition = {
+              type: 'utility404-workflow',
+              version: 1,
+              name: 'Upright',
+              steps: [
+                { tool: 'image-rotate', options: { rotation: '270', format: 'png' } },
+                { tool: 'image-ocr', options: { language } },
+              ],
+            }
+            await page.getByLabel('Import workflow file').setInputFiles({
+              name: 'upright.json',
+              mimeType: 'application/json',
+              buffer: Buffer.from(JSON.stringify(definition)),
+            })
+            await page.locator('input[value="Upright"]').waitFor()
+            await page.getByLabel('Choose workflow files').setInputFiles(file)
+          } else {
+            await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
+            await page
+              .getByLabel('Recognition language')
+              .selectOption(variant === 'bilingual' ? 'vie+eng' : language)
+          }
           const start = performance.now()
-          await page.getByRole('button', { name: 'Run tool', exact: true }).click()
-          const element = page.locator('.result-text,[role=alert]').first()
+          await page
+            .getByRole('button', { name: corrected ? 'Run workflow' : 'Run tool', exact: true })
+            .click()
+          const element = (
+            corrected
+              ? page.getByLabel('Workflow result text').or(page.locator('[role=alert]'))
+              : page.locator('.result-text,[role=alert]')
+          ).first()
           await element.waitFor()
           const actual = await element.evaluate((e) => e.value ?? '')
           const failure = actual ? '' : await element.innerText()
@@ -85,7 +111,8 @@ try {
   }
   await mkdir('release', { recursive: true })
   await writeFile('release/ocr-quality.json', JSON.stringify(results, null, 2) + '\n')
-  for (const item of results.filter((r) => r.variant === 'clean')) assert.equal(item.cer, 0)
+  for (const item of results.filter((r) => ['clean', 'corrected'].includes(r.variant)))
+    assert.equal(item.cer, 0)
   console.log('Checked', results.length, 'OCR cases. See release/ocr-quality.json for scores.')
 } finally {
   await server.close()

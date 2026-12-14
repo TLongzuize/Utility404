@@ -53,6 +53,7 @@ if (command === 'test' || command === 'category' || command === 'changed') {
     throw Error('Draft already exists')
   const spec = {
     api: 1,
+    version: '1.0.0',
     id,
     category,
     glyph: 'XX',
@@ -93,7 +94,7 @@ if (command === 'test' || command === 'category' || command === 'changed') {
       dir + '/README.md',
       '# ' +
         id +
-        '\n\nComplete both languages, replace the processor and add an independent expectation in tests/integration/ (move processor.test.ts there and rename it) before moving to src/builtins. See docs/development/TOOL_DEVELOPMENT.md.\n',
+        '\n\nStart at 1.0.0. Declare a new entry with npm run versions:review after finishing the implementation. Complete both languages, replace the processor and add an independent expectation in tests/integration/ (move processor.test.ts there and rename it) before moving to src/builtins. See docs/development/TOOL_DEVELOPMENT.md.\n',
     )
   }
   console.log(dir, kind, values['dry-run'] ? 'dry run' : 'created outside the registry')

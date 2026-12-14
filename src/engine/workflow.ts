@@ -54,7 +54,13 @@ const supported = [
   'line-dedupe',
   ...modules.filter((m) => m.workflow === 'text').map((m) => m.id),
 ]
-export const workflowTools = supported.flatMap((id) => toolsById.get(id) ?? [])
+// Workflow JSON v1 stores IDs only. Never silently substitute a new incompatible major.
+export const workflowTools = supported.map((id) => {
+  const value = toolsById.get(id)
+  if (!value || !value.version.startsWith('1.'))
+    throw Error('Workflow v1 requires a compatible adapter for ' + id)
+  return value
+})
 
 export const workflow = (name = 'Untitled workflow', steps: Step[] = []): Workflow => ({
   type: 'utility404-workflow',

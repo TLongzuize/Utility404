@@ -1,0 +1,20 @@
+{
+  "toolApi": 1,
+  "workflowSchema": 1,
+  "extensionApi": 1,
+  "packageSchema": 1,
+  "sdk": "1.0.0",
+  "offlineSchema": 1,
+  "engines": {
+    "audio": "1.0.0",
+    "extras": "1.1.0",
+    "files": "1.1.0",
+    "foundation": "1.0.0",
+    "image": "1.0.0",
+    "modules": "1.0.0",
+    "ocr": "1.0.0",
+    "pdf": "1.1.0",
+    "video": "1.0.0"
+  },
+  "ocrCore": "6.1.2"
+}

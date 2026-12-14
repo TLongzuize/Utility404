@@ -1,16 +1,8 @@
-# Roadmap
+# Utility404 roadmap
 
-| Version | Milestone | Scope | Working-tool goal |
-| --- | --- | --- | ---: |
-| v0.1.0 | Foundation | Shell, manifests, workers, text and developer tools, CI | 15 |
-| v0.2.0 | Pixel Workshop | Image previews, edits, batching and comparison | 30 |
-| v0.3.0 | Document Lab | PDF page operations, render, text and overlays | 45 |
-| v0.4.0 | Media Engine | Audio processing, video inspection, progress and compatibility | 60 |
-| v0.5.0 | File Vault | Archives, file tools, cryptography and Privacy Center | 80 |
-| v0.6.0 | Developer Universe | Data formats, web tools and calculators | 100 |
-| v0.7.0 | Connected Workspace | File transfer, queue, history and presets | |
-| v0.8.0 | Automation | Declarative workflows, batch execution and import/export | |
-| v0.9.0 | Offline Revolution | PWA, optional packs, localization and accessibility | |
-| v1.0.0 | Freedom | Final audit, performance, distribution and release packages | 120 if reliable |
+1. Stabilize EVOLUTION from the [verified checkpoints](PROJECT_STATUS.md). Recheck hosted and device behavior, including consent, updates, recovery and the two language variants.
+2. Move one legacy localization group and one UI responsibility at a time. Keep version reviews and preservation of the original 121 IDs mandatory. Expand representative fixtures before adding formats.
+3. Improve recognition quality, document fidelity and real-device memory measurements. Require a licensed, bounded and independently decoded pipeline before adding media output or searchable documents.
+4. Keep the plugin API declarative. Reconsider execution only with demonstrated isolation across supported hosts. Evaluate registry scaling using real tools alongside synthetic trials.
 
-Each milestone runs lint, TypeScript, unit and integration tests, browser tests, and a production build. The release record must cover desktop/mobile, output validation, malformed inputs, privacy and security, known limits, and a Git checkpoint. See [CHANGELOG.md](CHANGELOG.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified work.
+See the [task list](docs/maintenance/BACKLOG.md) for acceptance criteria and [historical milestones](docs/archive/ROADMAP.md) for earlier releases.

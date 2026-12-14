@@ -33,11 +33,28 @@ async function checkSite(site) {
   assert.equal(manifest.tag, release.tag)
   assert.equal(manifest.commit, release.commit)
   assert.deepEqual(manifest.files, release.files)
+  for (const key of ['toolVersions', 'contracts', 'extensions']) assert.deepEqual(manifest[key], release[key])
   assert.deepEqual(
     (await inventory(site)).filter((file) => file.path !== 'RELEASE.json'),
     release.files,
   )
   const licenses = await readJson(join(site, 'licenses/runtime.json'))
+  assert(
+    licenses.some((item) => item.name === 'tesseract.js-core' && item.version === release.contracts.ocrCore),
+  )
+  for (const notice of [
+    'tesseract',
+    'leptonica',
+    'libjpeg',
+    'libpng',
+    'libtiff',
+    'libwebp',
+    'openlibm',
+    'giflib',
+    'zlib',
+  ]) {
+    assert((await fileDigest(join(site, 'licenses', 'ocr', notice + '.txt'))).bytes > 0)
+  }
   assert(licenses.some((item) => item.name === 'pdfjs-dist'))
   assert(licenses.some((item) => item.name === '@pdf-lib/fontkit'))
   for (const record of licenses) {
@@ -81,6 +98,13 @@ try {
         'scripts/tdk.mjs',
         'catalog/r11.json',
         'catalog/stable.json',
+        'catalog/versions.lock.json',
+        'catalog/reviews.json',
+        'docs/releases/TOOL_VERSIONS.md',
+        'docs/maintenance/MAINTAINER_PLAYBOOK.md',
+        'docs/development/TOOL_DEVELOPMENT.md',
+        'scripts/versions.mjs',
+        'scripts/verify-artifacts.mjs',
         'src/ocr/assets.json',
         'tests/integration/sdk.test.ts',
         'AUDIT_REMEDIATION.md',
@@ -89,6 +113,22 @@ try {
       for (const name of required) assert(names.includes(prefix + name), `Missing source file ${name}`)
       assert.equal((await readJson(join(destination, prefix, 'package.json'))).version, release.version)
       assert.deepEqual(await fileDigest(join(destination, prefix, 'package-lock.json')), release.packageLock)
+      const lock = await readJson(join(destination, prefix, 'catalog/versions.lock.json'))
+      assert.deepEqual(release.toolVersions, lock.versions)
+      assert.deepEqual(release.contracts, lock.contracts)
+      assert.deepEqual(release.extensions, lock.official)
+      assert.deepEqual(
+        Object.keys(release.toolVersions).sort(),
+        Object.keys(await readJson(join(destination, prefix, 'catalog/stable.json'))).sort(),
+      )
+      const assets = await readJson(join(destination, prefix, 'src/ocr/assets.json'))
+      for (const [name, asset] of Object.entries(assets)) {
+        assert(safeMember(name))
+        assert.deepEqual(await fileDigest(join(temp, 'web-pwa', 'ocr', name)), {
+          bytes: asset.bytes,
+          sha256: asset.sha256,
+        })
+      }
       const archiveComment = execFileSync('unzip', ['-z', path], { encoding: 'utf8' })
         .trimEnd()
         .split('\n')
@@ -147,6 +187,11 @@ try {
         assert.equal(headers.headers.get('content-security-policy'), "frame-ancestors 'none'")
         assert.equal(headers.headers.get('x-frame-options'), 'DENY')
         assert.equal(headers.headers.get('x-content-type-options'), 'nosniff')
+        assert.equal(headers.headers.get('referrer-policy'), 'no-referrer')
+        assert.equal(
+          headers.headers.get('permissions-policy'),
+          'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+        )
         const embedding = await context.newPage()
         const blocked = embedding.waitForEvent('console', {
           predicate: (message) =>
@@ -182,7 +227,7 @@ try {
             'worker output',
             'manifest',
             'offline reload and processing',
-            'anti-embedding response headers',
+            'anti-embedding, nosniff, referrer and permissions response headers',
             'Chromium blocked a frame',
           ],
         })

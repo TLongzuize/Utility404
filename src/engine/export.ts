@@ -4,6 +4,7 @@ import type { Report } from './types'
 
 const packOutputs = define({
   id: 'package-outputs',
+  version: '1.0.0', // Internal ZIP job, outside the public tool registry.
   name: 'Package outputs',
   description: '',
   icon: 'archive',

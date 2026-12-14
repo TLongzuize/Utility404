@@ -41,6 +41,7 @@ const saved = new Map()
 const server = await startStatic({ root, prefix: 'utility404' })
 const browser = await engine.launch()
 const catalog = JSON.parse(await readFile('catalog/stable.json', 'utf8'))
+const { versions } = JSON.parse(await readFile('catalog/versions.lock.json', 'utf8'))
 const results = []
 const problems = []
 
@@ -216,6 +217,11 @@ try {
       await page.goto(server.url + '#/tool/' + id)
       await page.locator('.tool-heading use[href$="#tool-' + id + '"]').waitFor({ state: 'attached' })
       if (offline) await page.getByText('Ready offline', { exact: true }).waitFor()
+      const version = versions[id]
+      assert(
+        version && (await page.locator('.tool-details').textContent()).includes(version + ' · stable'),
+        'Wrong tool version for ' + id,
+      )
       await configure(page, id)
       await page.getByRole('button', { name: 'Run tool', exact: true }).click()
       const controls = page.locator('button[aria-label^="Download "], .text-download button')
@@ -223,7 +229,7 @@ try {
       assert(await controls.count(), 'Tool returned an error')
       const downloads = []
       for (const button of await controls.all()) downloads.push(await verify(page, id, button))
-      results.push({ id, downloads, passed: true })
+      results.push({ id, version, downloads, passed: true })
     } catch (error) {
       console.log(
         id,

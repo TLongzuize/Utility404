@@ -12,4 +12,6 @@ Start with [status](../PROJECT_STATUS.md) and [the next task](maintenance/BACKLO
 | Evaluate release | [Gates](../RELEASE_READINESS.md), [audit](../AUDIT_REMEDIATION.md), [comparison](releases/R11_VS_V1.1.0.md), [release draft](releases/EVOLUTION.md) | scripts/artifacts.mjs |
 | Check history | [R12](releases/R12_REVIEW.md), [past status](archive/PROJECT_STATUS.md), [prior audit](archive/AUDIT_REMEDIATION.md), [prior handoff](archive/HANDOFF.md) | historical IDs use different meanings |
 
+See the [full per-tool version inventory](releases/TOOL_VERSIONS.md) for individual changes.
+
 The three public links in the READMEs point to the previously published service. The review build is local.

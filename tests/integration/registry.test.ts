@@ -4,7 +4,10 @@ import { loadProcessor } from '../../src/engine/packs'
 
 test('registered tools have unique routes, metadata and loadable engines', async () => {
   expect(tools.length).toBe(toolsById.size)
-  expect([...new Set(tools.map((tool) => tool.version))]).toEqual(['1.1.0'])
+  expect(toolsById.get('video-frame')?.version).toBe('1.0.0')
+  expect(toolsById.get('merge-pdf')?.version).toBe('1.1.0')
+  expect(toolsById.get('pdf-fill-form')?.version).toBe('1.0.1')
+  expect(toolsById.get('image-ocr')?.version).toBe('1.0.0')
   const packs = new Set(tools.map((tool) => tool.engine))
   for (const pack of packs) {
     const process =
@@ -19,4 +22,27 @@ test('registered tools have unique routes, metadata and loadable engines', async
   }
   expect(findTools('pretty print').map((tool) => tool.id)).toContain('json-formatter')
   expect(findTools('pretty print', 'text')).toHaveLength(0)
+})
+
+import contracts from '../../catalog/contracts.json'
+import lock from '../../catalog/versions.lock.json'
+import { toolApi } from '../../src/builtins/contracts'
+import { apiVersion } from '../../sdk'
+import { stableVersion } from '../../src/tools/manifests'
+import { workflowTools, workflow } from '../../src/engine/workflow'
+
+test('reviewed versions are executable by the matching host API and workflow schema', () => {
+  expect(Object.fromEntries(tools.map((t) => [t.id, t.version]))).toEqual(lock.versions)
+  expect(toolApi).toBe(contracts.toolApi)
+  expect(contracts.extensionApi).toBe(apiVersion)
+  expect(workflow().version).toBe(contracts.workflowSchema)
+  for (const t of workflowTools) expect(t.version).toMatch(/^1\./)
+  for (const n of ['1.0', '', '01.0.0', '1.2.3-beta', '2.1.0.1', '1.0.999999999999999999', null, 1])
+    expect(stableVersion(n)).toBe(false)
+  expect(stableVersion('2.0.0')).toBe(true)
+})
+
+test('private download job initializes without becoming a public tool', async () => {
+  expect(toolsById.has('package-outputs')).toBe(false)
+  expect((await import('../../src/engine/export')).bundleFiles).toBeTypeOf('function')
 })

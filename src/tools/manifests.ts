@@ -1,5 +1,12 @@
 import type { Category, Field, Pack, Tool } from '../engine/types'
-import { displayVersion } from '../version'
+import legacyVersions from '../../catalog/legacy-versions.json'
+export function stableVersion(v: unknown): v is string {
+  return (
+    typeof v === 'string' &&
+    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(v) &&
+    v.split('.').every((n) => Number.isSafeInteger(Number(n)))
+  )
+}
 
 export const categories: Record<Category, { name: string; icon: string; description: string }> = {
   pdf: { name: 'PDF Tools', icon: 'pdf', description: 'Organize and transform PDF documents.' },
@@ -30,6 +37,8 @@ type Details = Pick<Tool, 'id' | 'name' | 'description' | 'category' | 'icon'> &
   Partial<Omit<Tool, 'id' | 'name' | 'description' | 'category' | 'icon'>>
 
 export function define(details: Details): Tool {
+  const version = details.version ?? legacyVersions[details.id as keyof typeof legacyVersions]
+  if (!stableVersion(version)) throw Error('Missing or invalid tool version ' + details.id)
   return {
     keywords: [],
     inputFormats: ['Text'],
@@ -43,7 +52,7 @@ export function define(details: Details): Tool {
     status: 'stable',
     fields: [],
     ...details,
-    version: displayVersion,
+    version,
   }
 }
 

@@ -17,6 +17,8 @@ function command(script, args, negative = false) {
 try {
   for (const dir of [
     'package.json',
+    'package-lock.json',
+    'docs/releases/TOOL_VERSIONS.md',
     'src',
     'scripts',
     'sdk',
@@ -66,9 +68,42 @@ try {
   command('scripts/catalog.mjs', ['--write'])
   command('scripts/studio-icons.mjs', [])
   command('scripts/catalog.mjs', [])
+  command('scripts/versions.mjs', [], true)
   tdk(['test', id], true)
   await writeFile(file(path + 'processor.ts'), source)
+  command('scripts/versions.mjs', [
+    '--review',
+    '--change',
+    id + ':new',
+    '--reason',
+    'New text reader. All shared behavior retained.',
+  ])
+  command('scripts/versions.mjs', [])
   tdk(['test', id])
+  await writeFile(file(path + 'processor.ts'), source + '\n// No behavior change.\n')
+  command('scripts/versions.mjs', [], true)
+  command('scripts/versions.mjs', [
+    '--review',
+    '--unchanged',
+    '--reason',
+    'Only a source comment changed. No runtime effect.',
+  ])
+  command('scripts/versions.mjs', [])
+  const official = file('sdk/examples/forge404.clean-list.json')
+  const updated = JSON.parse(await readFile(official, 'utf8'))
+  updated.author = 'Regression test'
+  await writeFile(official, JSON.stringify(updated))
+  const reviewExtension = [
+    '--review',
+    '--unchanged',
+    '--reason',
+    'Extension author update only. Built-in behavior unchanged.',
+  ]
+  command('scripts/versions.mjs', reviewExtension, true)
+  updated.version = '1.0.1'
+  await writeFile(official, JSON.stringify(updated))
+  command('scripts/versions.mjs', reviewExtension)
+  command('scripts/versions.mjs', [])
   const def = 'drafts/example.lines.json'
   plugin(['create', 'example.lines'])
   plugin(['create', 'example.lines'], true)

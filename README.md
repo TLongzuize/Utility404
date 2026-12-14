@@ -15,7 +15,7 @@
 
 **Utility404** is a free, open-source toolbox by **FORGE404 STUDIOS™**. Turn a folder of receipt photos into one PDF, check a download against a checksum or clean up a CSV. Your browser does the work on your device. No account, ads, subscriptions or paid APIs.
 
-> **v1.1.0-r1** · **EVOLUTION · Local release candidate**. The public links above still point to R11. [Release checks](RELEASE_READINESS.md) · [Developer guides](docs/README.md)
+> **v1.1.0-r1** · **EVOLUTION · Local release candidate**. The public links above still point to R11. [Release checks](RELEASE_READINESS.md) · [Developer guides](docs/README.md) · [Individual tool versions](docs/releases/TOOL_VERSIONS.md)
 
 ### What's new
 

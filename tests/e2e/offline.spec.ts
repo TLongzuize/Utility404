@@ -480,10 +480,29 @@ if (baseline)
           })
           .catch(() => {})
       await expect(activate).toBeVisible({ timeout: 15_000 })
+      // Seed the exact legacy preferences at the last old-build boundary.
+      // Reloading the new app must interpret this state before writing it back.
+      const preferences = {
+        theme: 'dark',
+        favorites: ['merge-pdf', 'json-formatter'],
+        recent: ['video-frame', 'json-formatter'],
+        rememberRecent: true,
+        presets: { 'json-formatter': { indent: '4' } },
+      }
+      await privacy.evaluate((data) => {
+        localStorage.setItem('utility404.settings', JSON.stringify(data))
+        localStorage.setItem('utility404.language', 'vi')
+      }, preferences)
       await Promise.all([
         privacy.waitForEvent('framenavigated', { predicate: (frame) => frame === privacy.mainFrame() }),
         activate.click(),
       ])
+      await expect(privacy.locator('html')).toHaveAttribute('lang', 'vi')
+      await expect(privacy.locator('html')).toHaveAttribute('data-theme', 'dark')
+      expect(await privacy.evaluate(() => JSON.parse(localStorage.getItem('utility404.settings')!))).toEqual(
+        preferences,
+      )
+      await privacy.locator('.locale-switch[title=English]').click()
       await expect(privacy.getByText(/foundation tools are ready offline/)).toBeVisible()
       await privacy.goto(`${app}#/privacy`)
       await expect(privacy.getByText(/Saved definitions \(1\)/)).toBeVisible()

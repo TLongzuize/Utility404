@@ -1,0 +1,216 @@
+[
+  {
+    "reason": "R11 and R12 each declared 1.0.0 for the same 121 IDs. Apply R12 behavior once. Search, presentation, lifecycle extraction, workflow editor, new reader callback, formatter and new module dispatch preserve other contracts. Existing non-PDF memory estimates and unrelated archive and CSV operations are unchanged.",
+    "decisions": [
+      {
+        "ids": [
+          "merge-pdf",
+          "split-pdf",
+          "extract-pdf-pages",
+          "remove-pdf-pages",
+          "reorder-pdf-pages"
+        ],
+        "change": "minor",
+        "reason": "R12 adds explicit portable copies with HTTP(S) links. Includes the memory fix.",
+        "files": [
+          "src/tools/pdf-assembly.ts",
+          "src/tools/pdf.ts",
+          "src/engine/memory.ts"
+        ]
+      },
+      {
+        "ids": [
+          "zip-extract"
+        ],
+        "change": "minor",
+        "reason": "R12 adds opt-in Mac metadata filtering and safe flat-name collision handling.",
+        "files": [
+          "src/tools/archives.ts",
+          "src/tools/file-manifests.ts"
+        ]
+      },
+      {
+        "ids": [
+          "csv-to-json"
+        ],
+        "change": "minor",
+        "reason": "R12 adds delimiter selection and header detection. JSON to CSV uses a separate path.",
+        "files": [
+          "src/tools/developer.ts",
+          "src/tools/extra-manifests.ts"
+        ]
+      },
+      {
+        "ids": [
+          "pdf-fill-form"
+        ],
+        "change": "patch",
+        "reason": "R12 corrects Unicode appearance streams and working-set prediction.",
+        "files": [
+          "src/tools/pdf.ts",
+          "src/engine/memory.ts"
+        ]
+      },
+      {
+        "ids": [
+          "image-to-pdf"
+        ],
+        "change": "patch",
+        "reason": "R12 avoids unintended JPEG inflation and checks decoded plus retained images.",
+        "files": [
+          "src/tools/jpeg.ts",
+          "src/tools/pdf.ts",
+          "src/engine/memory.ts"
+        ]
+      },
+      {
+        "ids": [
+          "pdf-metadata"
+        ],
+        "change": "patch",
+        "reason": "R12 corrects the large-file rejection for read-only inspection.",
+        "files": [
+          "src/tools/pdf.ts",
+          "src/engine/memory.ts"
+        ]
+      },
+      {
+        "ids": [
+          "preview-pdf",
+          "pdf-to-image",
+          "pdf-to-text"
+        ],
+        "change": "patch",
+        "reason": "R12 uses the read path estimate and checks retained render buffers when applicable. The new OCR callback is unused here.",
+        "files": [
+          "src/tools/pdf-render.ts",
+          "src/engine/memory.ts"
+        ]
+      },
+      {
+        "ids": [
+          "pdf-edit-metadata",
+          "pdf-watermark",
+          "rotate-pdf",
+          "pdf-page-numbers"
+        ],
+        "change": "patch",
+        "reason": "R12 corrects the working estimate for a single PDF rewrite and checks parsed object counts.",
+        "files": [
+          "src/engine/memory.ts",
+          "src/tools/pdf.ts"
+        ]
+      },
+      {
+        "ids": [
+          "descriptive-stats"
+        ],
+        "change": "new",
+        "reason": "Find a median, range and population standard deviation.",
+        "files": [
+          "src/builtins/descriptive-stats/processor.ts"
+        ]
+      },
+      {
+        "ids": [
+          "docx-text"
+        ],
+        "change": "new",
+        "reason": "Read paragraph text from a Word document.",
+        "files": [
+          "src/builtins/docx-text/processor.ts"
+        ]
+      },
+      {
+        "ids": [
+          "image-ocr"
+        ],
+        "change": "new",
+        "reason": "Recognize printed text in one or more images locally.",
+        "files": [
+          "src/builtins/image-ocr/processor.ts",
+          "src/ocr/recognize.ts"
+        ]
+      },
+      {
+        "ids": [
+          "json-paths"
+        ],
+        "change": "new",
+        "reason": "List RFC 6901 pointers to the leaves of a JSON document.",
+        "files": [
+          "src/builtins/json-paths/processor.ts"
+        ]
+      },
+      {
+        "ids": [
+          "loan-payment"
+        ],
+        "change": "new",
+        "reason": "Estimate fixed monthly payments and total interest.",
+        "files": [
+          "src/builtins/loan-payment/processor.ts"
+        ]
+      },
+      {
+        "ids": [
+          "pdf-inspect"
+        ],
+        "change": "new",
+        "reason": "Inspect page geometry, rotation and annotation counts.",
+        "files": [
+          "src/builtins/pdf-inspect/processor.ts"
+        ]
+      },
+      {
+        "ids": [
+          "pdf-ocr"
+        ],
+        "change": "new",
+        "reason": "Recognize printed text in scanned pages locally.",
+        "files": [
+          "src/builtins/pdf-ocr/processor.ts",
+          "src/ocr/recognize.ts"
+        ]
+      },
+      {
+        "ids": [
+          "slug-maker"
+        ],
+        "change": "new",
+        "reason": "Turn a title into a lowercase URL segment.",
+        "files": [
+          "src/builtins/slug-maker/processor.ts"
+        ]
+      },
+      {
+        "ids": [
+          "word-frequency"
+        ],
+        "change": "new",
+        "reason": "Count repeated words and rank them by frequency.",
+        "files": [
+          "src/builtins/word-frequency/processor.ts"
+        ]
+      }
+    ]
+  },
+  {
+    "reason": "Apply the initial R12 and new module decisions once. Decoupling displayed versions leaves processing unchanged.",
+    "decisions": []
+  },
+  {
+    "reason": "Give the private package-outputs worker job its own explicit version. No public processor change.",
+    "decisions": []
+  },
+  {
+    "reason": "Baseline the four official package definitions independently. No built-in tool or extension behavior has changed.",
+    "reviewedFiles": [
+      "sdk/examples/forge404.agenda.json",
+      "sdk/examples/forge404.clean-list.json",
+      "sdk/examples/forge404.fraction.json",
+      "sdk/examples/forge404.json-lines.json"
+    ],
+    "decisions": []
+  }
+]

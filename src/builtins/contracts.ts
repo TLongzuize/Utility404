@@ -1,10 +1,11 @@
 import type { Category, Field, Tool } from '../engine/types'
-import { categories, define, textInput } from '../tools/manifests'
+import { categories, define, textInput, stableVersion } from '../tools/manifests'
 
 export const toolApi = 1
 export type Translation = [string, string]
 export type ModuleSpec = {
   api: 1
+  version: string
   id: string
   category: Category
   glyph: string
@@ -21,7 +22,12 @@ export type ModuleSpec = {
   workflow?: 'text' | 'file-text'
 }
 export function manifest(s: ModuleSpec): Tool {
-  if (s.api !== toolApi || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s.id) || !/^[A-Z]{1,3}$/.test(s.glyph))
+  if (
+    s.api !== toolApi ||
+    !stableVersion(s.version) ||
+    !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s.id) ||
+    !/^[A-Z]{1,3}$/.test(s.glyph)
+  )
     throw Error('Invalid tool manifest ' + s.id)
   if (
     !Object.hasOwn(categories, s.category) ||
@@ -52,6 +58,7 @@ export function manifest(s: ModuleSpec): Tool {
   }
   return define({
     id: s.id,
+    version: s.version,
     category: s.category,
     name: s.name[0],
     description: s.description[0],

@@ -11,3 +11,9 @@ Processing history includes tool names, times and outcomes. It stays in the curr
 Tool option presets store numeric, checkbox and select settings. Workflow definitions are saved only by an explicit action. Their options can contain free-form text, such as a watermark or filename. The Privacy Center exposes counts and a review link and can delete those definitions independently of settings and saved files. Workflow inputs and results stay in the open workflow unless you export a result or save it to the workspace.
 
 The production service worker caches public same-origin application resources. It only handles known build assets and the scoped app-shell URL. Opening a tool can request its engine code from this host. Reconnection or returning to an older tab can trigger a service worker update check. These requests carry no tool inputs. Optional offline packs use the same host. Clear tool caches through Settings → Advanced settings or follow the storage link from Privacy Center. Browser storage estimates include these origin caches and may include other data on that origin.
+
+## OCR and extensions
+
+Recognition runs in a worker using the site's static WebAssembly and language files. The host can see asset requests, including a language choice. Recognition inputs, results and filenames stay on the device. Select the matching language pack before going offline. Remove cached resources in Settings. Keep originals and check sensitive numbers against the scan.
+
+Extension Center stores approved definitions, enabled state and one rollback copy per ID on this origin. The interpreter reads only text submitted there or shared once from a workflow. It does not grant file or network capabilities. Uninstall each extension in Extension Center to remove its versions. Clearing a resource pack does not remove installed definitions or existing downloads.

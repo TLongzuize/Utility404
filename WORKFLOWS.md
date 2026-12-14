@@ -19,3 +19,9 @@ The version 1 JSON format contains a type, version, name and ordered steps.
 Omitted options use the manifest defaults. Values are strings so they retain the same semantics as interactive settings. Files and input text are supplied at run time. Saved and exported definitions contain step settings, including any text you enter into a setting such as watermark text. Manage saved definitions in the builder.
 
 To add a supported step, register its manifest, document compatible input and output formats, and add it to the allowlist in `src/engine/workflow.ts`. A workflow step must return the expected files or text. Test format transitions, actual batch output, errors and cancellation before exposing it. Import validation accepts only registered IDs and typed options. The format offers no script or command execution.
+
+## EVOLUTION
+
+Search the step list or duplicate a draft or a step before experimenting. Try **Read scans and count words**. The file-to-text contract changes the next input to text. OCR requires its language resources. A second example is Rotate & Flip Image with 90° counterclockwise and PNG, then Image to Text for a clockwise scan. A separate, explicitly approved action may send only the finished text to one enabled extension. JSON cannot store that approval. Disabling or removing the extension leaves the original result intact.
+
+Only built-in major 1 steps are accepted by this adapter. Tool versions are [independent](docs/releases/TOOL_VERSIONS.md). Saved definitions synchronize via storage events while active drafts remain separate. Export workflow JSON to move it between origins. Intermediate files are temporary. On failure correct the step and rerun from the input.

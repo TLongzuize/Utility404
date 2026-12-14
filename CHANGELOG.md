@@ -3,7 +3,9 @@
 ## Recovery · 2026-12-14
 Preserved interrupted EVOLUTION documentation changes, maintenance rehearsal and continuation instructions. No product release.
 
-## 1.1.0 — EVOLUTION (local candidate)
+## 1.1.0 — EVOLUTION (local candidate v1.1.0-r1)
+- Review tool versions independently of the web app. Retain 104 existing versions, apply 10 compatible fixes and 7 minor improvements once, and initialize nine new IDs at 1.0.0. See [inventory](docs/releases/TOOL_VERSIONS.md).
+- Test private ZIP initialization, developer rehearsal, standalone SDK packages, large PDF downloads, OCR orientation, and release metadata. Include explicit version review in CI.
 - Preserved the R11 catalog and incorporated the R12 reliability changes.
 - Added nine tools covering OCR, DOCX paragraphs, PDF page inspection, data, text and calculations.
 - Added local text extensions, tool scaffolding, bilingual search improvements, draft duplication and workspace filtering. Executable third-party plugins remain unsupported.

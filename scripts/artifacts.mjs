@@ -47,7 +47,13 @@ try {
   execFileSync('npm', ['run', 'build'], { cwd: checkout, stdio: 'inherit' })
   const dist = join(checkout, 'dist')
   const productionFiles = await inventory(dist)
+  const { versions, contracts, official } = JSON.parse(
+    await readFile(join(checkout, 'catalog/versions.lock.json'), 'utf8'),
+  )
   const build = {
+    toolVersions: versions,
+    contracts,
+    extensions: official,
     version,
     tag,
     commit,
