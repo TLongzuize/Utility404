@@ -212,5 +212,36 @@
       "sdk/examples/forge404.json-lines.json"
     ],
     "decisions": []
+  },
+  {
+    "reason": "Fix exact video seeks when a compositor tick straddles the playhead change. Video metadata does not seek or draw.",
+    "reviewedFiles": [
+      "catalog/contracts.json",
+      "src/tools/video.ts"
+    ],
+    "decisions": [
+      {
+        "ids": [
+          "video-frame"
+        ],
+        "change": "patch",
+        "reason": "Fix exact video seeks when a compositor tick straddles the playhead change. Video metadata does not seek or draw.",
+        "files": [
+          "catalog/contracts.json",
+          "src/tools/video.ts"
+        ]
+      },
+      {
+        "ids": [
+          "video-thumbnails"
+        ],
+        "change": "patch",
+        "reason": "Fix exact video seeks when a compositor tick straddles the playhead change. Video metadata does not seek or draw.",
+        "files": [
+          "catalog/contracts.json",
+          "src/tools/video.ts"
+        ]
+      }
+    ]
   }
 ]

@@ -68,12 +68,16 @@ Không có biến UTILITY404_UPGRADE_FROM thì Playwright không đăng ký ca n
 ```sh
 UTILITY404_UPGRADE_FROM="$PWD/release/evo/r11" npm run test:e2e -- --workers=2
 UTILITY404_UPGRADE_FROM="$PWD/release/evo/from12" npm run test:e2e -- -g 'Packed PWA upgrade'
-npm run test:e2e -- --project=webkit -g 'R3-01 red-blue-vfr'
+npm run test:e2e -- -g 'EVO-006|late duplicate presentation'
+npm run test:e2e -- --project=firefox -g 'R2-01 red-blue-1fps' --repeat-each=20 --workers=2
+npm run test:e2e -- --project=webkit -g 'R3-01 red-blue-vfr' --repeat-each=20 --workers=2
 npm run test:e2e -- -g 'R2-03 exact CSV'
 npm run test:e2e -- -g 'R2-02'
 ```
 
 Kiểm PNG đỏ tại 0,75 giây, xanh tại 1,10 giây, các ô contact sheet và hủy. Kiểm CSV tải xuống giữ 1e-400, 9007199254740993, số âm, số thập phân và bảo vệ chuỗi nhiều dòng. Kiểm xóa giữa hai thẻ không hồi sinh bản đã xóa, hai lần lưu giữ cả hai. Nâng cấp phải chạy lại workflow đã lưu, giữ đúng byte Workspace, đổi cache, xử lý offline và cài lại PDF. Ghi rõ từng kết quả.
+
+Khi xem ZIP bằng chứng, dùng close/post/browser.log, upgrade12.log, webkit-vfr.log, video-preview.log, catalog.json và gates.json. Log Firefox sau sửa là close/firefox-after.log. Các log trong base, r12 và những lần chẩn đoán cũ có cả lỗi đã khắc phục. Đừng cộng chúng vào kết quả của ứng viên.
 
 ## Gói và quyền
 

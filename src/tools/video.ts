@@ -118,6 +118,35 @@ async function seekFrame(video: HTMLVideoElement, time: number, previousFrame: n
   return previousFrame
 }
 
+// A compositor tick can precede a rounded performance.now() even when the
+// decoder produced a new sample. Only accept a straddling display interval
+// if the media timestamp matches this exact seek. finish() separately
+// requires seeked, current data and the matching playhead.
+export function freshPresentation(
+  sample: Pick<
+    VideoFrameCallbackMetadata,
+    'presentedFrames' | 'mediaTime' | 'presentationTime' | 'expectedDisplayTime'
+  >,
+  previousFrame: number,
+  started: number,
+  position?: number,
+) {
+  if (
+    !Number.isFinite(sample.mediaTime) ||
+    !Number.isFinite(sample.presentedFrames) ||
+    sample.presentedFrames <= previousFrame
+  )
+    return false
+  if (position === undefined) return true
+  if (!Number.isFinite(sample.presentationTime)) return false
+  return (
+    sample.presentationTime >= started ||
+    (Number.isFinite(sample.expectedDisplayTime) &&
+      sample.expectedDisplayTime >= started &&
+      Math.abs(sample.mediaTime - position) <= 0.0001)
+  )
+}
+
 function waitForPresentation(
   video: HTMLVideoElement,
   {
@@ -176,12 +205,7 @@ function waitForPresentation(
     const observe: VideoFrameRequestCallback = (_, metadata) => {
       // An initial or previously presented frame can report a fresh wall-clock
       // time. Count only newer frames, and wait for the matching seek to finish.
-      if (
-        metadata.presentedFrames > previousFrame &&
-        Number.isFinite(metadata.mediaTime) &&
-        (position === undefined || metadata.presentationTime >= started)
-      )
-        presentation = metadata
+      if (freshPresentation(metadata, previousFrame, started, position)) presentation = metadata
       frame = video.requestVideoFrameCallback(observe)
       finish()
     }

@@ -350,3 +350,39 @@ test('R3-01 a late duplicate presentation cannot confirm a seek, and cancel remo
   await expect(page.getByRole('alert')).toContainText('could not confirm a frame')
   await expect(page.getByRole('button', { name: 'Download audit-red-blue-frame.png' })).toHaveCount(0)
 })
+
+test('EVO-006 exact new sample survives a compositor tick just before the seek clock', async ({ page }) => {
+  await page.addInitScript(() => {
+    const request = HTMLVideoElement.prototype.requestVideoFrameCallback
+    const clock = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime')!
+    const started = new WeakMap<HTMLVideoElement, number>()
+    Object.defineProperty(HTMLVideoElement.prototype, 'currentTime', {
+      ...clock,
+      set(this: HTMLVideoElement, time: number) {
+        started.set(this, performance.now())
+        clock.set!.call(this, time)
+      },
+    })
+    HTMLVideoElement.prototype.requestVideoFrameCallback = function (cb) {
+      return request.call(this, (now, m) => {
+        const begin = started.get(this)
+        if (begin !== undefined && m.mediaTime === 1) {
+          document.documentElement.dataset.auditTick = 'observed'
+          cb(now, { ...m, presentationTime: begin - 0.34, expectedDisplayTime: begin + 16.34 })
+        } else cb(now, m)
+      })
+    }
+  })
+  await page.goto('/#/tool/video-frame')
+  await page.getByLabel('Choose files', { exact: true }).setInputFiles({
+    name: 'tick.webm',
+    mimeType: 'video/webm',
+    buffer: await readFile(new URL('../fixtures/red-blue-1fps.webm', import.meta.url)),
+  })
+  await page.getByLabel('Frame time (seconds)').fill('1')
+  await page.getByRole('button', { name: 'Run tool' }).click()
+  const image = await readVideoPng(page, 'tick-frame.png', [[32, 24]])
+  await expect(page.locator('html')).toHaveAttribute('data-audit-tick', 'observed')
+  expectVideoColor(image.pixels[0], 'blue')
+  await expect(page.locator('.frame-decoder')).toHaveCount(0)
+})

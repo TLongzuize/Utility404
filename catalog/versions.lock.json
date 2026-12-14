@@ -58,8 +58,8 @@
     "audio-silence": "1.0.0",
     "audio-channels": "1.0.0",
     "video-metadata": "1.0.0",
-    "video-frame": "1.0.0",
-    "video-thumbnails": "1.0.0",
+    "video-frame": "1.0.1",
+    "video-thumbnails": "1.0.1",
     "zip-create": "1.0.0",
     "zip-view": "1.0.0",
     "zip-extract": "1.1.0",
@@ -153,13 +153,13 @@
       "modules": "1.0.0",
       "ocr": "1.0.0",
       "pdf": "1.1.0",
-      "video": "1.0.0"
+      "video": "1.0.1"
     },
     "ocrCore": "6.1.2"
   },
-  "reviewDigest": "ee9f4f8ab8678f819dc0cedba7b5e68904a892f434894dbaa11ab4b5c8b00af5",
+  "reviewDigest": "056daad4cd5b39d3de87d82d7d85e543f43823505ccd03d1a22a6bca5ef5e671",
   "sources": {
-    "catalog/contracts.json": "0e2228f48cbb97e27e0d1e8b3a3918a6b47a3c1b4da523a3bd3f9ea125979c28",
+    "catalog/contracts.json": "9c4b3217f3e4f5a5eac86b64229954fd2aedd4eed31885f4633bd44db45c5498",
     "package-lock.json": "d254decbc58b2b3d2aec7443960f31697525a443e800ea923a524a00e01d6055",
     "scripts/service-worker.js": "0c452fc5f1f60b8c0f6a83dcdf8785178e44cc9cc5bcb4599d23bd10f27e3880",
     "sdk/examples/forge404.agenda.json": "58088c372a8d4a8d5befb31a5340f30e5c3c0d2fa6c784a66b72b43c02945413",
@@ -269,7 +269,7 @@
     "src/tools/pdf.ts": "ee8c8e8cfe5f0068f17c7d3dfebfbf3d492b2733bd8f02ae4218ccb7debd46b1",
     "src/tools/registry.ts": "513a115484fe5c20c14a3ed222686192f6930cf9612e379a0824d6e1f880a57a",
     "src/tools/text-extras.ts": "84676521efc0459bf97785ff8012ed820b8a7a9bb35b47756a2a418e253dbf94",
-    "src/tools/video.ts": "b7dc22f6d4a997450c992a1988cfe8ad3b8585ddfda847f61a0f2e0ab9c74682",
+    "src/tools/video.ts": "9bf3d7c668228bb30715a1b9e84c8e9a58810c83709013575e17a0e443e1a40d",
     "src/tools/words.ts": "b5cba1133de60b70815ff3664a827b9d4db845a569fa64d3eff28edf530314a5",
     "src/version.ts": "2edb107797d40cccce5a5632712c15668adc807b9d46b17358876aaaea30cccb"
   }
