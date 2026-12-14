@@ -4,7 +4,7 @@
 
 R6 dùng mã công cụ để chọn cùng một biểu tượng trên trang chủ, danh mục, kết quả tìm kiếm, danh sách yêu thích, mục gần đây, trang công cụ, quy trình và không gian làm việc. Mười nhóm có hình dáng và bảng màu riêng. Trong từng nhóm, dấu hiệu ở giữa mô tả tác vụ cụ thể. Tám mục điều hướng cũng dùng hình pixel. Các nút thao tác nhỏ dùng màu chữ của nút để giữ độ tương phản khi đổi giao diện.
 
-Một tệp SVG nội bộ chứa 139 biểu tượng. Khi kiểm trên Chromium, cả 121 công cụ đều có hình vẽ khác nhau trong mỗi chế độ sáng và tối. Tệp SVG tăng từ 1.059 lên 7.357 byte khi nén gzip. Gỡ Lucide giúp phần JavaScript khởi động giảm 4.944 byte khi nén gzip. Các số liệu từ phần tiếp theo ghi lại lần đối chiếu R4 với R5. Kết quả kiểm tra R6 có trong [trạng thái dự án](PROJECT_STATUS.md).
+Một tệp SVG nội bộ chứa 139 biểu tượng. Khi kiểm trên Chromium, cả 121 công cụ đều có hình vẽ khác nhau trong mỗi chế độ sáng và tối. Tệp SVG tăng từ 1.059 lên 7.357 byte khi nén gzip. Gỡ Lucide giúp phần JavaScript khởi động giảm 4.944 byte khi nén gzip. Các số liệu từ phần tiếp theo ghi lại lần đối chiếu R4 với R5. Kết quả kiểm tra R6 có trong [trạng thái dự án](../../PROJECT_STATUS.md).
 
 ## Mốc đối chiếu
 
@@ -75,7 +75,7 @@ D  Dây chuyền · xanh kỹ thuật, sơ đồ nối, bắt đầu bằng tệ
 
 ## Cách đọc bằng chứng
 
-Ảnh chụp từ Chromium ở đầu mỗi trang, đã đợi phông chữ và ảnh. Cặp ảnh dùng cùng cấu hình và chặn service worker để không lệ thuộc trạng thái cài. Vì vậy ảnh màn công cụ có thể báo chưa rõ khả năng ngoại tuyến. Kiểm ngoại tuyến riêng dùng service worker đang hoạt động, tắt mạng thật trong browser context và tải lại. Mở `compare.html` trong thư mục ảnh để xem từng cặp hoặc xem tài liệu PDF 16 trang. Xem [hướng dẫn kiểm lại](HANDOFF.md) để tái tạo các phép đo.
+Ảnh chụp từ Chromium ở đầu mỗi trang, đã đợi phông chữ và ảnh. Cặp ảnh dùng cùng cấu hình và chặn service worker để không lệ thuộc trạng thái cài. Vì vậy ảnh màn công cụ có thể báo chưa rõ khả năng ngoại tuyến. Kiểm ngoại tuyến riêng dùng service worker đang hoạt động, tắt mạng thật trong browser context và tải lại. Mở `compare.html` trong thư mục ảnh để xem từng cặp hoặc xem tài liệu PDF 16 trang. Xem [hướng dẫn kiểm lại](../../HANDOFF.md) để tái tạo các phép đo.
 
 Bộ đo mở rộng gồm 15 đường dẫn, 24 kích thước từ 280 đến 2560 CSS px và sáu cấu hình bổ sung, cho cả EN sáng và VI tối. Thử khung ngang, khung thấp 360×280, chia đôi cửa sổ, tăng chữ gốc 200%, forced colors và giả lập khoảng chừa màn hình bằng biến CSS. Chỉ bộ đo hình học cho phép chèn CSS thử nghiệm. Axe, ứng dụng và E2E dùng CSP bình thường. Kiểm bàn phím gồm skip link, thứ tự Tab, xác nhận và hủy thao tác, trả focus, tìm kiếm trong hộp thoại 320×310. Axe chỉ quét nhóm quy tắc WCAG 2 A, 2 AA, 2.1 AA và 2.2 AA đã chọn. Kết quả chỉ áp dụng cho màn hình và trạng thái đã chạy.
 

@@ -1,6 +1,6 @@
 # Phiếu duyệt Utility404 Studio R8 · 13/12/2026
 
-**CONDITIONAL GO** cho `v1.0.0-r8` tại `12148cccf4c9afbd85af65947a32fde7993e938c`. Giữ phát hành công khai ở trạng thái chờ. Chủ dự án cần chốt tên Utility404, duyệt kết quả kiểm thực địa và cho phép cụ thể việc publish hoặc deploy. Xem [trạng thái hiện tại](PROJECT_STATUS.md) và [hướng dẫn chạy lại](HANDOFF.md).
+**CONDITIONAL GO** cho `v1.0.0-r8` tại `12148cccf4c9afbd85af65947a32fde7993e938c`. Giữ phát hành công khai ở trạng thái chờ. Chủ dự án cần chốt tên Utility404, duyệt kết quả kiểm thực địa và cho phép cụ thể việc publish hoặc deploy. Xem [trạng thái hiện tại](../../PROJECT_STATUS.md) và [hướng dẫn chạy lại](../../HANDOFF.md).
 
 ## Phạm vi
 
@@ -21,7 +21,7 @@
 
 Node 24.22.3, npm 11.19.1, Linux. Cloud dùng thư viện WebKit bổ sung trong cache Playwright và `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1`. Cả ba engine phải thực sự khởi chạy. npm cảnh báo về chính sách postinstall có điều kiện của ExifReader. Cài đặt sạch, lint, typecheck, build và 108/108 test Vitest trên 10 tệp đạt. `npm audit --omit=dev --audit-level=high` báo 0 lỗ hổng đã biết.
 
-Lệnh chính là `npm run test:e2e -- --workers=3 --reporter=line,json` với FROM và TO trỏ vào hai thư mục vừa giải nén theo [HANDOFF.md](HANDOFF.md). Bộ E2E đạt 244/244, không chạy lại. Bốn ca nâng cấp đã nằm trong tổng này.
+Lệnh chính là `npm run test:e2e -- --workers=3 --reporter=line,json` với FROM và TO trỏ vào hai thư mục vừa giải nén theo [HANDOFF.md](../../HANDOFF.md). Bộ E2E đạt 244/244, không chạy lại. Bốn ca nâng cấp đã nằm trong tổng này.
 
 | Playwright | Đạt | Lỗi | Bỏ qua | R7 → R8 | RGBA tại 0,75 giây trên PNG VFR |
 | --- | ---: | ---: | ---: | --- | --- |
@@ -41,7 +41,7 @@ Bộ bàn giao có `release/closeout-r8/evidence/`. Xem `run.log`, `r8-checks.lo
 
 | Trạng thái | Đầu vào còn thiếu | Cách đóng |
 | --- | --- | --- |
-| PENDING · tên và phê duyệt | Quyết định tên Utility404 và sự đồng ý công khai của chủ dự án | Ghi phạm vi duyệt và commit. Xem [release readiness](RELEASE_READINESS.md) về rủi ro trùng tên. |
+| PENDING · tên và phê duyệt | Quyết định tên Utility404 và sự đồng ý công khai của chủ dự án | Ghi phạm vi duyệt và commit. Xem [release readiness](../../RELEASE_READINESS.md) về rủi ro trùng tên. |
 | PENDING · HTTPS | URL thật gồm tiền tố dự án, quyền kiểm và cách chuyển R7 sang R8 được phép trên cùng origin và scope | Xác minh HTML, JS/CSS đúng MIME và byte, icon, manifest, sw.js, scope và header. Lưu workflow và tệp mẫu ở R7. Nâng cấp, kiểm cache cũ biến mất, cài PWA, tải lại tệp khớp byte và chạy offline. Cài lại pack rồi thử PDF offline. Chỉ kiểm trên đường dẫn được duyệt. |
 | PENDING · iPhone | iPhone thật có Safari và quyền chạy fixture | Mở Video Frame, chọn `tests/fixtures/red-blue-vfr.mp4`. Lặp tại 0,75 giây, lưu PNG và kiểm pixel (32,24) đỏ. Thử sát biên 1 giây, ghi model, iOS, số lượt và kết quả. |
 | PENDING · Android | Máy Android thật có trình duyệt hỗ trợ cài PWA | Cài từ HTTPS, lưu workflow và tệp, cài pack, tắt mạng, đóng và mở lại, chạy workflow, render PDF và tải tệp. |

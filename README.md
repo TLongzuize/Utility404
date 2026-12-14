@@ -302,7 +302,7 @@ Serve the **contents** of `dist/` or the extracted Web/PWA package over HTTPS. R
 
 ## Development
 
-The React and TypeScript interface uses Vite. The [registry](src/tools/registry.ts) lists tool manifests. Workers run expensive operations where browser APIs allow. See [architecture](ARCHITECTURE.md) and the [design review](DESIGN_REVIEW.md).
+The React and TypeScript interface uses Vite. The [registry](src/tools/registry.ts) lists tool manifests. Workers run expensive operations where browser APIs allow. See [architecture](ARCHITECTURE.md) and the [design review](docs/archive/DESIGN_REVIEW.md).
 
 After `npm ci`, run the following checks from the project root.
 

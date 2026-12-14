@@ -1,0 +1,15 @@
+# Extension threat model
+
+Community files, package labels, local storage and workflow JSON are untrusted. The trusted computing base includes this host build, its origin, SDK validator, interpreter and service worker. Trust requires a secure delivery channel. The official badge requires a digest equal to a bundled example. Anyone can copy a name, change a definition and recalculate its digest.
+
+## Data flow and controls
+
+- The file picker rejects oversize input before reading. Compact JSON has a closed schema. No archive decompression, nested path, HTML, SVG, imported JS, Wasm or credentials are passed to it. All matches use text rendering in React.
+- The install screen lists both permitted operations and the exact transformation sequence. Local approval stores the active and one rollback copy under utility404.extension.v1 plus the namespaced ID. Installation checks the current value again before replacing it. Browser storage provides a single atomic setItem. Competing tabs have no cross-process transaction lock. A simultaneous write can still win a race. Review the visible version after concurrent changes.
+- The host rechecks the active digest and enabled flag before and after execution. A storage event cancels a job and clears its panel. Workflow JSON cannot name external steps. An optional text handoff requires a fresh user action and never changes the original result.
+- A dedicated, short-lived trusted worker verifies the package again. It accepts a single text input and returns one response. Output is bounded to 1,048,576 UTF-16 units, with at most 50,000 lines for line operations. The host checks the estimated footprint and terminates after 5 seconds, abort, protocol failure or completion. These are defensive limits for untrusted definitions. No hostile code can run in the interpreter. Worker lifetime does not isolate the origin or guarantee a hard memory ceiling.
+- The sdk and extension tests cover malformed envelopes, integrity, permissions, labels, false API versions, attempted extra fields, line and output expansion, worker timeouts, abort, quota failure, cross-tab revocation, update and rollback. See tests/integration/sdk.test.ts and tests/e2e/evolution.spec.ts. A network observer checks the tested flows. It cannot prove all browser paths or host integrity.
+
+## Executable extensions are disabled
+
+A same-origin Worker could request storage and network resources. A sandboxed frame without same-origin rights still needs navigation and network controls, independent CSP, an authenticated message port and replay protection. A Wasm host would need a closed import table, bounded memory, execution metering, cancellation and a reliable trusted loader. GitHub Pages cannot supply every desired response header. No executable loader, capability token protocol or isolated origin has been implemented. Reject such packages on every host. Reconsider only after a separate multi-browser review, including offline behavior, origin separation, denial of network and navigation, hostile output and termination. No permission is inferred from package metadata alone.

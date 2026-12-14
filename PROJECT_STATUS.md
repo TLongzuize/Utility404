@@ -2,6 +2,8 @@
 
 ## Bắt đầu từ đây
 
+**14/12/2026 · Recovery**. evolution/platform, cha 3a63451a30efab98ad8c5cd627047d9862a99863. Giữ các thay đổi trong docs, README, CHANGELOG, RELEASE_READINESS và scripts/check-maintenance.mjs. git fsck, git ls-remote và sha256sum -c đạt cho 10/10 ZIP R11 và R12. Không có tiến trình kiểm thử còn chạy. Log cũ release/evo/rc/browser.log dừng ở 192 ca đạt, thiếu kết luận. Phiên phục hồi chưa chạy lại E2E. Xem HANDOFF.md. Bước kế tiếp là kiểm phiên bản riêng cho từng công cụ và toàn bộ ma trận. Không phát hành.
+
 **13/12/2026 · evolution/platform · Đang kiểm EVOLUTION**. Giữ R11 d3fb0b1 và ứng viên R12 5931e0c. Thêm src/builtins, src/extensions, src/ocr, sdk, catalog, giao diện và CI. npm ci, format:check, lint, typecheck, build và audit đạt. npm test 129/129. Chromium thử bốn ca mới 4/4 và danh mục ngoại tuyến 130/130, 133 tệp. Sửa bước nạp JSON của Playwright. Kiểm ma trận, layout, nâng cấp, giấy phép và đóng gói còn mở. Bằng chứng cục bộ tại release/evo/final. Chưa phát hành.
 
 **13/12/2026 · R12 cục bộ** · Nhánh evolution/reliability từ d3fb0b1. Xem R12_REVIEW.md. Không đẩy mã hoặc phát hành. Thư mục release/evo/base chứa số liệu gốc, release/evo/r12 chứa kiểm tra ứng viên. Tiếp theo xác minh gói và chuyển sang EVOLUTION.
@@ -37,7 +39,7 @@
 | Ưu tiên | Đầu vào và tệp | Kết quả cần ghi | Kiểm nhanh |
 | --- | --- | --- | --- |
 | 1 | Chủ dự án chốt tên và cho phép kiểm đúng URL HTTPS, xem `RELEASE_READINESS.md`, `.github/workflows/pages.yml` | Xác nhận tên, phạm vi, quyền truy cập và URL gồm tiền tố dự án. Giữ phát hành ở trạng thái chờ duyệt | `git rev-parse 'v1.0.0-r9^{commit}'` hoặc xem mục nhận diện ZIP |
-| 2 | URL đã duyệt và hai phiên bản trên cùng đường dẫn, `SELF_HOSTING.md`, `scripts/service-worker.js` | Asset, scope, cập nhật cache, tải tệp, PWA và offline đạt theo [phiếu kiểm](R8_REVIEW.md) | `curl -fsSI "${BASE%/}/sw.js"` sau khi đặt BASE |
+| 2 | URL đã duyệt và hai phiên bản trên cùng đường dẫn, `SELF_HOSTING.md`, `scripts/service-worker.js` | Asset, scope, cập nhật cache, tải tệp, PWA và offline đạt theo [phiếu kiểm](docs/archive/R8_REVIEW.md) | `curl -fsSI "${BASE%/}/sw.js"` sau khi đặt BASE |
 | 3 | iPhone và Android thật, `tests/fixtures/red-blue-vfr.mp4`, `tests/e2e/offline.spec.ts` | PNG ở 0,75 giây đỏ trên Safari. Android cài, mở lại và xử lý ngoại tuyến được | `npm run test:e2e -- --project=webkit -g red-blue-vfr` |
 | 4 | Trình đọc màn hình thật, `tests/e2e/accessibility.spec.ts`, `src/components/` | Ghi thiết bị, trình đọc, thứ tự focus, nhãn, lỗi và kết quả được đọc | `npm run test:e2e -- --project=chromium -g 'selected axe'` |
 
@@ -45,13 +47,13 @@
 
 `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` đạt. `npm test` đạt 109/109. `npm run test:e2e -- --workers=3 --reporter=line,json` với FROM là Web/PWA R8 giải nén đạt 252/252, 63 trên mỗi Chromium, Pixel 7 giả lập, Firefox và WebKit. Không lỗi, không bỏ qua hay chạy lại. `node scripts/verify-catalog.mjs release/r9-check/catalog.json dist chromium --offline` đạt 121/121 mẫu, 124 tệp. Còn PENDING các mục 1–4 và quyền công khai. Việc tiếp theo là xác nhận tên và URL được phép kiểm.
 
-**Bằng chứng R9** · Test nằm trong repo. Kết quả phiên này nằm ở `release/r9-check/`. Các ZIP và SHA-256 nằm ngoài Git trong `release/v1.0.0-r9/`. Dùng cặp R8 → R9 để thử cập nhật. Xem [phiếu R8](R8_REVIEW.md) cho các yêu cầu thực địa còn mở.
+**Bằng chứng R9** · Test nằm trong repo. Kết quả phiên này nằm ở `release/r9-check/`. Các ZIP và SHA-256 nằm ngoài Git trong `release/v1.0.0-r9/`. Dùng cặp R8 → R9 để thử cập nhật. Xem [phiếu R8](docs/archive/R8_REVIEW.md) cho các yêu cầu thực địa còn mở.
 
 ## Lịch sử bàn giao R8 · 12148cccf4c9afbd85af65947a32fde7993e938c
 
-**Bằng chứng** trong repo gồm [R8_REVIEW.md](R8_REVIEW.md), test và fixture. ZIP bàn giao có hướng dẫn này. ZIP nguồn gốc R8 giữ tài liệu tại thời điểm đóng gói. Bên ngoài Git có năm ZIP, `SHA256SUMS`, `RELEASE.json`, `VERIFICATION.json` trong `release/v1.0.0-r8/` và log phiên duyệt trong `release/closeout-r8/evidence/`. Chỉ chủ dự án được chốt tên và duyệt công khai.
+**Bằng chứng** trong repo gồm [R8_REVIEW.md](docs/archive/R8_REVIEW.md), test và fixture. ZIP bàn giao có hướng dẫn này. ZIP nguồn gốc R8 giữ tài liệu tại thời điểm đóng gói. Bên ngoài Git có năm ZIP, `SHA256SUMS`, `RELEASE.json`, `VERIFICATION.json` trong `release/v1.0.0-r8/` và log phiên duyệt trong `release/closeout-r8/evidence/`. Chỉ chủ dự án được chốt tên và duyệt công khai.
 
-**Phiên 13/12/2026** · Chỉ cập nhật AGENTS, PROJECT_STATUS, HANDOFF, R8_REVIEW, RELEASE_READINESS và CHANGELOG. Trên nguồn R8 gốc, `npm ci`, lint, typecheck, build và verifier đạt. `npm test` đạt 108/108, `npm run test:e2e` đạt 244/244 gồm bốn nâng cấp từ R7, Chromium offline đạt 121/121 mẫu. Không lỗi hoặc bỏ qua. Xem [lệnh và log](R8_REVIEW.md). Đã chạy thử từ thư mục không có Git. Bước tiếp theo là mục 1, còn thiếu xác nhận tên, URL và quyền kiểm. Mục 5 chỉ là backlog, chưa được yêu cầu sửa.
+**Phiên 13/12/2026** · Chỉ cập nhật AGENTS, PROJECT_STATUS, HANDOFF, R8_REVIEW, RELEASE_READINESS và CHANGELOG. Trên nguồn R8 gốc, `npm ci`, lint, typecheck, build và verifier đạt. `npm test` đạt 108/108, `npm run test:e2e` đạt 244/244 gồm bốn nâng cấp từ R7, Chromium offline đạt 121/121 mẫu. Không lỗi hoặc bỏ qua. Xem [lệnh và log](docs/archive/R8_REVIEW.md). Đã chạy thử từ thư mục không có Git. Bước tiếp theo là mục 1, còn thiếu xác nhận tên, URL và quyền kiểm. Mục 5 chỉ là backlog, chưa được yêu cầu sửa.
 
 ## v1.0.0-r8 — Stable candidate, local verification
 
@@ -92,7 +94,7 @@ PENDING — physical devices, native assistive technology, final HTTPS origin, n
 
 ## v1.0.0-r5 — Utility404 Studio, private design review
 
-The local branch `redesign/utility404-studio` starts at the unchanged R4 tag `f95aaf3d8d23500e597659d8dccafcbe784bbdab`. Resolve this review with `git rev-parse 'v1.0.0-r5^{commit}'`. The app and all 121 tools display 1.0.0. [Design review](DESIGN_REVIEW.md) records the four alternatives, selected design, iteration history, performance, compatibility and limitations. [Handoff](HANDOFF.md) gives the reproduction commands.
+The local branch `redesign/utility404-studio` starts at the unchanged R4 tag `f95aaf3d8d23500e597659d8dccafcbe784bbdab`. Resolve this review with `git rev-parse 'v1.0.0-r5^{commit}'`. The app and all 121 tools display 1.0.0. [Design review](docs/archive/DESIGN_REVIEW.md) records the four alternatives, selected design, iteration history, performance, compatibility and limitations. [Handoff](HANDOFF.md) gives the reproduction commands.
 
 Clean install, lint, TypeScript, production build, 107 tests across 10 Vitest files and 220 browser tests passed. Each of Chromium, emulated Pixel 7, Firefox and WebKit passed 55 cases with zero failures and skips. R4 ZIP to Studio dist upgrade passed on all four. The separate WebKit MP4 VFR check passed 20 consecutive runs. Both layout suites passed (160 and 900 cases), plus 242 catalog route checks and 32 axe scans with no automatic violations. npm audit returned zero known vulnerabilities. Evidence, including the post-tag ZIP upgrade replay, is stored separately under `release/studio-review/`. The packaging script generates the five archives and provenance in `release/v1.0.0-r5/`.
 

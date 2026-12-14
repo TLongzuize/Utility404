@@ -302,7 +302,7 @@ sha256sum -c SHA256SUMS
 
 ## Phát triển
 
-Giao diện dùng React, TypeScript và Vite. [Danh mục trong mã nguồn](src/tools/registry.ts) tập hợp khai báo công cụ. Các tác vụ nặng chạy trong worker khi API trình duyệt cho phép. Xem [kiến trúc](ARCHITECTURE.md) và [đánh giá thiết kế](DESIGN_REVIEW.md).
+Giao diện dùng React, TypeScript và Vite. [Danh mục trong mã nguồn](src/tools/registry.ts) tập hợp khai báo công cụ. Các tác vụ nặng chạy trong worker khi API trình duyệt cho phép. Xem [kiến trúc](ARCHITECTURE.md) và [đánh giá thiết kế](docs/archive/DESIGN_REVIEW.md).
 
 Sau `npm ci`, chạy các lệnh kiểm tra sau từ thư mục gốc dự án.
 

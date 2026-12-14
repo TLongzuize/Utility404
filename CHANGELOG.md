@@ -1,5 +1,8 @@
 # Changelog
 
+## Recovery · 2026-12-14
+Preserved interrupted EVOLUTION documentation changes, maintenance rehearsal and continuation instructions. No product release.
+
 ## 1.1.0 — EVOLUTION (local candidate)
 - Preserved the R11 catalog and incorporated the R12 reliability changes.
 - Added nine tools covering OCR, DOCX paragraphs, PDF page inspection, data, text and calculations.
@@ -30,7 +33,7 @@
 
 ## 2026-12-13 — R8 verification and maintainer handoff
 
-- Documented the original R8 packages, offline and upgrade checks, release conditions and short regression commands. See [R8 review](R8_REVIEW.md).
+- Documented the original R8 packages, offline and upgrade checks, release conditions and short regression commands. See [R8 review](docs/archive/R8_REVIEW.md).
 - Added a starting point for maintainers with a small context window. The handoff changes Markdown only. Existing tags and original archives remain intact.
 
 ## v1.0.0-r8 — Local stable candidate
@@ -60,7 +63,7 @@
 - Introduce an original day and night landscape, eight quick actions, responsive navigation and local search across English and Vietnamese tool names. Filtered links retain the search query.
 - Give tool inputs and results a clear order. Show batch and workspace selection status, handle denied persistent storage, link to offline packs and simplify editing and reviewing workflow steps.
 - Restore focus after confirmation, increase checkbox target size, support narrow layouts with enlarged text and serve SVG symbols correctly offline.
-- Add real download, keyboard, storage and offline browser regressions, catalog translation coverage and reproducible layout, screenshot and performance checks. See [design review](DESIGN_REVIEW.md).
+- Add real download, keyboard, storage and offline browser regressions, catalog translation coverage and reproducible layout, screenshot and performance checks. See [design review](docs/archive/DESIGN_REVIEW.md).
 
 ## v1.0.0-r4 — Release closeout candidate
 

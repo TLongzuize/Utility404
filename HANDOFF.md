@@ -1,5 +1,12 @@
 # Maintainer handoff
 
+## Phục hồi ngày 14/12/2026
+Đây là checkpoint lưu tiến độ. Bản trước khi gián đoạn là 3a63451, nhánh evolution/platform. Dùng Node 24. Các tệp đính kèm riêng, node_modules và release không thuộc mã nguồn.
+1. Kiểm `sha256sum -c SHA256SUMS` cạnh history.bundle. Dùng `git clone -b evolution/platform history.bundle utility404` vào thư mục mới, rồi `cd utility404`, `git fsck --full` và đối chiếu `git rev-parse HEAD` với COMMIT. Nếu chỉ có source.zip, giải nén, vào Utility404 và xem commit bằng `unzip -z ../source.zip`.
+2. Giữ v1.0.0-r11 d3fb0b1 và v1.0.0-r12 5931e0c. Tag v1.1.0 cũ thuộc lịch sử khác. Không ghi đè. Không dùng tag cũ để đóng gói. Không tự đẩy nhánh mới, tag, deploy hoặc phát hành.
+3. Kiểm lại `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`, `npm run catalog:verify`. Cài trình duyệt qua `npx playwright install --with-deps chromium firefox webkit` nếu thiếu. Đặt UTILITY404_UPGRADE_FROM trỏ tới thư mục Web/PWA đã giải nén của R11 rồi R12. Chạy `npm run test:e2e -- -g 'Packed PWA upgrade'` cho từng bản. Log cũ dở dang không xác nhận ma trận đạt.
+4. Đối chiếu phiên bản công cụ trong src/tools/manifests.ts và src/builtins/contracts.ts với R11 và R12. Bỏ liên kết tự động phiên bản ứng dụng. Kiểm lại `node scripts/check-maintenance.mjs`, SDK và gói độc lập. Hoàn thiện tài liệu trước khi đóng gói. Nhánh GitHub chỉ được phép nhận checkpoint phục hồi này.
+
 ## EVOLUTION · Đang phát triển
 Xem PROJECT_STATUS.md trước. Dùng Node 24, npm ci, npm run build, npm run test:e2e. Chạy npm run tool:validate và npm run plugin:test khi sửa hợp đồng. Bản ghi R11 trở về trước nằm bên dưới. Không dùng tag v1.1.0 có từ lịch sử cũ để đóng gói nhánh này.
 
@@ -120,7 +127,7 @@ Edit the category artwork in `scripts/studio-categories.svg` and the tool and na
 
 ## Studio handoff
 
-Review [design decisions and measured results](DESIGN_REVIEW.md) before changing the visual system. The shell, discovery and interaction styles are under `src/styles`. The two landscape PNGs and original SVG sprites live in `public/assets`. The optional art generator in `scripts/studio-landscape.mjs` requires ImageMagick. It is outside the build. Tool names are in `src/app/vi-names.ts` for bilingual lookup. The larger translation tables load on demand. Do not change retained workflow keys, saved file stores or the allowlist in the service worker to fix a visual issue.
+Review [design decisions and measured results](docs/archive/DESIGN_REVIEW.md) before changing the visual system. The shell, discovery and interaction styles are under `src/styles`. The two landscape PNGs and original SVG sprites live in `public/assets`. The optional art generator in `scripts/studio-landscape.mjs` requires ImageMagick. It is outside the build. Tool names are in `src/app/vi-names.ts` for bilingual lookup. The larger translation tables load on demand. Do not change retained workflow keys, saved file stores or the allowlist in the service worker to fix a visual issue.
 
 The original R5 review evidence lives outside Git under `release/studio-review/`. Regenerate after a production build with the following commands, substituting the path to an extracted R4 Web/PWA package.
 
