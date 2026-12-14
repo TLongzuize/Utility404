@@ -12,11 +12,11 @@ Before the video patch, 133 Vitest and 288 Playwright tests passed. The four pre
 
 After the patch the staged build passed 134 Vitest tests, 292 Playwright tests (73 on each configuration, including the R11 upgrade), and four R12 upgrades. Zero failures and zero skips in those final suites. The Firefox low-FPS test passed 20 further repetitions with two workers. WebKit VFR downloads passed 20/20 additional runs. All 24 visible Firefox previews decoded correctly. Four reference extensions on four projects passed 16 offline install, approval, exact download, disable and removal tests. The independent catalog tested all 130 UI versions and verified 133 downloads with network disabled. Current evidence uses close/post, with earlier reproductions in close, base and r12. OCR quality was measured before the video-only fix. Final OCR and offline download checks ran again in the matrix. ZIP verification runs after committing the source. The verification record therefore belongs to the handoff after the product commit.
 
-Package checks are recorded after exporting the tagged source. NOT RUN entries at source freeze remain open until the accompanying post-build report.
+Final local package checks are included below. [Product commit, hashes and packaged migration replays](docs/releases/EVOLUTION_VERIFIED.md) record the post-build checks. Executable plugins are disabled. The two blocked gates refer to live deployments. Device and screen-reader work remains pending within the local review scope.
 
 ## Release gates
 
-42 PASS, 1 NOT APPLICABLE, 5 NOT RUN, 2 BLOCKED
+47 PASS, 1 NOT APPLICABLE, 2 BLOCKED
 
 | # | Status | Gate | Evidence and scope |
 | ---: | --- | --- | --- |
@@ -59,14 +59,14 @@ Package checks are recorded after exporting the tagged source. NOT RUN entries a
 | 37 | PASS | Production build | Independent staged build compared byte-for-byte to the tested site. |
 | 38 | PASS | Performance comparison | Two preliminary trials and a final trial with 3 samples per profile. Increased payload recorded. |
 | 39 | PASS | Catalog scaling | 121, 300, 500, 1,000 synthetic rows. DOM proxy and warm search. |
-| 40 | NOT RUN | Offline integrity | OCR digests, matching pack manifests, build asset inventories and license notices. |
+| 40 | PASS | Offline integrity | OCR digests, matching pack manifests, build asset inventories and license notices. |
 | 41 | PASS | PWA update | Offline recovery, scoped activation, cache cleanup and real baseline replay. |
 | 42 | BLOCKED | GitHub Pages live | No approved candidate deployment. Local project prefix and hash routes exercised. Pages cannot provide arbitrary response headers. |
 | 43 | BLOCKED | Vercel live | No authorized candidate URL or private logs. Configuration and equivalent local headers checked. |
-| 44 | NOT RUN | Self-hosted | Packaged localhost and subdirectory smoke tests. No remote server access. |
-| 45 | NOT RUN | License review | MIT project code. Runtime inventory, upstream notices, font and OCR redistribution files verified. Not legal clearance. |
-| 46 | NOT RUN | Archive integrity | Seven site, source and pack ZIPs, one SDK ZIP and four text packages. See VERIFICATION.json. |
-| 47 | NOT RUN | SHA-256 | Two sets of checksums, checked again against actual files. |
+| 44 | PASS | Self-hosted | Packaged localhost and subdirectory smoke tests. No remote server access. |
+| 45 | PASS | License review | MIT project code. Runtime inventory, upstream notices, font and OCR redistribution files verified. Not legal clearance. |
+| 46 | PASS | Archive integrity | Seven site, source and pack ZIPs, one SDK ZIP and four text packages. See VERIFICATION.json. |
+| 47 | PASS | SHA-256 | Two sets of checksums, checked again against actual files. |
 | 48 | PASS | Documentation | Current internal links, bilingual counts, compatibility and version inventory. Historical pages have their original context. |
 | 49 | PASS | Maintenance simulations | 26 commands in disposable tree with 9 intentional refusals. |
 | 50 | PASS | Independent regression review | Private packaging job fixed. Firefox clock discrepancy reproduced, tested and patched. See audit and repeated runs. |

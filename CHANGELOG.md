@@ -4,6 +4,7 @@
 Preserved interrupted EVOLUTION documentation changes, maintenance rehearsal and continuation instructions. No product release.
 
 ## 1.1.0 — EVOLUTION (local candidate v1.1.0-r1)
+- [Verified local distribution, SHA-256 and two upgrade replays](docs/releases/EVOLUTION_VERIFIED.md). Publication remains pending.
 - Review tool versions independently of the web app. Retain 102 existing versions, apply 12 compatible fixes and 7 minor improvements once, and initialize nine new IDs at 1.0.0. See [inventory](docs/releases/TOOL_VERSIONS.md).
 - Fix Firefox rejecting exact new video frames when the compositor timestamp straddles the seek. Bump video-frame and video-thumbnails to 1.0.1. Keep video-metadata at 1.0.0.
 - Test private ZIP initialization, developer rehearsal, standalone SDK packages, large PDF downloads, OCR orientation, and release metadata. Include explicit version review in CI.

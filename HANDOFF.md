@@ -4,6 +4,8 @@
 
 ## Nhận diện và phục hồi
 
+**Bản đã kiểm là `3a40db76c20198d64a5653c6e3cade74167ae09b`**, xem [biên bản đóng gói](docs/releases/EVOLUTION_VERIFIED.md). Gói Utility404-EVOLUTION-recovery.zip chứa tài liệu sau đóng gói và lịch sử Git. HEAD của nhánh bàn giao khác tag sản phẩm vì có thêm biên bản. Giải nén ZIP phục hồi trước khi chạy lệnh dưới đây. Để thử mã mới, tạo nhánh riêng từ HEAD đã đối chiếu. Nếu chỉ cần đúng bản phát hành, dùng tag. Trong gói R12 riêng, giải nén rồi chạy `git clone -b evolution/r12-reviewed r12.bundle utility404-r12` và đối chiếu tag v1.0.0-r12.
+
 Nhánh cục bộ evolution/platform. Mốc trước khi gián đoạn 3a63451a30efab98ad8c5cd627047d9862a99863. Checkpoint cứu hộ eb191124e3551cddb2df8b5183952fad3a262204 đã lưu cả phần tài liệu và script còn dở. R11 d3fb0b1a9276b6af32f37a2336582cec205a222a và ứng viên R12 5931e0c5dce074def47f079a88ce27e273e99c09 là hai tag giữ nguyên. R12 nằm trên nhánh evolution/r12-reviewed riêng. Bản mới dùng tag cục bộ v1.1.0-r1 vì v1.1.0 đã thuộc lịch sử cũ tại 6e911a2. Không thay thế tag.
 
 Nếu có gói phục hồi, giải nén vào thư mục mới rồi chạy ngay cạnh history.bundle. Luôn đối chiếu SHA256SUMS với bản nhận qua kênh tin cậy.
