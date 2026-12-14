@@ -7,7 +7,7 @@
 - Serialize extension changes on browsers with Web Locks, bind approvals to inspected versions and reject stale input. Respect workspace opt-out across tabs. Keep unreadable workflow lists intact on save.
 - Clarify extension selection, small-screen batch actions, Vietnamese drafts, empty states and version indicators. Extract tool details and workflow presets.
 - Verify application and resource versions in PWA and release packages. Exercise upgrades with disabled extensions. Strengthen offline output checks. Exclude the recovery branch from automatic Vercel Git deployment.
-- Local candidate only. See [release checks](RELEASE_READINESS.md) for conditions and evidence.
+- [Verified distribution, hashes, OCR and measurements](docs/releases/V2_VERIFIED.md). Local candidate only. See [release checks](RELEASE_READINESS.md) for conditions and evidence.
 
 ## Recovery · 2026-12-14
 Preserved interrupted EVOLUTION documentation changes, maintenance rehearsal and continuation instructions. No product release.

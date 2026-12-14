@@ -4,7 +4,7 @@
 
 ## Nhận diện và phục hồi
 
-**Ứng viên ứng dụng 2.0.0** dùng tag cục bộ `v2.0.0-r1`. Đối chiếu mã sản phẩm với RELEASE.json. Gói Utility404-v2.0.0-recovery.zip có lịch sử Git và tài liệu sau kiểm. HEAD bàn giao có thể mới hơn tag sản phẩm. Nhánh bàn giao là evolution/platform, nhánh làm việc evolution/v2-engineering. R11 d3fb0b1 và R12 5931e0c giữ nguyên. Nếu cần phục hồi R12 riêng, giải nén gói R12 rồi chạy `git clone -b evolution/r12-reviewed r12.bundle utility404-r12`. Xem [biên bản v1.1.0-r1](docs/releases/EVOLUTION_VERIFIED.md) cho 3a40db7. Bản bàn giao 8c320fa nối tiếp mốc cứu hộ eb19112 và phiên bản riêng a46d643. Không đặt lại các tag này.
+**Ứng viên ứng dụng 2.0.0** tại `80ac8af11c8a568febcdfb5134cc6f03175bef1f` ([biên bản](docs/releases/V2_VERIFIED.md)) dùng tag cục bộ `v2.0.0-r1`. Đối chiếu mã sản phẩm với RELEASE.json. Gói Utility404-v2.0.0-recovery.zip có lịch sử Git và tài liệu sau kiểm. HEAD bàn giao có thể mới hơn tag sản phẩm. Nhánh bàn giao là evolution/platform, nhánh làm việc evolution/v2-engineering. R11 d3fb0b1 và R12 5931e0c giữ nguyên. Nếu cần phục hồi R12 riêng, giải nén gói R12 rồi chạy `git clone -b evolution/r12-reviewed r12.bundle utility404-r12`. Xem [biên bản v1.1.0-r1](docs/releases/EVOLUTION_VERIFIED.md) cho 3a40db7. Bản bàn giao 8c320fa nối tiếp mốc cứu hộ eb19112 và phiên bản riêng a46d643. Không đặt lại các tag này.
 
 Nếu có gói phục hồi, giải nén vào thư mục mới rồi chạy ngay cạnh history.bundle. Luôn đối chiếu SHA256SUMS với bản nhận qua kênh tin cậy.
 
