@@ -37,11 +37,12 @@ test('app and tool versions remain independent on desktop and mobile', async ({ 
   await expect(page.locator('.tool-details')).toContainText('1.0.1 · stable')
   for (const [id, version] of [
     ['pdf-fill-form', '1.0.1'],
+    ['pdf-to-text', '1.0.3'],
     ['video-metadata', '1.0.0'],
     ['video-thumbnails', '1.0.1'],
     ['zip-extract', '1.1.0'],
-    ['image-ocr', '1.0.1'],
-    ['pdf-ocr', '1.0.1'],
+    ['image-ocr', '1.2.0'],
+    ['pdf-ocr', '1.2.0'],
   ]) {
     await page.goto('/#/tool/' + id)
     await page.getByText('About this tool', { exact: true }).click()

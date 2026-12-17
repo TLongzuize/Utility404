@@ -1,8 +1,13 @@
 import { PDFDocument } from 'pdf-lib'
-import { chromium, firefox, webkit } from 'playwright'
+import { launchBrowser, selectEngines } from './browser-engines.mjs'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { startStatic } from './serve-static.mjs'
 import assert from 'node:assert/strict'
+const requested = [...new Set(process.argv.slice(3))]
+const engines = selectEngines(requested)
+const output = requested.length
+  ? 'release/ocr-quality-' + requested.join('-') + '.json'
+  : 'release/ocr-quality.json'
 const server = await startStatic({ root: process.argv[2] ?? 'dist', prefix: 'Utility404' })
 const cases = {
   eng: 'The quick brown fox jumps over the lazy dog',
@@ -20,8 +25,8 @@ function distance(a, b) {
 }
 const results = []
 try {
-  for (const engine of [chromium, firefox, webkit]) {
-    const browser = await engine.launch()
+  for (const engine of engines) {
+    const browser = await launchBrowser(engine)
     try {
       const page = await browser.newPage()
       const unexpected = []
@@ -45,6 +50,7 @@ try {
         for (const variant of [
           'clean',
           'small',
+          'upside-down',
           'sideways',
           'bilingual',
           'corrected',
@@ -72,7 +78,7 @@ try {
               img.src = 'data:image/png;base64,' + raw
               await img.decode()
               if (variant === 'clean' || variant === 'bilingual') return raw
-              if (['blur', 'uneven', 'small-rescaled', 'mixed'].includes(variant)) {
+              if (['blur', 'uneven', 'small-rescaled', 'mixed', 'upside-down'].includes(variant)) {
                 const canvas = document.createElement('canvas')
                 canvas.width = img.width
                 canvas.height = img.height * (variant === 'mixed' ? 2 : 1)
@@ -83,6 +89,10 @@ try {
                   await first.decode()
                   ctx.drawImage(first, 0, 0)
                   ctx.drawImage(img, 0, img.height)
+                } else if (variant === 'upside-down') {
+                  ctx.translate(img.width, img.height)
+                  ctx.rotate(Math.PI)
+                  ctx.drawImage(img, 0, 0)
                 } else if (variant === 'blur') {
                   // Fixed 5x5 box blur, including browsers without Canvas filter.
                   ctx.fillStyle = 'white'
@@ -176,6 +186,8 @@ try {
             text,
             failure,
             ms: Math.round(performance.now() - start),
+            scores: await page.locator('.facts dd').allTextContents(),
+            warned: await page.getByText(/^Low OCR confidence/).isVisible(),
             cer: distance([...expected], [...text]),
             wer: distance(expected.split(/\s+/), text ? text.split(/\s+/) : []),
             expected,
@@ -188,15 +200,18 @@ try {
     }
   }
   await mkdir('release', { recursive: true })
-  await writeFile('release/ocr-quality.json', JSON.stringify(results, null, 2) + '\n')
-  assert.equal(results.length, 57)
+  await writeFile(output, JSON.stringify(results, null, 2) + '\n')
+  for (const engine of engines) assert.equal(results.filter((r) => r.engine === engine.name()).length, 21)
   for (const item of results.filter(
     (r) =>
-      ['clean', 'corrected', 'bilingual', 'scanned-pdf'].includes(r.variant) ||
+      ['clean', 'upside-down', 'corrected', 'bilingual', 'scanned-pdf'].includes(r.variant) ||
       (r.language === 'vie' && r.variant === 'uneven'),
   ))
     assert.equal(item.cer, 0)
-  console.log('Checked', results.length, 'OCR cases. See release/ocr-quality.json for scores.')
+  for (const item of results)
+    if (['small', 'small-rescaled'].includes(item.variant) && item.cer > 0)
+      assert(item.warned, item.engine + ' ' + item.language + ' ' + item.variant)
+  console.log('Checked', results.length, 'OCR cases. See', output, 'for scores.')
 } finally {
   await server.close()
 }

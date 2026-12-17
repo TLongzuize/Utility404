@@ -4,6 +4,8 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright'
+import { checkHeaders, verifyHost } from './verify-host.mjs'
+import { launchBrowser } from './browser-engines.mjs'
 import { fileDigest, inventory, matchesReleaseTag, safeMember, writeJson } from './release-integrity.mjs'
 import { startStatic } from './serve-static.mjs'
 
@@ -194,7 +196,7 @@ try {
     })
   }
 
-  const browser = await chromium.launch()
+  const browser = await launchBrowser(chromium)
   const smoke = []
   try {
     for (const kind of ['web-pwa', 'self-hosted']) {
@@ -203,16 +205,8 @@ try {
       const server = await startStatic({ root: site, prefix })
       const context = await browser.newContext()
       try {
-        const headers = await fetch(server.url, { method: 'HEAD' })
-        assert.equal(headers.status, 200)
-        assert.equal(headers.headers.get('content-security-policy'), "frame-ancestors 'none'")
-        assert.equal(headers.headers.get('x-frame-options'), 'DENY')
-        assert.equal(headers.headers.get('x-content-type-options'), 'nosniff')
-        assert.equal(headers.headers.get('referrer-policy'), 'no-referrer')
-        assert.equal(
-          headers.headers.get('permissions-policy'),
-          'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-        )
+        checkHeaders(await fetch(server.url, { method: 'HEAD', redirect: 'error' }))
+        const { files, responses } = await verifyHost(server.url, release.files)
         const embedding = await context.newPage()
         const blocked = embedding.waitForEvent('console', {
           predicate: (message) =>
@@ -243,8 +237,11 @@ try {
         )
         smoke.push({
           package: kind,
+          files,
+          responses,
           prefix: prefix || '/',
           checks: [
+            'full HTTP inventory, SHA-256, module and engine MIME, HTML and worker revalidation',
             'worker output',
             'manifest',
             'offline reload and processing',

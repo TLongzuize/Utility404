@@ -1,3 +1,4 @@
+import { fillField } from './input'
 import { readFile } from 'node:fs/promises'
 import { BlobReader, ZipReader } from '@zip.js/zip.js/index-native.js'
 import { expect, test } from '@playwright/test'
@@ -8,13 +9,13 @@ test('batch image resizing produces valid previews and a ZIP with the requested 
 }) => {
   await page.goto('/#/tool/image-resize')
   await page.getByLabel('Choose files', { exact: true }).setInputFiles([raster(), raster('other.png')])
-  await page.getByLabel('Width (pixels)').fill('8')
-  await page.getByLabel('Height (pixels)').fill('8')
+  await fillField(page.getByLabel('Width (pixels)'), '8')
+  await fillField(page.getByLabel('Height (pixels)'), '8')
   await page.getByRole('button', { name: 'Run tool' }).click()
   const preview = page.locator('.result-files').first()
   await expect(preview).toContainText('other-resize.png')
   await expect(page.getByAltText('Preview of gradient-resize.png')).toBeVisible()
-  await page.getByLabel('Output filename').fill('small')
+  await fillField(page.getByLabel('Output filename'), 'small')
   const pending = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download all as ZIP' }).click()
   const download = await pending
@@ -47,15 +48,15 @@ test('mislabeled, empty and invalid crop inputs fail visibly and can recover', a
   await picker.setInputFiles(raster())
   await page.getByRole('button', { name: 'Run tool' }).click()
   await expect(page.getByRole('alert')).toContainText('width')
-  await page.getByLabel('Width (pixels)').fill('4')
-  await page.getByLabel('Height (pixels)').fill('4')
+  await fillField(page.getByLabel('Width (pixels)'), '4')
+  await fillField(page.getByLabel('Height (pixels)'), '4')
   await page.getByRole('button', { name: 'Run tool' }).click()
   await expect(page.getByRole('button', { name: 'Download gradient-crop.png' })).toBeVisible()
 })
 
 test('image Base64 decoder preserves the original bytes', async ({ page }) => {
   await page.goto('/#/tool/base64-image')
-  await page.getByLabel('Base64 image data').fill(`data:image/png;base64,${png.toString('base64')}`)
+  await fillField(page.getByLabel('Base64 image data'), `data:image/png;base64,${png.toString('base64')}`)
   await page.getByRole('button', { name: 'Run tool' }).click()
   const pending = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download decoded.png' }).click()
@@ -79,7 +80,7 @@ test('remaining image tools generate the advertised result types', async ({ page
     await page
       .getByLabel('Choose files', { exact: true })
       .setInputFiles(item.pair ? [raster(), raster('compare.png')] : raster())
-    if (item.id === 'image-watermark') await page.getByLabel('Watermark text').fill('U')
+    if (item.id === 'image-watermark') await fillField(page.getByLabel('Watermark text'), 'U')
     await page.getByRole('button', { name: 'Run tool', exact: true }).click()
     const button = page.getByRole('button', { name: `Download ${item.output}`, exact: true })
     await expect(button).toBeVisible()
@@ -111,13 +112,13 @@ test('PNG hides lossy quality across image tools and restores the chosen value',
     await expect(format).toHaveValue('png')
     await expect(quality).toHaveCount(0)
     await format.selectOption('jpeg')
-    await quality.fill('63')
+    await fillField(quality, '63')
     await format.selectOption('png')
     await expect(quality).toHaveCount(0)
     await format.selectOption('webp')
     await expect(quality).toHaveValue('63')
   }
-  await quality.fill('')
+  await fillField(quality, '')
   await format.selectOption('png')
   await page.getByLabel('Choose files', { exact: true }).setInputFiles(raster())
   await page.getByRole('button', { name: 'Run tool' }).click()

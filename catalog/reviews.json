@@ -319,5 +319,468 @@
       "src/extensions/store.ts"
     ],
     "decisions": []
+  },
+  {
+    "reason": "Retain CSV empty fields, reject ambiguous YAML and number loss, reference original checksum names, share exact means, scale deviations, repair Writer glyph gaps and preserve oriented JPEG pixels without EXIF. OCR adds bounded rotation retries and low confidence feedback. Other IDs keep their contracts, algorithms and output formats. Workflow and extension commit guards, workspace consent, translated diagnostics and test drivers do not change their tool behavior.",
+    "reviewedFiles": [
+      "src/app/ToolPage.tsx",
+      "src/app/WorkflowPage.tsx",
+      "src/app/locales.ts",
+      "src/app/vi-audit.ts",
+      "src/builtins/descriptive-stats/manifest.json",
+      "src/builtins/descriptive-stats/processor.ts",
+      "src/builtins/image-ocr/manifest.json",
+      "src/builtins/pdf-ocr/manifest.json",
+      "src/engine/local-commit.ts",
+      "src/engine/mean.ts",
+      "src/engine/messages.ts",
+      "src/engine/processor.worker.ts",
+      "src/engine/types.ts",
+      "src/engine/workflow-storage.ts",
+      "src/engine/workspace-db.ts",
+      "src/engine/workspace.ts",
+      "src/extensions/store.ts",
+      "src/ocr/recognize.ts",
+      "src/tools/calculators.ts",
+      "src/tools/developer.ts",
+      "src/tools/file-security.ts",
+      "src/tools/jpeg.ts",
+      "src/tools/pdf-render.ts",
+      "src/tools/pdf-text.ts",
+      "src/tools/pdf.ts"
+    ],
+    "decisions": [
+      {
+        "ids": [
+          "csv-to-json"
+        ],
+        "change": "patch",
+        "reason": "Retain CSV empty fields, reject ambiguous YAML and number loss, reference original checksum names, share exact means, scale deviations, repair Writer glyph gaps and preserve oriented JPEG pixels without EXIF. OCR adds bounded rotation retries and low confidence feedback. Other IDs keep their contracts, algorithms and output formats. Workflow and extension commit guards, workspace consent, translated diagnostics and test drivers do not change their tool behavior.",
+        "files": [
+          "src/app/ToolPage.tsx",
+          "src/app/WorkflowPage.tsx",
+          "src/app/locales.ts",
+          "src/app/vi-audit.ts",
+          "src/builtins/descriptive-stats/manifest.json",
+          "src/builtins/descriptive-stats/processor.ts",
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/engine/local-commit.ts",
+          "src/engine/mean.ts",
+          "src/engine/messages.ts",
+          "src/engine/processor.worker.ts",
+          "src/engine/types.ts",
+          "src/engine/workflow-storage.ts",
+          "src/engine/workspace-db.ts",
+          "src/engine/workspace.ts",
+          "src/extensions/store.ts",
+          "src/ocr/recognize.ts",
+          "src/tools/calculators.ts",
+          "src/tools/developer.ts",
+          "src/tools/file-security.ts",
+          "src/tools/jpeg.ts",
+          "src/tools/pdf-render.ts",
+          "src/tools/pdf-text.ts",
+          "src/tools/pdf.ts"
+        ]
+      },
+      {
+        "ids": [
+          "yaml-convert"
+        ],
+        "change": "patch",
+        "reason": "Retain CSV empty fields, reject ambiguous YAML and number loss, reference original checksum names, share exact means, scale deviations, repair Writer glyph gaps and preserve oriented JPEG pixels without EXIF. OCR adds bounded rotation retries and low confidence feedback. Other IDs keep their contracts, algorithms and output formats. Workflow and extension commit guards, workspace consent, translated diagnostics and test drivers do not change their tool behavior.",
+        "files": [
+          "src/app/ToolPage.tsx",
+          "src/app/WorkflowPage.tsx",
+          "src/app/locales.ts",
+          "src/app/vi-audit.ts",
+          "src/builtins/descriptive-stats/manifest.json",
+          "src/builtins/descriptive-stats/processor.ts",
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/engine/local-commit.ts",
+          "src/engine/mean.ts",
+          "src/engine/messages.ts",
+          "src/engine/processor.worker.ts",
+          "src/engine/types.ts",
+          "src/engine/workflow-storage.ts",
+          "src/engine/workspace-db.ts",
+          "src/engine/workspace.ts",
+          "src/extensions/store.ts",
+          "src/ocr/recognize.ts",
+          "src/tools/calculators.ts",
+          "src/tools/developer.ts",
+          "src/tools/file-security.ts",
+          "src/tools/jpeg.ts",
+          "src/tools/pdf-render.ts",
+          "src/tools/pdf-text.ts",
+          "src/tools/pdf.ts"
+        ]
+      },
+      {
+        "ids": [
+          "file-checksum"
+        ],
+        "change": "patch",
+        "reason": "Retain CSV empty fields, reject ambiguous YAML and number loss, reference original checksum names, share exact means, scale deviations, repair Writer glyph gaps and preserve oriented JPEG pixels without EXIF. OCR adds bounded rotation retries and low confidence feedback. Other IDs keep their contracts, algorithms and output formats. Workflow and extension commit guards, workspace consent, translated diagnostics and test drivers do not change their tool behavior.",
+        "files": [
+          "src/app/ToolPage.tsx",
+          "src/app/WorkflowPage.tsx",
+          "src/app/locales.ts",
+          "src/app/vi-audit.ts",
+          "src/builtins/descriptive-stats/manifest.json",
+          "src/builtins/descriptive-stats/processor.ts",
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/engine/local-commit.ts",
+          "src/engine/mean.ts",
+          "src/engine/messages.ts",
+          "src/engine/processor.worker.ts",
+          "src/engine/types.ts",
+          "src/engine/workflow-storage.ts",
+          "src/engine/workspace-db.ts",
+          "src/engine/workspace.ts",
+          "src/extensions/store.ts",
+          "src/ocr/recognize.ts",
+          "src/tools/calculators.ts",
+          "src/tools/developer.ts",
+          "src/tools/file-security.ts",
+          "src/tools/jpeg.ts",
+          "src/tools/pdf-render.ts",
+          "src/tools/pdf-text.ts",
+          "src/tools/pdf.ts"
+        ]
+      },
+      {
+        "ids": [
+          "descriptive-stats"
+        ],
+        "change": "patch",
+        "reason": "Retain CSV empty fields, reject ambiguous YAML and number loss, reference original checksum names, share exact means, scale deviations, repair Writer glyph gaps and preserve oriented JPEG pixels without EXIF. OCR adds bounded rotation retries and low confidence feedback. Other IDs keep their contracts, algorithms and output formats. Workflow and extension commit guards, workspace consent, translated diagnostics and test drivers do not change their tool behavior.",
+        "files": [
+          "src/app/ToolPage.tsx",
+          "src/app/WorkflowPage.tsx",
+          "src/app/locales.ts",
+          "src/app/vi-audit.ts",
+          "src/builtins/descriptive-stats/manifest.json",
+          "src/builtins/descriptive-stats/processor.ts",
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/engine/local-commit.ts",
+          "src/engine/mean.ts",
+          "src/engine/messages.ts",
+          "src/engine/processor.worker.ts",
+          "src/engine/types.ts",
+          "src/engine/workflow-storage.ts",
+          "src/engine/workspace-db.ts",
+          "src/engine/workspace.ts",
+          "src/extensions/store.ts",
+          "src/ocr/recognize.ts",
+          "src/tools/calculators.ts",
+          "src/tools/developer.ts",
+          "src/tools/file-security.ts",
+          "src/tools/jpeg.ts",
+          "src/tools/pdf-render.ts",
+          "src/tools/pdf-text.ts",
+          "src/tools/pdf.ts"
+        ]
+      },
+      {
+        "ids": [
+          "pdf-to-text"
+        ],
+        "change": "patch",
+        "reason": "Retain CSV empty fields, reject ambiguous YAML and number loss, reference original checksum names, share exact means, scale deviations, repair Writer glyph gaps and preserve oriented JPEG pixels without EXIF. OCR adds bounded rotation retries and low confidence feedback. Other IDs keep their contracts, algorithms and output formats. Workflow and extension commit guards, workspace consent, translated diagnostics and test drivers do not change their tool behavior.",
+        "files": [
+          "src/app/ToolPage.tsx",
+          "src/app/WorkflowPage.tsx",
+          "src/app/locales.ts",
+          "src/app/vi-audit.ts",
+          "src/builtins/descriptive-stats/manifest.json",
+          "src/builtins/descriptive-stats/processor.ts",
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/engine/local-commit.ts",
+          "src/engine/mean.ts",
+          "src/engine/messages.ts",
+          "src/engine/processor.worker.ts",
+          "src/engine/types.ts",
+          "src/engine/workflow-storage.ts",
+          "src/engine/workspace-db.ts",
+          "src/engine/workspace.ts",
+          "src/extensions/store.ts",
+          "src/ocr/recognize.ts",
+          "src/tools/calculators.ts",
+          "src/tools/developer.ts",
+          "src/tools/file-security.ts",
+          "src/tools/jpeg.ts",
+          "src/tools/pdf-render.ts",
+          "src/tools/pdf-text.ts",
+          "src/tools/pdf.ts"
+        ]
+      },
+      {
+        "ids": [
+          "image-to-pdf"
+        ],
+        "change": "patch",
+        "reason": "Retain CSV empty fields, reject ambiguous YAML and number loss, reference original checksum names, share exact means, scale deviations, repair Writer glyph gaps and preserve oriented JPEG pixels without EXIF. OCR adds bounded rotation retries and low confidence feedback. Other IDs keep their contracts, algorithms and output formats. Workflow and extension commit guards, workspace consent, translated diagnostics and test drivers do not change their tool behavior.",
+        "files": [
+          "src/app/ToolPage.tsx",
+          "src/app/WorkflowPage.tsx",
+          "src/app/locales.ts",
+          "src/app/vi-audit.ts",
+          "src/builtins/descriptive-stats/manifest.json",
+          "src/builtins/descriptive-stats/processor.ts",
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/engine/local-commit.ts",
+          "src/engine/mean.ts",
+          "src/engine/messages.ts",
+          "src/engine/processor.worker.ts",
+          "src/engine/types.ts",
+          "src/engine/workflow-storage.ts",
+          "src/engine/workspace-db.ts",
+          "src/engine/workspace.ts",
+          "src/extensions/store.ts",
+          "src/ocr/recognize.ts",
+          "src/tools/calculators.ts",
+          "src/tools/developer.ts",
+          "src/tools/file-security.ts",
+          "src/tools/jpeg.ts",
+          "src/tools/pdf-render.ts",
+          "src/tools/pdf-text.ts",
+          "src/tools/pdf.ts"
+        ]
+      },
+      {
+        "ids": [
+          "image-ocr"
+        ],
+        "change": "minor",
+        "reason": "Retain CSV empty fields, reject ambiguous YAML and number loss, reference original checksum names, share exact means, scale deviations, repair Writer glyph gaps and preserve oriented JPEG pixels without EXIF. OCR adds bounded rotation retries and low confidence feedback. Other IDs keep their contracts, algorithms and output formats. Workflow and extension commit guards, workspace consent, translated diagnostics and test drivers do not change their tool behavior.",
+        "files": [
+          "src/app/ToolPage.tsx",
+          "src/app/WorkflowPage.tsx",
+          "src/app/locales.ts",
+          "src/app/vi-audit.ts",
+          "src/builtins/descriptive-stats/manifest.json",
+          "src/builtins/descriptive-stats/processor.ts",
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/engine/local-commit.ts",
+          "src/engine/mean.ts",
+          "src/engine/messages.ts",
+          "src/engine/processor.worker.ts",
+          "src/engine/types.ts",
+          "src/engine/workflow-storage.ts",
+          "src/engine/workspace-db.ts",
+          "src/engine/workspace.ts",
+          "src/extensions/store.ts",
+          "src/ocr/recognize.ts",
+          "src/tools/calculators.ts",
+          "src/tools/developer.ts",
+          "src/tools/file-security.ts",
+          "src/tools/jpeg.ts",
+          "src/tools/pdf-render.ts",
+          "src/tools/pdf-text.ts",
+          "src/tools/pdf.ts"
+        ]
+      },
+      {
+        "ids": [
+          "pdf-ocr"
+        ],
+        "change": "minor",
+        "reason": "Retain CSV empty fields, reject ambiguous YAML and number loss, reference original checksum names, share exact means, scale deviations, repair Writer glyph gaps and preserve oriented JPEG pixels without EXIF. OCR adds bounded rotation retries and low confidence feedback. Other IDs keep their contracts, algorithms and output formats. Workflow and extension commit guards, workspace consent, translated diagnostics and test drivers do not change their tool behavior.",
+        "files": [
+          "src/app/ToolPage.tsx",
+          "src/app/WorkflowPage.tsx",
+          "src/app/locales.ts",
+          "src/app/vi-audit.ts",
+          "src/builtins/descriptive-stats/manifest.json",
+          "src/builtins/descriptive-stats/processor.ts",
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/engine/local-commit.ts",
+          "src/engine/mean.ts",
+          "src/engine/messages.ts",
+          "src/engine/processor.worker.ts",
+          "src/engine/types.ts",
+          "src/engine/workflow-storage.ts",
+          "src/engine/workspace-db.ts",
+          "src/engine/workspace.ts",
+          "src/extensions/store.ts",
+          "src/ocr/recognize.ts",
+          "src/tools/calculators.ts",
+          "src/tools/developer.ts",
+          "src/tools/file-security.ts",
+          "src/tools/jpeg.ts",
+          "src/tools/pdf-render.ts",
+          "src/tools/pdf-text.ts",
+          "src/tools/pdf.ts"
+        ]
+      }
+    ]
+  },
+  {
+    "reason": "Improve small print, full-page rotation and diacritics within the existing OCR memory budget and warn on uncertain scans. Workflow conflict checks, cancellation and warning display affect the host only. All other tools retain their contracts and processing. No SDK or extension changes.",
+    "reviewedFiles": [
+      "src/app/WorkflowPage.tsx",
+      "src/app/locales.ts",
+      "src/app/useWorkflowJob.ts",
+      "src/builtins/image-ocr/manifest.json",
+      "src/builtins/pdf-ocr/manifest.json",
+      "src/engine/local-commit.ts",
+      "src/engine/workflow-storage.ts",
+      "src/engine/workflow.ts",
+      "src/ocr/lighting.ts",
+      "src/ocr/recognize.ts",
+      "src/ocr/refine.ts"
+    ],
+    "decisions": [
+      {
+        "ids": [
+          "image-ocr"
+        ],
+        "change": "patch",
+        "reason": "Improve small print, full-page rotation and diacritics within the existing OCR memory budget and warn on uncertain scans. Workflow conflict checks, cancellation and warning display affect the host only. All other tools retain their contracts and processing. No SDK or extension changes.",
+        "files": [
+          "src/app/WorkflowPage.tsx",
+          "src/app/locales.ts",
+          "src/app/useWorkflowJob.ts",
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/engine/local-commit.ts",
+          "src/engine/workflow-storage.ts",
+          "src/engine/workflow.ts",
+          "src/ocr/lighting.ts",
+          "src/ocr/recognize.ts",
+          "src/ocr/refine.ts"
+        ]
+      },
+      {
+        "ids": [
+          "pdf-ocr"
+        ],
+        "change": "patch",
+        "reason": "Improve small print, full-page rotation and diacritics within the existing OCR memory budget and warn on uncertain scans. Workflow conflict checks, cancellation and warning display affect the host only. All other tools retain their contracts and processing. No SDK or extension changes.",
+        "files": [
+          "src/app/WorkflowPage.tsx",
+          "src/app/locales.ts",
+          "src/app/useWorkflowJob.ts",
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/engine/local-commit.ts",
+          "src/engine/workflow-storage.ts",
+          "src/engine/workflow.ts",
+          "src/ocr/lighting.ts",
+          "src/ocr/recognize.ts",
+          "src/ocr/refine.ts"
+        ]
+      }
+    ]
+  },
+  {
+    "reason": "Preserve accented spans and adjacent word breaks across font and hyperlink changes in Writer text layers. Only PDF to Text uses this extraction step. Rendering, OCR, other tools and extensions stay unchanged.",
+    "reviewedFiles": [
+      "src/tools/pdf-text.ts"
+    ],
+    "decisions": [
+      {
+        "ids": [
+          "pdf-to-text"
+        ],
+        "change": "patch",
+        "reason": "Preserve accented spans and adjacent word breaks across font and hyperlink changes in Writer text layers. Only PDF to Text uses this extraction step. Rendering, OCR, other tools and extensions stay unchanged.",
+        "files": [
+          "src/tools/pdf-text.ts"
+        ]
+      }
+    ]
+  },
+  {
+    "reason": "Preserve empty CSV rows and bound sparse exports. Read spreadsheet separator declarations. Shift decimal seconds before conversion. Other processors and workflow contracts are unchanged.",
+    "reviewedFiles": [
+      "src/app/vi-audit.ts",
+      "src/tools/developer.ts",
+      "src/tools/foundation.ts"
+    ],
+    "decisions": [
+      {
+        "ids": [
+          "json-to-csv"
+        ],
+        "change": "patch",
+        "reason": "Preserve empty CSV rows and bound sparse exports. Read spreadsheet separator declarations. Shift decimal seconds before conversion. Other processors and workflow contracts are unchanged.",
+        "files": [
+          "src/app/vi-audit.ts",
+          "src/tools/developer.ts",
+          "src/tools/foundation.ts"
+        ]
+      },
+      {
+        "ids": [
+          "csv-to-json"
+        ],
+        "change": "minor",
+        "reason": "Preserve empty CSV rows and bound sparse exports. Read spreadsheet separator declarations. Shift decimal seconds before conversion. Other processors and workflow contracts are unchanged.",
+        "files": [
+          "src/app/vi-audit.ts",
+          "src/tools/developer.ts",
+          "src/tools/foundation.ts"
+        ]
+      },
+      {
+        "ids": [
+          "unix-timestamp"
+        ],
+        "change": "patch",
+        "reason": "Preserve empty CSV rows and bound sparse exports. Read spreadsheet separator declarations. Shift decimal seconds before conversion. Other processors and workflow contracts are unchanged.",
+        "files": [
+          "src/app/vi-audit.ts",
+          "src/tools/developer.ts",
+          "src/tools/foundation.ts"
+        ]
+      }
+    ]
+  },
+  {
+    "reason": "Both OCR readers can retry upside-down print, including wide lines with accents, and warn on uncertain wide strips. Other processors and SDK contracts are unchanged.",
+    "reviewedFiles": [
+      "src/builtins/image-ocr/manifest.json",
+      "src/builtins/pdf-ocr/manifest.json",
+      "src/ocr/recognize.ts",
+      "src/ocr/refine.ts"
+    ],
+    "decisions": [
+      {
+        "ids": [
+          "image-ocr"
+        ],
+        "change": "minor",
+        "reason": "Both OCR readers can retry upside-down print, including wide lines with accents, and warn on uncertain wide strips. Other processors and SDK contracts are unchanged.",
+        "files": [
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/ocr/recognize.ts",
+          "src/ocr/refine.ts"
+        ]
+      },
+      {
+        "ids": [
+          "pdf-ocr"
+        ],
+        "change": "minor",
+        "reason": "Both OCR readers can retry upside-down print, including wide lines with accents, and warn on uncertain wide strips. Other processors and SDK contracts are unchanged.",
+        "files": [
+          "src/builtins/image-ocr/manifest.json",
+          "src/builtins/pdf-ocr/manifest.json",
+          "src/ocr/recognize.ts",
+          "src/ocr/refine.ts"
+        ]
+      }
+    ]
   }
 ]

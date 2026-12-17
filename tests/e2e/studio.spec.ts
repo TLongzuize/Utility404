@@ -1,3 +1,4 @@
+import { fillField } from './input'
 import { origin as e2eOrigin } from './origin'
 import { readFileSync } from 'node:fs'
 const catalog = JSON.parse(readFileSync('catalog/stable.json', 'utf8'))
@@ -17,20 +18,20 @@ test('Studio search is bilingual and moves actual resized bytes into Workspace',
   await page.goto('/')
   const find = page.getByRole('searchbox', { name: 'Find a tool' })
   for (const query of ['gộp pdf', 'gop pdf', 'merge pdf']) {
-    await find.fill(query)
+    await fillField(find, query)
     await expect(page.locator('.tool-card-link').first()).toHaveAttribute('href', '#/tool/merge-pdf')
   }
-  await find.fill('đổi kích thước ảnh')
+  await fillField(find, 'đổi kích thước ảnh')
   await page.locator('.tool-card-link').first().click()
   await expect(page).toHaveURL(/#\/tool\/image-resize$/)
   const long = 'ảnh-' + 'dài'.repeat(22) + '.png'
   await page.getByLabel('Choose files', { exact: true }).setInputFiles(raster(long))
   await expect(page.locator('.file-description strong')).toHaveText(long)
-  await page.getByLabel('Width (pixels)').fill('8')
-  await page.getByLabel('Height (pixels)').fill('8')
+  await fillField(page.getByLabel('Width (pixels)'), '8')
+  await fillField(page.getByLabel('Height (pixels)'), '8')
   await page.getByRole('button', { name: 'Run tool', exact: true }).click()
   const output = page.getByRole('region', { name: 'Tool output' })
-  await output.getByLabel('Output filename').fill('sample')
+  await fillField(output.getByLabel('Output filename'), 'sample')
   const [file] = await Promise.all([
     page.waitForEvent('download'),
     output.getByRole('button', { name: 'Download sample.png' }).click(),
@@ -66,13 +67,13 @@ test('Studio short viewport, keyboard navigation, filtered deep links and langua
   await page.keyboard.press('Control+k')
   const field = page.getByRole('combobox')
   await expect(field).toBeFocused()
-  await field.fill('image')
+  await fillField(field, 'image')
   await field.press('ArrowDown')
   await expect(page.getByRole('option', { selected: true })).toBeInViewport()
   await field.press('Escape')
   await expect(page.getByRole('main')).toBeFocused()
   await page.getByRole('button', { name: 'Switch to Vietnamese' }).click()
-  await page.getByRole('searchbox', { name: 'Tìm công cụ' }).fill('json formatter')
+  await fillField(page.getByRole('searchbox', { name: 'Tìm công cụ' }), 'json formatter')
   await page.getByRole('searchbox', { name: 'Tìm công cụ' }).press('Enter')
   await expect(page.locator('.tool-card h2').first()).toHaveText('Định dạng JSON')
   await page.locator('.catalog-filters a[href*="category/developer"]').click()
@@ -95,7 +96,7 @@ test('Studio workflow replaces one step, saves v1 and deletes the definition wit
   await page.locator('.replace-step summary').first().click()
   await page.getByLabel('Replace step 1').selectOption('json-minifier')
   await expect(page.locator('.workflow-step h3').first()).toHaveText('JSON Minifier')
-  await page.getByLabel('Workflow name').fill('Studio sample')
+  await fillField(page.getByLabel('Workflow name'), 'Studio sample')
   await page.getByRole('button', { name: 'Save workflow locally' }).click()
   await expect(page.getByRole('button', { name: 'Studio sample', exact: true })).toBeVisible()
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('utility404.workflows')!))
@@ -113,7 +114,7 @@ test('Studio workflow replaces one step, saves v1 and deletes the definition wit
   expect(await saved()).toHaveLength(0)
   await expect(page.getByLabel('Workflow name')).toHaveValue('Studio sample')
   await page.getByRole('button', { name: 'Review and run' }).click()
-  await page.getByLabel('Workflow input text').fill('[{"count":9007199254740993}]')
+  await fillField(page.getByLabel('Workflow input text'), '[{"count":9007199254740993}]')
   await page.getByRole('button', { name: 'Run workflow', exact: true }).click()
   await expect(page.getByLabel('Workflow result text')).toHaveValue('count\n9007199254740993')
 })
@@ -156,6 +157,7 @@ test.describe('Studio offline resources', () => {
     }
     await context.setOffline(true)
     await page.goto('/#/home')
+    await expect(page.locator('#home-title')).toBeVisible()
     await page.reload()
     await page.getByRole('button', { name: 'Switch to Vietnamese' }).click()
     await page.getByRole('button', { name: 'Đổi giao diện màu' }).click()
@@ -215,7 +217,7 @@ test('the same pixel artwork follows a tool through discovery, favorites, search
   await expect(page.locator('main .tool-card use')).toHaveAttribute('href', icon!)
   await page.keyboard.press('Control+k')
   const field = page.getByRole('combobox')
-  await field.fill('gop pdf')
+  await fillField(field, 'gop pdf')
   await expect(page.locator('.search-result use').first()).toHaveAttribute('href', icon!)
   await field.press('Enter')
   await page.setViewportSize({ width: 320, height: 568 })

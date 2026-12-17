@@ -1,12 +1,13 @@
 // Two real, uncompressed grayscale image XObjects, no large fixtures in Git.
 import { PDFDocument, PDFName } from 'pdf-lib'
-import { chromium, firefox, webkit } from 'playwright'
+import { launchBrowser, selectEngines } from './browser-engines.mjs'
 import { startStatic } from './serve-static.mjs'
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
+const engines = selectEngines(process.argv.slice(3).filter((name) => name !== '--baseline'))
 const temp = await mkdtemp(join(tmpdir(), 'u404-pdf-'))
 const hash = (x) => createHash('sha256').update(x).digest('hex')
 const key = PDFName.of
@@ -37,8 +38,8 @@ try {
     files.push(path)
     expected.push(hash(pixels))
   }
-  for (const engine of [chromium, firefox, webkit]) {
-    const b = await engine.launch()
+  for (const engine of engines) {
+    const b = await launchBrowser(engine)
     try {
       const page = await b.newPage()
       await page.addInitScript(() =>

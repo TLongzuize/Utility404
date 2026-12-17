@@ -1,8 +1,8 @@
-import { correctUnevenPaper } from './lighting'
+import { recognizePrint, smallPrint } from './refine'
 import initialize from 'tesseract.js-core/tesseract-core-lstm.js'
 import assets from './assets.json'
 import { canvas2d, decodeRaster } from '../engine/raster'
-import { checkMemory } from '../engine/memory'
+import { checkMemory, memoryIssue } from '../engine/memory'
 import type { Processor } from '../engine/types'
 const base = import.meta.env.DEV
   ? new URL('/ocr/', self.location.origin)
@@ -37,24 +37,28 @@ export const process: Processor = async (id, { files, options }, report) => {
   const api = new core.TessBaseAPI()
   const texts: string[] = []
   const scores: number[] = []
+  let lowConfidence = false
   const recognize = (ctx: OffscreenCanvasRenderingContext2D) => {
     const { width, height } = ctx.canvas
     checkMemory(reserve + width * height * 20)
     const data = ctx.getImageData(0, 0, width, height).data
-    const pointer = core._malloc(data.length)
+    // Optional 2x retry needs four times as many pixels in both heaps.
+    const canEnlarge = smallPrint(width, height) && !memoryIssue(reserve + width * height * 100)
+    const pointer = core._malloc(data.length * (canEnlarge ? 4 : 1))
     if (!pointer) throw Error('Insufficient memory for OCR.')
     try {
-      const pass = () => {
-        core.HEAPU8.set(data, pointer)
-        api.SetImage(pointer, width, height, 4, width * 4)
+      const pass = (pixels: Uint8ClampedArray, w: number, h: number) => {
+        core.HEAPU8.set(pixels, pointer)
+        api.SetImage(pointer, w, h, 4, w * 4)
         api.SetSourceResolution(200)
-        return api.GetUTF8Text().trim()
+        const text = api.GetUTF8Text().trim()
+        return { text, score: text ? api.MeanTextConf() : 0 }
       }
-      const initial = pass()
-      // Preserve every non-empty first pass. A second pass reuses the same
-      // allocation and runs only on a plausible unevenly lit sheet.
-      texts.push(!initial && correctUnevenPaper(data, width, height) ? pass() : initial)
-      scores.push(api.MeanTextConf())
+      const best = recognizePrint(data, width, height, language, canEnlarge, pass)
+      // Wide strips can be enlarged thumbnails, even above the retry size limit.
+      if (best.score < (width >= 2 * height ? 90 : 85)) lowConfidence = true
+      texts.push(best.text)
+      scores.push(best.score)
     } finally {
       core._free(pointer)
     }
@@ -85,7 +89,11 @@ export const process: Processor = async (id, { files, options }, report) => {
       }
     }
     if (!texts.some(Boolean)) throw Error('No text recognized. Try a sharper, upright scan.')
-    return { text: texts.join('\n\n\f\n\n'), facts: [['OCR confidence (0–100)', scores.join(' · ')]] }
+    return {
+      warning: lowConfidence ? { key: 'ocr.lowConfidence' } : undefined,
+      text: texts.join('\n\n\f\n\n'),
+      facts: [['OCR confidence (0–100)', scores.join(' · ')]],
+    }
   } finally {
     api.End()
     core.destroy(api)

@@ -1,3 +1,4 @@
+import { fillField } from './input'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
@@ -52,7 +53,7 @@ test('blocked worker access keeps the shell usable and retry recovers without a 
     )
     .toBe(true)
   await page.goto('/#/tool/json-formatter')
-  await page.getByLabel('JSON input').fill('{"online":true}')
+  await fillField(page.getByLabel('JSON input'), '{"online":true}')
   await page.getByRole('button', { name: 'Run tool', exact: true }).click()
   await expect(page.getByLabel('Result text')).toHaveValue('{\n  "online": true\n}')
   await page.goto('/#/settings?section=offline')
@@ -223,10 +224,11 @@ test('opening Merge PDF prepares it without downloading optional packs or saving
       )
     ).flat(),
   )
+  // Mean is a shared calculator dependency. No inputs or optional packs belong here.
   expect(
     after
       .filter((url) => !paths.urls.includes(url))
-      .every((url) => /\/assets\/(calculators|extras)-[\w-]+[.]js$/.test(url)),
+      .every((url) => /\/assets\/(calculators|extras|mean)-[\w-]+[.]js$/.test(url)),
   ).toBe(true)
   expect(after).toEqual(expect.arrayContaining(paths.urls))
 })
@@ -249,11 +251,15 @@ test('installs the shell and PDF pack, processes offline, and clears tool caches
   await expect(page.locator('details.advanced-settings')).toHaveAttribute('open', '')
   await page.getByRole('button', { name: 'Install PDF pack' }).click()
   await expect(page.getByText('Offline pack installed.', { exact: true })).toBeVisible({ timeout: 20_000 })
+  // Wait for page control as well as the completed pack. Avoid racing a
+  // same-document hash navigation with a top-level offline reload on BiDi.
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller)
   await context.setOffline(true)
   await page.goto('/#/tool/json-formatter')
+  await expect(page.getByLabel('JSON input')).toBeVisible()
   await page.reload()
   await expect(page.getByText('Ready offline', { exact: true })).toBeVisible()
-  await page.getByLabel('JSON input').fill('{"offline":true}')
+  await fillField(page.getByLabel('JSON input'), '{"offline":true}')
   await page.getByRole('button', { name: 'Run tool', exact: true }).click()
   await expect(page.getByLabel('Result text')).toHaveValue('{\n  "offline": true\n}')
   const pdf = await PDFDocument.create()
@@ -531,7 +537,7 @@ if (baseline)
       await context.setOffline(true)
       await page.reload()
       await saved.click()
-      await page.getByLabel('Workflow input text').fill('{"upgraded":true}')
+      await fillField(page.getByLabel('Workflow input text'), '{"upgraded":true}')
       await page.getByRole('button', { name: 'Run workflow', exact: true }).click()
       await expect(page.getByLabel('Workflow result text')).toHaveValue('{\n  "upgraded": true\n}')
       expect(await page.evaluate(() => JSON.parse(localStorage.getItem('utility404.workflows')!))).toEqual([
@@ -550,7 +556,7 @@ if (baseline)
         await expect(page.getByRole('button', { name: 'Open extension' })).toHaveCount(0)
         await page.getByText('Enable text access').click()
         await page.getByRole('button', { name: 'Open extension' }).click()
-        await page.getByLabel('Input text').fill('b\na\na')
+        await fillField(page.getByLabel('Input text'), 'b\na\na')
         await page.getByRole('button', { name: 'Run extension' }).click()
         await expect(page.getByLabel('Result text')).toHaveValue('a\nb')
       }

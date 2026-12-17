@@ -1,4 +1,4 @@
-// Only for a second pass on a failed recognition. Estimate the paper level
+// For a second pass on uncertain recognition. Estimate the paper level
 // per tile, leaving a uniform sheet, a dark photo or a flat gradient alone.
 // Work in the worker's existing RGBA copy. The original canvas stays intact.
 export function correctUnevenPaper(pixels: Uint8ClampedArray, width: number, height: number) {

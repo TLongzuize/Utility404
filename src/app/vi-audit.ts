@@ -1,4 +1,42 @@
 export const auditStrings: Record<string, string> = {
+  'The CSV would be too large. Use fewer rows or fewer distinct column names.':
+    'Tệp CSV sẽ quá lớn. Hãy giảm số hàng hoặc số tên cột khác nhau.',
+  'Quoted field unterminated': 'Thiếu dấu ngoặc kép đóng trong trường CSV. Kiểm tra lại dòng cuối.',
+  'Trailing quote on quoted field is malformed':
+    'Dấu ngoặc kép đóng trong CSV không hợp lệ. Kiểm tra dấu phân cách.',
+  'Use unique, nonempty column names in the first row.':
+    'Hàng đầu tiên cần có tên cột khác nhau và không để trống.',
+  'Each CSV record must have the same number of values as the header.':
+    'Mỗi hàng CSV phải có số ô bằng số cột tiêu đề.',
+  'Quote numbers that cannot be converted without losing precision.':
+    'Số này có thể bị làm tròn khi chuyển đổi. Đặt số trong dấu ngoặc kép để giữ nguyên.',
+  'Quote large YAML integers before converting to JSON to preserve them exactly.':
+    'Đặt số nguyên lớn trong dấu ngoặc kép trước khi chuyển YAML sang JSON.',
+  'Use simple YAML keys before converting to JSON.':
+    'Đổi khóa YAML phức tạp thành khóa đơn trước khi chuyển sang JSON.',
+  'Two YAML keys become the same JSON key. Rename one before converting.':
+    'Hai khóa YAML trùng nhau khi chuyển sang JSON. Hãy đổi tên một khóa.',
+  'Duplicate YAML key at line {line}, column {column}. Rename the key.':
+    'Khóa YAML bị trùng tại dòng {line}, cột {column}. Hãy đổi tên khóa.',
+  'Invalid YAML at line {line}, column {column}. Check indentation, keys and quoted values.':
+    'YAML không hợp lệ tại dòng {line}, cột {column}. Kiểm tra thụt dòng, khóa và dấu ngoặc kép.',
+  'Invalid YAML. Check indentation, keys and quoted values.':
+    'YAML không hợp lệ. Kiểm tra thụt dòng, khóa và dấu ngoặc kép.',
+  'Invalid JSON at line {line}, column {column}. Check quotes, commas and brackets.':
+    'JSON không hợp lệ tại dòng {line}, cột {column}. Kiểm tra dấu nháy, dấu phẩy và dấu ngoặc.',
+  'Invalid JSON. Check quotes, commas and brackets.':
+    'JSON không hợp lệ. Kiểm tra dấu nháy, dấu phẩy và dấu ngoặc.',
+  'Invalid regular expression. Check brackets, escapes and flags.':
+    'Biểu thức chính quy không hợp lệ. Kiểm tra dấu ngoặc, ký tự thoát và cờ.',
+  'Unknown time zone. Use an IANA name such as Asia/Ho_Chi_Minh.':
+    'Không nhận ra múi giờ. Dùng tên IANA như Asia/Ho_Chi_Minh.',
+  'File format is not recognized':
+    'Không nhận ra định dạng tệp. Kiểm tra loại tệp hoặc thử xuất lại từ ứng dụng gốc.',
+  'Invalid PDF structure.': 'Cấu trúc PDF không hợp lệ. Hãy thử xuất lại tài liệu gốc thành PDF.',
+  'Cannot decode {file}. This browser does not recognize the recording codec or the file is damaged.':
+    'Không giải mã được {file}. Tệp có thể bị hỏng hoặc trình duyệt không hỗ trợ bộ mã này. Hãy thử WAV.',
+  'The browser could not decode this image. Check the format or try a smaller image.':
+    'Trình duyệt không giải mã được ảnh. Kiểm tra định dạng hoặc thử ảnh nhỏ hơn.',
   'Common tasks': 'Tác vụ thường dùng',
   Commands: 'Lệnh',
   Tools: 'Công cụ',

@@ -18,6 +18,7 @@ utility.example.org {
         X-Frame-Options "DENY"
         X-Content-Type-Options "nosniff"
         Referrer-Policy "no-referrer"
+        Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
     }
     @revalidate path / /index.html /sw.js
     header @revalidate Cache-Control "no-cache"
@@ -37,6 +38,12 @@ curl --head https://utility.example.org/
 
 The offline resource ZIPs are tied to a build. Compare `PACK.json` to `site/RELEASE.json` before placing its `site/` files alongside the matching build. The complete Web/PWA and self-hosted ZIPs already include these assets. No extra resource ZIP is needed for GitHub Pages or localhost. For browser use while disconnected from the host, optionally save those assets in Settings → Advanced settings. Prepare temporary files for export before accepting a worker update and reloading the app.
 
-## R12 headers
+## Check the deployed files
 
-The included server and vercel.json set a response CSP limiting frame ancestors, DENY framing, nosniff, no-referrer and a Permissions-Policy disabling camera, microphone, geolocation, USB and payment. For a custom proxy add `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()` alongside the headers above. Check the response on the final origin. A meta policy cannot impose frame-ancestors. Standard GitHub Pages has no per-project custom response headers. The browser still enforces the document's self-hosted script and worker policy.
+In a matching source checkout, run the following only on an approved test URL. Use the final app directory with its trailing slash. The script requests the entry page and every file in the local build using GET. It sends no cookies, skips redirects and stops at the first mismatch. It checks the five response headers above against the exact server configuration, compares decoded bytes by length and SHA-256, checks module and engine MIME types and requires revalidation of HTML and the service worker.
+
+```sh
+node scripts/verify-host.mjs https://utility.example.org/utility404/ dist
+```
+
+Review differences manually if a proxy supplies equivalent or stricter policies. GitHub Pages may lack required headers. Record that limitation separately. Also test installation, worker scope, offline processing and rollback in a browser on the approved host.

@@ -127,3 +127,19 @@ test('PNG switching discards only invalid hidden draft quality and still validat
   const invalid = { ...changed, options: { ...changed.options, quality: '101' } }
   expect(() => parseWorkflow(workflow('Invalid', [invalid]))).toThrow('quality')
 })
+
+test('a warning on an earlier scan survives later batches and text steps', async () => {
+  const plan = workflowPresets.find((preset) => preset.name === 'Read scans and count words')!
+  const files = ['mờ.png', 'rõ.png'].map((name) => new File(['scan'], name, { type: 'image/png' }))
+  const result = await executeWorkflow(
+    plan,
+    { kind: 'files', files },
+    new AbortController().signal,
+    () => {},
+    async (tool, job) => {
+      if (tool.id === 'word-frequency') return { text: 'ran\t2' }
+      return { text: 'ran', warning: job.files[0] === files[0] ? { key: 'ocr.lowConfidence' } : undefined }
+    },
+  )
+  expect(result).toEqual({ kind: 'text', text: 'ran\t2', warning: { key: 'ocr.lowConfidence' } })
+})

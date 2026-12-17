@@ -1,3 +1,4 @@
+import { fillField } from './input'
 import { readFile } from 'node:fs/promises'
 import { PDFDocument } from 'pdf-lib'
 import { expect, test } from '@playwright/test'
@@ -6,10 +7,10 @@ import { raster } from './fixtures'
 test('transfers an image result to PDF, queues the work and reads the generated PDF', async ({ page }) => {
   await page.goto('/#/tool/image-resize')
   await page.getByLabel('Choose files', { exact: true }).setInputFiles(raster())
-  await page.getByLabel('Width (pixels)').fill('8')
-  await page.getByLabel('Height (pixels)').fill('8')
+  await fillField(page.getByLabel('Width (pixels)'), '8')
+  await fillField(page.getByLabel('Height (pixels)'), '8')
   await page.getByRole('button', { name: 'Save options', exact: true }).click()
-  await page.getByLabel('Width (pixels)').fill('12')
+  await fillField(page.getByLabel('Width (pixels)'), '12')
   await page.getByRole('button', { name: 'Apply saved options', exact: true }).click()
   await expect(page.getByLabel('Width (pixels)')).toHaveValue('8')
   await page.getByRole('button', { name: 'Run tool' }).click()
@@ -130,4 +131,57 @@ test('workspace revocation in another tab prevents stale saves and keeps tempora
   await page.getByRole('button', { name: 'Enable file saving' }).click()
   await expect(page.getByRole('button', { name: 'Disable saving and delete stored copies' })).toBeVisible()
   await expect(page.getByText('local-only.png', { exact: true })).toHaveCount(0)
+})
+
+test('without Web Locks revocation wins over a save waiting for IndexedDB', async ({ context, page }) => {
+  await context.addInitScript(() => {
+    Reflect.deleteProperty(Navigator.prototype, 'locks')
+  })
+  await page.goto('/#/workspace')
+  await page.getByRole('button', { name: 'Enable file saving' }).click()
+  await page.getByLabel('Add files from device').setInputFiles(raster('pending.png'))
+  await page.getByRole('checkbox', { name: 'Select pending.png' }).check()
+  const other = await context.newPage()
+  await other.goto('/#/workspace')
+  const disable = other.getByRole('button', { name: 'Disable saving and delete stored copies' })
+  await expect(disable).toBeVisible()
+  // Delay only the writer's open notification. The database, consent
+  // change, File bytes, transaction and reload remain native.
+  await page.evaluate(() => {
+    const open = indexedDB.open.bind(indexedDB)
+    indexedDB.open = (name, version) => {
+      const request = open(name, version)
+      if (name === 'utility404-workspace') {
+        indexedDB.open = open
+        request.addEventListener('success', (event) => {
+          event.stopImmediatePropagation()
+          document.body.dataset.waiting = 'yes'
+          window.addEventListener('resume-open', () => request.onsuccess?.call(request, event), {
+            once: true,
+          })
+        })
+      }
+      return request
+    }
+  })
+  await page.bringToFront()
+  await page.getByRole('button', { name: 'Save selected locally' }).click()
+  await expect(page.locator('body')).toHaveAttribute('data-waiting', 'yes')
+  await other.bringToFront()
+  await disable.click()
+  await other.getByRole('dialog').getByRole('button', { name: 'Confirm' }).click()
+  const enable = { name: 'Enable file saving' }
+  await expect(other.getByRole('button', enable)).toBeEnabled()
+  await page.bringToFront()
+  await expect(page.getByRole('button', enable)).toBeVisible()
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('resume-open'))
+  })
+  await expect(page.getByRole('button', enable)).toBeEnabled()
+  await expect(page.getByText('pending.png', { exact: true })).toBeVisible()
+  await other.bringToFront()
+  await other.reload()
+  await other.getByRole('button', enable).click()
+  await expect(disable).toBeEnabled()
+  await expect(other.getByText('pending.png', { exact: true })).toHaveCount(0)
 })

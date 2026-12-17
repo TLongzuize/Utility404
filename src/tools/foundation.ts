@@ -58,7 +58,16 @@ function timestamp(text: string, mode: string) {
   }
   const limit = mode === 'seconds' ? 8.64e12 : 8.64e15
   const value = number(text, 'a timestamp', -limit, limit, false)
-  return { text: new Date(mode === 'seconds' ? value * 1000 : value).toISOString() }
+  // Shift decimal seconds before parsing. Multiplying binary64 1.001 by
+  // 1000 gives 1000.999..., which Date truncates to the wrong millisecond.
+  const seconds =
+    mode === 'seconds' && value !== 0 && /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:e([+-]?\d+))?$/i.exec(text.trim())
+  const ms = seconds
+    ? Number(seconds[1] + 'e' + (Number(seconds[2] ?? 0) + 3))
+    : mode === 'seconds'
+      ? value * 1000
+      : value
+  return { text: new Date(ms).toISOString() }
 }
 
 function convertCase(text: string, mode: string) {

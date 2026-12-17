@@ -1,3 +1,4 @@
+import { commitLocal } from '../engine/local-commit'
 import { assertId, inspect, newer, pack, type Bundle } from '../../sdk'
 const prefix = 'utility404.extension.v1.'
 const examples = import.meta.glob('../../sdk/examples/forge404.*.json', { eager: true, import: 'default' })
@@ -33,12 +34,18 @@ export type Action = 'remove' | 'rollback' | 'enable' | 'disable' | 'install'
 // An approval applies only to the exact state the user saw, including
 // the rollback target. Never silently rebase it onto another tab's update.
 export async function change(id: string, action: Action, bundle?: Bundle, original = snapshot(id)) {
+  const commit = async (next: Installed | null) => {
+    const key = prefix + id
+    const ok = await commitLocal(key, () => {
+      if (snapshot(id) !== original) throw Error('plugin.changed')
+      if (next === null) localStorage.removeItem(key)
+      else localStorage.setItem(key, JSON.stringify(next))
+    })
+    if (!ok) throw Error('plugin.changed')
+  }
   const write = async () => {
     if (snapshot(id) !== original) throw Error('plugin.changed')
-    if (action === 'remove') {
-      localStorage.removeItem(prefix + id)
-      return
-    }
+    if (action === 'remove') return commit(null)
     const old = await read(id, original)
     let next: Installed
     if (action === 'install' && bundle) {
@@ -54,8 +61,7 @@ export async function change(id: string, action: Action, bundle?: Bundle, origin
       else if (action === 'enable' || action === 'disable') next = { ...old, enabled: action === 'enable' }
       else throw Error('plugin.unavailable')
     }
-    if (localStorage.getItem(prefix + id) !== original) throw Error('plugin.changed')
-    localStorage.setItem(prefix + id, JSON.stringify(next))
+    await commit(next)
   }
   // WebKit can grant the next queued lock before the previous tab's
   // localStorage mutation becomes visible. Fail closed instead of queuing

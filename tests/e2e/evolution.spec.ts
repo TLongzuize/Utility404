@@ -1,5 +1,6 @@
+import { fillField } from './input'
 import { origin as e2eOrigin } from './origin'
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { pack } from '../../sdk'
 import { readFileSync } from 'node:fs'
 const clean = JSON.parse(readFileSync('sdk/examples/forge404.clean-list.json', 'utf8'))
@@ -30,7 +31,7 @@ test('official extension, explicit review, offline execution, update, rollback a
   await context.setOffline(true)
   await page.reload()
   await button('Open extension').click()
-  await page.getByLabel('Input text').fill('private-value\na\n\na')
+  await fillField(page.getByLabel('Input text'), 'private-value\na\n\na')
   await button('Run extension').click()
   await expect(page.getByLabel('Result text')).toHaveValue('a\nprivate-value')
   await button('Disable').click()
@@ -58,7 +59,7 @@ test('workspace filters selection and workflow editing duplicates only the draft
     .setInputFiles(['tests/fixtures/ocr-eng.png', 'tests/fixtures/ocr-vie.png'])
   await page.getByLabel('Sort files').selectOption('name')
   await expect(page.locator('.file-description strong').first()).toHaveText('ocr-eng.png')
-  await page.getByLabel('Search file names').fill('VIE')
+  await fillField(page.getByLabel('Search file names'), 'VIE')
   await page.getByRole('button', { name: 'Select all files' }).click()
   await expect(page.getByRole('checkbox', { name: 'Select ocr-vie.png' })).toBeChecked()
   await page.getByLabel('Search file names').clear()
@@ -67,7 +68,7 @@ test('workspace filters selection and workflow editing duplicates only the draft
   await page.getByRole('button', { name: 'Format JSON and export CSV', exact: true }).click()
   await page.getByRole('button', { name: 'Duplicate step 1', exact: true }).click()
   await expect(page.locator('.workflow-step')).toHaveCount(3)
-  await page.getByLabel('Find a step').fill('slug')
+  await fillField(page.getByLabel('Find a step'), 'slug')
   await page.getByLabel('Choose a step').selectOption('slug-maker')
 })
 test('OCR workflow requires a fresh extension action, revocation in another tab removes access', async ({
@@ -97,10 +98,8 @@ test('OCR workflow requires a fresh extension action, revocation in another tab 
   await expect(page.getByLabel('Workflow result text')).toHaveValue(/^the\t4/)
 })
 
-test('two tabs cannot approve conflicting replacements from one reviewed extension snapshot', async ({
-  page,
-  context,
-}) => {
+async function prepareUpdates(page: Page) {
+  const context = page.context()
   await page.goto('/#/extensions')
   await page.locator('article').filter({ hasText: 'Clean list' }).getByText('Review permissions').click()
   await page.getByText('Approve and install').click()
@@ -120,8 +119,7 @@ test('two tabs cannot approve conflicting replacements from one reviewed extensi
     })
     await expect(tab.getByText('Approve update')).toBeVisible()
   }
-  // Delay the first approval inside its real critical section. Neither the
-  // browser lock nor release order is mocked. Count writes in both processes.
+  // Count writes by both renderer processes, not just the final stored value.
   for (const tab of [page, other]) {
     await tab.evaluate((key) => {
       const save = Storage.prototype.setItem
@@ -137,6 +135,45 @@ test('two tabs cannot approve conflicting replacements from one reviewed extensi
     tab.on('console', (event) => {
       if (event.text().startsWith('approved-write ')) writes.push(event.text())
     })
+  return { other, key, writes }
+}
+
+test('without Web Locks only one approval of the same extension snapshot commits', async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() => {
+    Reflect.deleteProperty(Navigator.prototype, 'locks')
+  })
+  const { other, key, writes } = await prepareUpdates(page)
+  const when = Date.now() + 350
+  await Promise.all(
+    [page, other].map((tab) =>
+      tab.getByText('Approve update').evaluate(async (button, t) => {
+        if (!(button instanceof HTMLButtonElement)) throw Error('Missing approval button')
+        await new Promise((r) => setTimeout(r, Math.max(t - Date.now(), 0)))
+        button.click()
+      }, when),
+    ),
+  )
+  for (const tab of [page, other]) {
+    await expect(tab.getByText('Restore previous version · 1.0.0')).toBeVisible()
+    await expect(tab.getByText('Approve update')).toHaveCount(0)
+  }
+  expect(writes).toHaveLength(1)
+  for (const tab of [page, other]) {
+    await tab.reload()
+    const record = await tab.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key)
+    expect(writes).toEqual(['approved-write ' + record.active.definition.version])
+    expect(record.previous.definition.version).toBe('1.0.0')
+  }
+})
+
+test('two tabs cannot approve conflicting replacements from one reviewed extension snapshot', async ({
+  page,
+}) => {
+  const { other, key, writes } = await prepareUpdates(page)
+  // Hold the first approval inside its real critical section.
   await page.evaluate(() => {
     const digest = crypto.subtle.digest.bind(crypto.subtle)
     crypto.subtle.digest = async (...args) => {

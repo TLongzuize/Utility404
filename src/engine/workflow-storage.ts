@@ -1,6 +1,7 @@
-import { userError } from './messages'
+import { commitLocal } from './local-commit'
+import { UserError, userError } from './messages'
 import { toolsById } from '../tools/registry'
-import type { Workflow } from './workflow'
+import { parseWorkflow, type Workflow } from './workflow'
 
 export const workflowStorageKey = 'utility404.workflows'
 
@@ -26,28 +27,54 @@ export function subscribeToWorkflows(refresh: () => void) {
   return () => window.removeEventListener('storage', changed)
 }
 
-async function changeSavedWorkflows(change: () => void) {
-  // Serialize the read and write with other tabs on browsers that support Web Locks.
-  if (navigator.locks) await navigator.locks.request(workflowStorageKey, async () => change())
-  else change()
+async function commitWorkflow(change: () => void, reset = false) {
+  const write = async () => {
+    if (!(await commitLocal(workflowStorageKey, change, reset))) throw userError('workflow.changed')
+  }
+  try {
+    if (typeof indexedDB === 'undefined' && navigator.locks) {
+      await navigator.locks.request(workflowStorageKey, { ifAvailable: true }, async (lock) => {
+        if (!lock) throw userError('workflow.changed')
+        await write()
+      })
+    } else await write()
+  } catch (error) {
+    if (error instanceof UserError) throw error
+    throw userError('workflow.writeFailed')
+  }
 }
 
-export function updateSavedWorkflow(name: string, definition?: Workflow) {
-  return changeSavedWorkflows(() => {
-    const next = readWorkflowStorage().filter(
-      (entry) => !(entry && typeof entry === 'object' && 'name' in entry && entry.name === name),
+// A refreshed library must not silently rebase an open draft or an earlier
+// delete confirmation. Compare only the named item inside the writer slot.
+export function updateSavedWorkflow(name: string, definition?: Workflow, expected?: Workflow) {
+  return commitWorkflow(() => {
+    const records = readWorkflowStorage()
+    const matches = records.filter(
+      (entry) =>
+        entry &&
+        typeof entry === 'object' &&
+        'name' in entry &&
+        typeof entry.name === 'string' &&
+        entry.name.trim() === name,
     )
-    if (definition) next.push(definition)
-    try {
-      localStorage.setItem(workflowStorageKey, JSON.stringify(next))
-    } catch {
-      throw userError('workflow.writeFailed')
+    if (matches.length !== (expected ? 1 : 0)) throw userError('workflow.conflict')
+    if (expected) {
+      let current: Workflow
+      try {
+        current = parseWorkflow(matches[0])
+      } catch {
+        throw userError('workflow.conflict')
+      }
+      if (JSON.stringify(current) !== JSON.stringify(expected)) throw userError('workflow.conflict')
     }
+    const next = matches.length ? records.filter((item) => item !== matches[0]) : records
+    if (definition) next.push(definition)
+    localStorage.setItem(workflowStorageKey, JSON.stringify(next))
   })
 }
 
 export function clearSavedWorkflows() {
-  return changeSavedWorkflows(() => localStorage.removeItem(workflowStorageKey))
+  return commitWorkflow(() => localStorage.removeItem(workflowStorageKey), true)
 }
 
 export function workflowStorageSummary() {

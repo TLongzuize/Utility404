@@ -1,3 +1,4 @@
+import { fillField } from './input'
 import { origin as e2eOrigin } from './origin'
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
@@ -16,7 +17,7 @@ test('AES-GCM files restore exact bytes without saving or uploading a passphrase
   await page
     .getByLabel('Choose files', { exact: true })
     .setInputFiles({ name: 'bytes.bin', mimeType: 'application/octet-stream', buffer: plaintext })
-  await page.getByLabel('Passphrase', { exact: true }).fill(secret)
+  await fillField(page.getByLabel('Passphrase', { exact: true }), secret)
   await page.getByRole('button', { name: 'Run tool' }).click()
   const encryptedPending = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download bytes.bin.u404' }).click()
@@ -27,10 +28,10 @@ test('AES-GCM files restore exact bytes without saving or uploading a passphrase
   await page
     .getByLabel('Choose files', { exact: true })
     .setInputFiles({ name: 'bytes.bin.u404', mimeType: 'application/octet-stream', buffer: encrypted })
-  await page.getByLabel('Passphrase', { exact: true }).fill('incorrect')
+  await fillField(page.getByLabel('Passphrase', { exact: true }), 'incorrect')
   await page.getByRole('button', { name: 'Run tool' }).click()
   await expect(page.getByRole('alert')).toContainText('authenticate')
-  await page.getByLabel('Passphrase', { exact: true }).fill(secret)
+  await fillField(page.getByLabel('Passphrase', { exact: true }), secret)
   await page.getByRole('button', { name: 'Run tool' }).click()
   const clearPending = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download bytes.bin' }).click()

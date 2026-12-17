@@ -34,7 +34,9 @@ export const process: Processor = async (id, { files, options }, report): Promis
     case 'file-checksum': {
       const text: string[] = []
       for (const [index, file] of files.entries()) {
-        text.push(`${await fileHash(file, hash)}  ${safeName(file.name)}`)
+        // GNU checksum lists refer to the original file, not the download name.
+        const name = file.name.replaceAll('\\', '\\\\').replaceAll('\n', '\\n').replaceAll('\r', '\\r')
+        text.push((name === file.name ? '' : '\\') + (await fileHash(file, hash)) + '  ' + name)
         report(index + 1, files.length)
       }
       return { text: text.join('\n') }

@@ -1,3 +1,4 @@
+import { fillField } from './input'
 import { origin as e2eOrigin } from './origin'
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -140,7 +141,7 @@ test('U404-007 and U404-019 Vietnamese audited paths stay readable at 320 and 39
   await expect(page.getByRole('alert')).toContainText('linked.pdf: PDF này có nội dung tương tác')
   await page.goto('/#/tool/pdf-watermark')
   await choose(page, 'Chọn tệp').setInputFiles(await fixture('audit-pages.pdf'))
-  await page.getByLabel('Văn bản đóng dấu').fill('🙂')
+  await fillField(page.getByLabel('Văn bản đóng dấu'), '🙂')
   await run(page, 'Chạy công cụ').click()
   await expect(page.getByRole('alert')).toContainText('ký tự U+1F642')
   await expect(page.getByRole('alert')).not.toContainText('{code}')
@@ -286,7 +287,7 @@ test('U404-009, U404-012: compression reports reduced and larger downloads and p
     mimeType: 'image/png',
     buffer: Buffer.from(original),
   })
-  await page.getByLabel('Output quality (%)').fill('20')
+  await fillField(page.getByLabel('Output quality (%)'), '20')
   await expect(primary).toHaveText('Run tool')
   await run(page).focus()
   await page.keyboard.press('Enter')
@@ -303,7 +304,7 @@ test('U404-009, U404-012: compression reports reduced and larger downloads and p
   await page.getByRole('button', { name: 'Clear', exact: true }).click()
   const tiny = await fixture('audit-green.webp', 'image/webp')
   await choose(page).setInputFiles(tiny)
-  await page.getByLabel('Output quality (%)').fill('100')
+  await fillField(page.getByLabel('Output quality (%)'), '100')
   await run(page).click()
   const larger = await downloaded(page, page.getByRole('button', { name: 'Download green-compress.jpg' }))
   expect(larger.byteLength).toBeGreaterThan(tiny.buffer.byteLength)
@@ -335,7 +336,7 @@ test('U404-010, U404-011, U404-021 PDF assembly guards, searchable Vietnamese gl
   page.on('request', (request) => requests.push(request.url()))
   await page.goto('/#/tool/pdf-watermark')
   await choose(page).setInputFiles(plain)
-  await page.getByLabel('Watermark text').fill('Đà Nẵng'.normalize('NFD'))
+  await fillField(page.getByLabel('Watermark text'), 'Đà Nẵng'.normalize('NFD'))
   await run(page).click()
   const bytes = await downloaded(page, page.getByRole('button', { name: 'Download pages-watermark.pdf' }))
   const fontRequests = requests.filter((url) => url.endsWith('LiberationSans-Regular.ttf'))
@@ -349,7 +350,7 @@ test('U404-010, U404-011, U404-021 PDF assembly guards, searchable Vietnamese gl
   await expect(page.locator('.tool-notice')).toContainText('PDF Info dictionary')
   await expect(page.locator('.tool-notice')).toContainText('Embedded XMP metadata is preserved')
   await choose(page).setInputFiles(xmp)
-  await page.getByLabel('Title', { exact: true }).fill('Updated Info Title')
+  await fillField(page.getByLabel('Title', { exact: true }), 'Updated Info Title')
   await run(page).click()
   const edited = await PDFDocument.load(
     await downloaded(page, page.getByRole('button', { name: 'Download with-xmp-edit-metadata.pdf' })),
@@ -378,8 +379,8 @@ test('U404-016 checks bounded raster geometry before decoding and allows a retry
   await expect(page.getByRole('button', { name: /Download oversized/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Remove oversized.png' }).click()
   await choose(page).setInputFiles(raster())
-  await page.getByLabel('Width (pixels)').fill('7')
-  await page.getByLabel('Height (pixels)').fill('7')
+  await fillField(page.getByLabel('Width (pixels)'), '7')
+  await fillField(page.getByLabel('Height (pixels)'), '7')
   await run(page).click()
   const bytes = await downloaded(page, page.getByRole('button', { name: 'Download gradient-resize.png' }))
   expect(bytes.readUInt32BE(16)).toBe(7)

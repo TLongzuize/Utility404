@@ -1,5 +1,7 @@
 import type { JobResult, JsonNode, Processor } from '../engine/types'
 import { base64ToBytes, formatJson, jsonTokens } from './foundation'
+import { memoryIssue } from '../engine/memory'
+import { userError } from '../engine/messages'
 import { number } from '../engine/validation'
 
 function jsonTree(text: string): JsonNode {
@@ -84,19 +86,33 @@ async function csv(id: string, source: string, escape: boolean, choice = 'auto')
     })
     const fields = [...new Set(rows.flatMap((row) => Object.keys(row)))]
     if (!fields.length || fields.some((name) => !name.trim())) throw new Error('Use nonempty field names.')
-    // Protect textual cells and headers. A validated numeric token is safe to emit verbatim,
-    // even when it begins with "-" or is outside the range of JavaScript Number.
-    const protectText = (value: string) =>
-      escape && /^[=+\-@\t\r\n]/.test(value) ? { toString: () => "'" + value } : value
-    const cells = rows.map((row) =>
-      fields.map((key) => {
-        const node = Object.hasOwn(row, key) ? row[key] : undefined
-        if (!node || ('value' in node && node.value === 'null')) return ''
+    // A short input with disjoint keys can expand to billions of separators.
+    // Reserve for the row strings, joined output and transfer before expanding.
+    const separators = (fields.length + 1) * rows.length
+    if (memoryIssue(6 * separators + 8 * source.length))
+      throw userError('The CSV would be too large. Use fewer rows or fewer distinct column names.')
+    const columns = new Map(fields.map((name, i) => [name, i]))
+    // An empty physical line is skipped on import. A quoted empty cell is data.
+    const empty = fields.length === 1 ? '""' : ''
+    const textCell = (value: string) => {
+      if (!value) return empty
+      if (escape && /^[=+\-@\t\r\n]/.test(value)) return papa.unparse([["'" + value]], { quotes: true })
+      return papa.unparse([[value]])
+    }
+    const lines = [fields.map(textCell).join(',')]
+    for (const row of rows) {
+      const cells = new Array<string>(fields.length).fill(empty)
+      for (const [name, node] of Object.entries(row)) {
         if (!('value' in node)) throw new Error('CSV conversion supports only scalar values.')
-        return node.value.startsWith('"') ? protectText(JSON.parse(node.value) as string) : node.value
-      }),
-    )
-    return papa.unparse([fields.map(protectText), ...cells], { quotes: (value) => typeof value === 'object' })
+        if (node.value === 'null') continue
+        // Keep validated number tokens verbatim, including integers above 2^53.
+        cells[columns.get(name)!] = node.value.startsWith('"')
+          ? textCell(JSON.parse(node.value) as string)
+          : node.value
+      }
+      lines.push(cells.join(','))
+    }
+    return lines.join('\r\n')
   }
   const separators = new Map([
     ['comma', ','],
@@ -104,20 +120,37 @@ async function csv(id: string, source: string, escape: boolean, choice = 'auto')
     ['tab', '\t'],
   ])
   let delimiter = separators.get(choice)
-  if (choice === 'auto') {
+  let input = source.replace(/^\uFEFF/, '')
+  // Excel's optional first line names a separator. Never consume a quoted
+  // header or override a different delimiter explicitly chosen by the user.
+  const directive = /^sep=([,;\t])(?:\r\n?|\n)/i.exec(input)
+  if (directive && (choice === 'auto' || directive[1] === delimiter)) {
+    delimiter = directive[1]
+    input = input.slice(directive[0].length)
+  } else if (choice === 'auto') {
     // Only the header defines the schema. Never guess a different separator
     // to make a malformed data row appear valid.
     const candidates = [...separators.values()].filter((value) => {
-      const header = papa.parse<string[]>(source, { delimiter: value, preview: 1, skipEmptyLines: true })
+      const header = papa.parse<string[]>(input, { delimiter: value, preview: 1, skipEmptyLines: true })
       return header.data[0]?.length > 1 && !header.errors.length
     })
     if (candidates.length > 1) throw new Error('Ambiguous CSV header. Select a delimiter.')
     delimiter = candidates[0] ?? ','
   }
   if (!delimiter) throw new Error('Select a supported CSV delimiter.')
-  const parsed = papa.parse<string[]>(source, { delimiter, skipEmptyLines: true })
-  if (parsed.errors.length) throw new Error(parsed.errors[0].message)
-  const [head, ...rows] = parsed.data
+  // Papa's skipEmptyLines also discards a quoted empty field. Check the
+  // physical record using the parser cursor, so newlines in quotes stay intact.
+  const records: string[][] = []
+  let start = 0
+  papa.parse<string[]>(input, {
+    delimiter,
+    step({ data, meta, errors }) {
+      if (errors.length) throw new Error(errors[0].message)
+      if (data.length !== 1 || data[0] !== '' || input[start] === '"') records.push(data)
+      start = meta.cursor
+    },
+  })
+  const [head, ...rows] = records
   if (!head?.length || new Set(head).size !== head.length || head.some((key) => !key.trim()))
     throw new Error('Use unique, nonempty column names in the first row.')
   if (rows.some((row) => row.length !== head.length))
@@ -129,26 +162,65 @@ async function csv(id: string, source: string, escape: boolean, choice = 'auto')
   )
 }
 
+// Compare decimal significands without expanding exponents or treating
+// 1.2500 and 1.25 as different numbers.
+function decimalToken(token: string) {
+  const [mantissa, exponent = '0'] = token.toLowerCase().split('e')
+  const [whole, fraction = ''] = mantissa.replace(/^[+-]/, '').split('.')
+  const digits = (whole + fraction).replace(/^0+/, '')
+  if (!digits) return '0'
+  let end = digits.length
+  while (digits[end - 1] === '0') end--
+  const significant = digits.slice(0, end)
+  return significant + 'e' + String(Number(exponent) - fraction.length + digits.length - significant.length)
+}
+
 async function yaml(source: string, mode: string): Promise<JobResult> {
-  const { parseDocument, stringify } = await import('yaml')
-  if (mode === 'toYaml') {
-    const document = parseDocument(formatJson(source), { intAsBigInt: true, schema: 'core' })
-    if (document.errors.length) throw new Error(document.errors[0].message)
-    return { text: stringify(document.toJS({ maxAliasCount: 100 })), extension: 'yaml' }
-  }
-  const document = parseDocument(source, {
+  const { parseDocument, stringify, visit } = await import('yaml')
+  const document = parseDocument(mode === 'toYaml' ? formatJson(source) : source, {
     intAsBigInt: true,
     schema: 'core',
     strict: true,
     uniqueKeys: true,
   })
-  if (document.errors.length || document.warnings.length)
-    throw new Error((document.errors[0] ?? document.warnings[0]).message)
+  const problem = document.errors[0] ?? document.warnings[0]
+  if (problem) {
+    const point = problem.linePos?.[0]
+    if (!point) throw new Error('Invalid YAML. Check indentation, keys and quoted values.')
+    throw userError(
+      problem.code === 'DUPLICATE_KEY'
+        ? 'Duplicate YAML key at line {line}, column {column}. Rename the key.'
+        : 'Invalid YAML at line {line}, column {column}. Check indentation, keys and quoted values.',
+      { line: point.line, column: point.col },
+    )
+  }
+  visit(document, {
+    Scalar(_, node) {
+      if (typeof node.value !== 'number' || !node.source) return
+      if (mode === 'format' && /^[+-]?\.(inf|nan)$/i.test(node.source)) return
+      if (!Number.isFinite(node.value) || decimalToken(node.source) !== decimalToken(String(node.value)))
+        throw new Error('Quote numbers that cannot be converted without losing precision.')
+    },
+  })
+  if (mode === 'toYaml') return { text: stringify(document.toJS({ maxAliasCount: 100 })), extension: 'yaml' }
   if (mode === 'toJson') {
-    const data: unknown = document.toJS({ maxAliasCount: 100 })
+    // Keep typed keys distinct until every nested map can be checked for collisions.
+    const data: unknown = document.toJS({ maxAliasCount: 100, mapAsMap: true })
     const text = JSON.stringify(
       data,
       (_, value: unknown) => {
+        if (value instanceof Map) {
+          const record: Record<string, unknown> = Object.create(null)
+          for (const [key, item] of value) {
+            if (key !== null && typeof key === 'object')
+              throw new Error('Use simple YAML keys before converting to JSON.')
+            const label = String(key)
+            if (Object.hasOwn(record, label))
+              throw new Error('Two YAML keys become the same JSON key. Rename one before converting.')
+            record[label] = item
+          }
+          return record
+        }
         if (typeof value === 'bigint') {
           const numeric = Number(value)
           if (!Number.isSafeInteger(numeric))

@@ -1,3 +1,4 @@
+import { fillField } from './input'
 import { origin as e2eOrigin } from './origin'
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
@@ -19,27 +20,31 @@ test('responsive overview, keyboard search, worker output and downloads stay loc
   )
   await page.keyboard.press('Control+k')
   const search = page.getByRole('combobox', { name: 'Search by tool name or keyword' })
-  await search.fill('json formatter')
+  await fillField(search, 'json formatter')
   await search.press('Enter')
   await expect(page.getByRole('heading', { name: 'JSON Formatter', exact: true })).toBeVisible()
-  await page.getByLabel('JSON input').fill('{"local":true}')
+  await fillField(page.getByLabel('JSON input'), '{"local":true}')
   await page.getByRole('button', { name: 'Run tool' }).click()
   await expect(page.getByLabel('Result text')).toHaveValue('{\n  "local": true\n}')
-  await page.getByLabel('Output filename').fill('local-check')
+  await fillField(page.getByLabel('Output filename'), 'local-check')
   const pending = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download', exact: true }).click()
   const download = await pending
   expect(download.suggestedFilename()).toBe('local-check.json')
   expect(await readFile((await download.path())!, 'utf8')).toBe('{\n  "local": true\n}')
+  // Playwright BiDi sets cache bypass for the entire browser when routing
+  // requests. Remove interception while this context is still alive so the
+  // next offline test can read its own worker cache in the same process.
+  await page.context().unrouteAll({ behavior: 'wait' })
   expect(attemptedExternal).toEqual([])
 })
 
 test('invalid data can be corrected and preferences survive a reload', async ({ page }) => {
   await page.goto('/#/tool/json-validator')
-  await page.getByLabel('JSON input').fill('[')
+  await fillField(page.getByLabel('JSON input'), '[')
   await page.getByRole('button', { name: 'Run tool' }).click()
   await expect(page.getByRole('alert')).toBeVisible()
-  await page.getByLabel('JSON input').fill('null')
+  await fillField(page.getByLabel('JSON input'), 'null')
   await page.getByRole('button', { name: 'Run tool' }).click()
   await expect(page.getByLabel('Result text')).toHaveValue('Valid JSON.')
   await page.getByRole('button', { name: 'Favorite JSON Validator' }).click()

@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { launchBrowser } from './browser-engines.mjs'
 import { startStatic } from './serve-static.mjs'
 
 const output = resolve(process.argv[2] ?? 'release/audit-evidence/after')
@@ -55,7 +56,7 @@ await mkdir(output, { recursive: true })
 const server = await startStatic({ root: dist })
 let browser
 try {
-  browser = await chromium.launch()
+  browser = await launchBrowser(chromium)
   const page = await browser.newPage({
     reducedMotion: 'reduce',
     colorScheme: 'light',

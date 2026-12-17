@@ -1,3 +1,4 @@
+import { fillField } from './input'
 import { test, expect, type Page } from '@playwright/test'
 import { PDFDocument, PDFName, PDFDict } from 'pdf-lib'
 import { readFile } from 'node:fs/promises'
@@ -25,7 +26,7 @@ test('EVO-015 Vietnamese form survives reopening with embedded appearance and vi
   await page
     .getByLabel('Choose files', { exact: true })
     .setInputFiles({ name: 'form.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) })
-  await page.locator('textarea').first().fill(JSON.stringify({ name }))
+  await fillField(page.locator('textarea').first(), JSON.stringify({ name }))
   const data = await run(page)
   const field = (await PDFDocument.load(data)).getForm().getTextField('name')
   expect(field.getText()).toBe(name)

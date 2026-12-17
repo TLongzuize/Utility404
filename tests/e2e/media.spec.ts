@@ -1,7 +1,15 @@
+import { fillField } from './input'
 import { readFile } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import { writeWave } from '../../src/engine/wave'
 import { png } from './fixtures'
+
+// BiDi fill can append to a numeric default or leave React with the previous
+// value. Verify the actual time/dimensions before judging the downloaded pixels.
+async function setNumber(input: Locator, value: string) {
+  await fillField(input, value)
+  await expect(input).toHaveJSProperty('valueAsNumber', Number(value))
+}
 
 const syntheticWave = async () => ({
   name: 'tone.wav',
@@ -21,8 +29,8 @@ test('audio clipping and waveform output have real data', async ({ page }) => {
   const wav = await syntheticWave()
   await page.goto('/#/tool/audio-cut')
   await page.getByLabel('Choose files', { exact: true }).setInputFiles(wav)
-  await page.getByLabel('Start (seconds)').fill('0.25')
-  await page.getByLabel('End (seconds)').fill('0.75')
+  await setNumber(page.getByLabel('Start (seconds)'), '0.25')
+  await setNumber(page.getByLabel('End (seconds)'), '0.75')
   await page.getByRole('button', { name: 'Run tool' }).click()
   const pending = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download tone-cut.wav' }).click()
@@ -160,6 +168,33 @@ function expectVideoColor(pixel: number[], color: 'red' | 'blue') {
   expect(color === 'red' ? b : r).toBeLessThan(45)
 }
 
+test.describe('MEDIA-02', () => {
+  test.use({ serviceWorkers: 'allow' })
+
+  test('default offline contact sheet has four red tiles followed by four blue tiles', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('/#/tool/video-thumbnails')
+    const ready = page.getByText('Ready offline', { exact: true })
+    await expect(ready).toBeVisible({ timeout: 15_000 })
+    await context.setOffline(true)
+    await page.reload()
+    await expect(ready).toBeVisible()
+    await page.getByLabel('Choose files', { exact: true }).setInputFiles({
+      name: 'audit-red-blue.webm',
+      mimeType: 'video/webm',
+      buffer: await readFile(new URL('../fixtures/audit-red-blue.webm', import.meta.url)),
+    })
+    await page.getByRole('button', { name: 'Run tool', exact: true }).click()
+    const centers = [90, 270].flatMap((y) => [120, 360, 600, 840].map((x) => [x, y]))
+    const sheet = await readVideoPng(page, 'audit-red-blue-thumbnails.png', centers)
+    expect([sheet.width, sheet.height]).toEqual([960, 360])
+    sheet.pixels.forEach((pixel, index) => expectVideoColor(pixel, index < 4 ? 'red' : 'blue'))
+    await expect(page.locator('.frame-decoder')).toHaveCount(0)
+  })
+})
+
 test('U404-001 U404-023 WebM: exact PNG pixels across repeated seeks, boundaries and sheet tiles', async ({
   page,
 }) => {
@@ -180,7 +215,7 @@ test('U404-001 U404-023 WebM: exact PNG pixels across repeated seeks, boundaries
     ['0.5', 'red'],
     ['2', 'blue'],
   ] as const) {
-    await page.getByLabel('Frame time (seconds)').fill(time)
+    await setNumber(page.getByLabel('Frame time (seconds)'), time)
     await page.getByRole('button', { name: 'Run tool' }).click()
     const output = await readVideoPng(page, 'audit-red-blue-frame.png', [
       [32, 24],
@@ -198,7 +233,7 @@ test('U404-001 U404-023 WebM: exact PNG pixels across repeated seeks, boundaries
     ['Columns', '2'],
     ['Thumbnail width (pixels)', '64'],
   ])
-    await page.getByLabel(label, { exact: true }).fill(value)
+    await setNumber(page.getByLabel(label, { exact: true }), value)
   await page.getByRole('button', { name: 'Run tool' }).click()
   const sheet = await readVideoPng(page, 'audit-red-blue-thumbnails.png', [
     [32, 24],
@@ -234,7 +269,7 @@ for (const [finding, stem, extension] of [
       ['0.999', 'red'],
       ['1', 'blue'],
     ] as const) {
-      await page.getByLabel('Frame time (seconds)').fill(time)
+      await setNumber(page.getByLabel('Frame time (seconds)'), time)
       await page.getByRole('button', { name: 'Run tool' }).click()
       const output = await readVideoPng(page, `${stem}-frame.png`, [[32, 24]])
       frames[time] = output.pixels[0]
@@ -245,10 +280,10 @@ for (const [finding, stem, extension] of [
     await page.goto('/#/tool/video-thumbnails')
     await expect(page.locator('.tool-heading use[href$="#tool-video-thumbnails"]')).toBeAttached()
     await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
-    await page.getByLabel('Thumbnail width (pixels)', { exact: true }).fill('64')
+    await setNumber(page.getByLabel('Thumbnail width (pixels)', { exact: true }), '64')
     for (const count of [2, 6]) {
-      await page.getByLabel('Thumbnail count', { exact: true }).fill(String(count))
-      await page.getByLabel('Columns', { exact: true }).fill(String(count))
+      await setNumber(page.getByLabel('Thumbnail count', { exact: true }), String(count))
+      await setNumber(page.getByLabel('Columns', { exact: true }), String(count))
       await page.getByRole('button', { name: 'Run tool' }).click()
       const sheet = await readVideoPng(
         page,
@@ -290,7 +325,7 @@ test('U404-001 H.264 pixels when available and bounded fallback without frame ca
     mimeType: `video/${extension}`,
     buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)),
   })
-  await page.getByLabel('Frame time (seconds)').fill('1.4')
+  await setNumber(page.getByLabel('Frame time (seconds)'), '1.4')
   await page.getByRole('button', { name: 'Run tool' }).click()
   expectVideoColor((await readVideoPng(page, 'audit-red-blue-frame.png', [[32, 24]])).pixels[0], 'blue')
 })
@@ -344,7 +379,7 @@ test('R3-01 a late duplicate presentation cannot confirm a seek, and cancel remo
     mimeType: 'video/webm',
     buffer: await readFile(new URL('../fixtures/audit-red-blue.webm', import.meta.url)),
   })
-  await page.getByLabel('Frame time (seconds)').fill('1.4')
+  await setNumber(page.getByLabel('Frame time (seconds)'), '1.4')
   await page.getByRole('button', { name: 'Run tool' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-audit-decoder', /blob:/)
   await page.getByRole('button', { name: 'Cancel processing', exact: true }).click()
@@ -383,7 +418,7 @@ test('EVO-006 exact new sample survives a compositor tick just before the seek c
     mimeType: 'video/webm',
     buffer: await readFile(new URL('../fixtures/red-blue-1fps.webm', import.meta.url)),
   })
-  await page.getByLabel('Frame time (seconds)').fill('1')
+  await setNumber(page.getByLabel('Frame time (seconds)'), '1')
   await page.getByRole('button', { name: 'Run tool' }).click()
   const image = await readVideoPng(page, 'tick-frame.png', [[32, 24]])
   await expect(page.locator('html')).toHaveAttribute('data-audit-tick', 'observed')

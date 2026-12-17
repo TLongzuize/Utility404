@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright'
+import { launchBrowser } from './browser-engines.mjs'
 import { AxeBuilder } from '@axe-core/playwright'
 import { startStatic } from './serve-static.mjs'
 
@@ -66,7 +67,7 @@ const layouts = [],
   axes = []
 await mkdir(output, { recursive: true })
 const server = await startStatic({ root: resolve('dist') })
-const browser = await chromium.launch()
+const browser = await launchBrowser(chromium)
 
 async function visit(page, route) {
   await page.goto(server.url + '#/' + route)

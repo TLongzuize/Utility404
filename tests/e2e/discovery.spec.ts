@@ -1,3 +1,4 @@
+import { fillField } from './input'
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -35,16 +36,16 @@ test('U404-013, U404-014 search and common jobs start in the first viewport and 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   }
   const input = page.getByRole('searchbox', { name: 'Find a tool' })
-  await input.fill('png compress')
+  await fillField(input, 'png compress')
   await input.press('Enter')
   const first = page.locator('.tool-card').first()
   await expect(first).toContainText('Image Compressor')
   await expect(first).toContainText('JPEG / PNG / WebP')
   await expect(first).toContainText('Image Tools · stable')
   const catalog = page.getByRole('searchbox', { name: 'Search this catalog' })
-  await catalog.fill('base64 to file')
+  await fillField(catalog, 'base64 to file')
   await expect(first).toContainText('Base64 to File')
-  await catalog.fill('no tool matches zzzxq')
+  await fillField(catalog, 'no tool matches zzzxq')
   await expect(page.getByRole('heading', { name: 'No matching tools' })).toBeVisible()
   await page.getByRole('button', { name: 'Clear search' }).click()
   await expect(catalog).toHaveValue('')
@@ -52,7 +53,7 @@ test('U404-013, U404-014 search and common jobs start in the first viewport and 
   await expect(page.getByRole('group', { name: 'Commands', exact: true })).toBeVisible()
   await expect(page.getByRole('group', { name: 'Tools', exact: true })).toBeVisible()
   const palette = page.getByRole('combobox', { name: 'Search by tool name or keyword' })
-  await palette.fill('pdf')
+  await fillField(palette, 'pdf')
   await expect(page.getByRole('option', { name: /pdf.*PDF Tools.*stable/i }).first()).toBeVisible()
   await expect(page.getByRole('option', { name: /View all \d+ matching tools/ })).toBeAttached()
   await palette.press('ArrowUp')
@@ -75,8 +76,8 @@ test('U404-026 batch review retains input order, offers per-file previews and ex
       raster('last.png'),
       { name: 'empty.png', mimeType: 'image/png', buffer: Buffer.alloc(0) },
     ])
-  await page.getByLabel('Width (pixels)').fill('8')
-  await page.getByLabel('Height (pixels)').fill('8')
+  await fillField(page.getByLabel('Width (pixels)'), '8')
+  await fillField(page.getByLabel('Height (pixels)'), '8')
   await page.getByRole('button', { name: 'Run tool', exact: true }).click()
   await expect(page.getByText('Batch review: 2 succeeded · 2 failed')).toBeVisible()
   const list = page.getByRole('list', { name: 'File results' })

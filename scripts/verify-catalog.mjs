@@ -1,17 +1,29 @@
 // Exercise the deployed UI under a project prefix with synthetic fixtures.
-// The report contains outcomes and sizes only, never the contents of inputs or secrets.
+// Report outcomes, sizes and synthetic video diagnostics. Never include user input or secrets.
 import assert from 'node:assert/strict'
 import { createHash, createHmac, randomUUID } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, extname } from 'node:path'
 import { PDFDocument } from 'pdf-lib'
 import { chromium, devices, firefox, webkit } from 'playwright'
+import { launchBrowser } from './browser-engines.mjs'
 import { startStatic } from './serve-static.mjs'
+import { observeVideo, readSheet, videoAlert } from './verify-video.mjs'
 
 const output = process.argv[2] ?? 'release/catalog.json'
 const root = process.argv[3] ?? 'dist'
 const profile = process.argv[4] ?? 'chromium'
 const offline = process.argv.includes('--offline')
+const mediaOnly = process.argv.includes('--media-only')
+// Rerun the complete three-tool sequence in one live page. Each attempt must
+// succeed independently. Keep failed frames and alerts in the final report.
+const repeats = Number(process.argv.find((arg) => arg.startsWith('--repeat='))?.slice(9) ?? 1)
+assert(
+  Number.isInteger(repeats) && repeats >= 1 && repeats <= 100,
+  'Expected --repeat=1 through --repeat=100',
+)
+assert(mediaOnly || repeats === 1, 'Repeated runs require --media-only')
+const firefoxBin = profile === 'firefox' && process.env.UTILITY404_FIREFOX_BIN
 const engine = new Map([
   ['chromium', chromium],
   ['mobile', chromium],
@@ -39,7 +51,7 @@ const secret = randomUUID()
 const digest = createHash('sha256').update(data.buffer).digest('hex')
 const saved = new Map()
 const server = await startStatic({ root, prefix: 'utility404' })
-const browser = await engine.launch()
+const browser = await launchBrowser(engine)
 const catalog = JSON.parse(await readFile('catalog/stable.json', 'utf8'))
 const { versions } = JSON.parse(await readFile('catalog/versions.lock.json', 'utf8'))
 const results = []
@@ -79,6 +91,15 @@ function inputs(id) {
     : file
 }
 
+async function fill(input, value) {
+  if (!firefoxBin) return input.fill(value)
+  // Playwright 1.65 BiDi appends to number fields and misses React changes
+  // when inserting text directly. Type through the browser's keyboard instead.
+  await input.press('ControlOrMeta+a')
+  await input.pressSequentially(value)
+  assert((await input.inputValue()) === value, 'Unexpected field value')
+}
+
 async function configure(page, id) {
   const field = (label) => page.getByLabel(label).first()
   const sample = page.getByRole('button', { name: 'Try an example' })
@@ -86,18 +107,18 @@ async function configure(page, id) {
   const choose = page.locator('input.file-input')
   if (await choose.count()) await choose.setInputFiles(inputs(id))
   if (id === 'image-crop') {
-    await field('Width (pixels)').fill('4')
-    await field('Height (pixels)').fill('4')
+    await fill(field('Width (pixels)'), '4')
+    await fill(field('Height (pixels)'), '4')
   }
-  if (id.endsWith('-watermark')) await field('Watermark text').fill('Utility404')
-  if (id === 'file-integrity') await field('Expected checksum').fill(digest)
+  if (id.endsWith('-watermark')) await fill(field('Watermark text'), 'Utility404')
+  if (id === 'file-integrity') await fill(field('Expected checksum'), digest)
   if (['file-encrypt', 'file-decrypt', 'hmac-generator'].includes(id))
-    await page.locator('form input[type=password]').fill(secret)
+    await fill(page.locator('form input[type=password]'), secret)
   if (['remove-pdf-pages', 'extract-pdf-pages', 'reorder-pdf-pages'].includes(id)) {
-    await page
-      .locator('form .control-grid input:not([type=checkbox])')
-      .first()
-      .fill(id === 'reorder-pdf-pages' ? '2,1' : '1')
+    await fill(
+      page.locator('form .control-grid input:not([type=checkbox])').first(),
+      id === 'reorder-pdf-pages' ? '2,1' : '1',
+    )
   }
   const values = {
     'pdf-fill-form': '{"note":"local"}',
@@ -106,10 +127,11 @@ async function configure(page, id) {
     'hmac-generator': 'local',
     'jwt-inspector': 'eyJhbGciOiJub25lIn0.eyJhIjoxfQ.',
   }
-  if (values[id]) await page.locator('form textarea').first().fill(values[id])
+  if (values[id]) await fill(page.locator('form textarea').first(), values[id])
 }
 
-async function verify(page, id, button) {
+async function verify(page, result, button) {
+  const { id } = result
   const [download] = await Promise.all([page.waitForEvent('download'), button.click()])
   const name = download.suggestedFilename()
   const buffer = await readFile(await download.path())
@@ -119,7 +141,16 @@ async function verify(page, id, button) {
     assert(buffer.equals(data.buffer))
   if (id === 'file-join') assert(buffer.equals(Buffer.concat([data.buffer, data.buffer])))
   if (id === 'base64-image') assert(buffer.equals(png.buffer))
-  if (extension === '.pdf') {
+  if (id === 'video-thumbnails') {
+    assert.equal(extension, '.png')
+    assert(buffer.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')))
+    result.sheet = await page.evaluate(readSheet, new Uint8Array(buffer))
+    assert.deepEqual(result.sheet, {
+      width: 960,
+      height: 360,
+      tiles: ['red', 'red', 'red', 'red', 'blue', 'blue', 'blue', 'blue'],
+    })
+  } else if (extension === '.pdf') {
     const pdf = await PDFDocument.load(buffer)
     const counts = {
       'merge-pdf': 4,
@@ -239,31 +270,57 @@ try {
     .locator('.tool-card-link')
     .evaluateAll((links) => links.map((link) => link.hash.slice(7)))
   assert.deepEqual([...ids].sort(), Object.keys(catalog).sort())
-  for (const id of ids) {
+  const selected = mediaOnly ? ['video-metadata', 'video-frame', 'video-thumbnails'] : ids
+  for (const [index, id] of Array(repeats).fill(selected).flat().entries()) {
+    const version = versions[id]
+    const result = { id, version, passed: false }
+    if (repeats > 1) result.attempt = Math.floor(index / selected.length) + 1
+    const checkVideo = id === 'video-frame' || id === 'video-thumbnails'
+    let trace
     try {
       await page.goto(server.url + '#/tool/' + id)
       await page.locator('.tool-heading use[href$="#tool-' + id + '"]').waitFor({ state: 'attached' })
       if (offline) await page.getByText('Ready offline', { exact: true }).waitFor()
-      const version = versions[id]
       assert(
         version && (await page.locator('.tool-details').textContent()).includes(version + ' · stable'),
         'Wrong tool version for ' + id,
       )
       await configure(page, id)
+      if (checkVideo) trace = await page.evaluateHandle(observeVideo)
       await page.getByRole('button', { name: 'Run tool', exact: true }).click()
       const controls = page.locator('button[aria-label^="Download "], .text-download button')
-      await controls.or(page.locator('[role=alert]')).first().waitFor()
-      assert(await controls.count(), 'Tool returned an error')
+      const alert = page.getByRole('alert')
+      await controls.or(alert).first().waitFor()
+      if (checkVideo && (await alert.first().isVisible())) {
+        result.alert = videoAlert(await alert.first().innerText())
+        throw new Error('Video tool returned an alert')
+      }
+      const buttons = await controls.all()
+      assert(buttons.length, 'Tool returned an error')
+      if (checkVideo) assert.equal(buttons.length, 1)
       const downloads = []
-      for (const button of await controls.all()) downloads.push(await verify(page, id, button))
-      results.push({ id, version, downloads, passed: true })
+      for (const button of buttons) downloads.push(await verify(page, result, button))
+      result.downloads = downloads
+      result.passed = true
     } catch (error) {
       console.log(
         id,
         error.name,
         error.stack?.split('\n').find((line) => line.includes('verify-catalog.mjs')),
       )
-      results.push({ id, passed: false, error: error.name })
+      result.error = error.name
+    } finally {
+      if (trace) {
+        try {
+          result.events = await trace.evaluate((stop) => stop())
+        } catch {
+          // Keep the original failure in the report if the page disappeared.
+          problems.push('Missing video trace for ' + id)
+        } finally {
+          await trace.dispose()
+        }
+      }
+      results.push(result)
     }
   }
   const passed = results.filter((r) => r.passed).length
@@ -273,13 +330,24 @@ try {
   await writeFile(
     output,
     JSON.stringify(
-      { profile, offline, version: browser.version(), passed, downloads, problems, results },
+      {
+        profile,
+        offline,
+        mediaOnly,
+        repeats,
+        channel: firefoxBin ? 'moz-firefox' : undefined,
+        version: browser.version(),
+        passed,
+        downloads,
+        problems,
+        results,
+      },
       null,
       2,
     ),
   )
   assert.deepEqual(problems, [])
-  assert.equal(passed, Object.keys(catalog).length)
+  assert.equal(passed, selected.length * repeats)
 } finally {
   await browser.close()
   await server.close()

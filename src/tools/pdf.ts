@@ -19,7 +19,7 @@ import { number, safeName, stem } from '../engine/validation'
 import { messageDetail, userError } from '../engine/messages'
 
 import { prepareAssembly } from './pdf-assembly'
-import { plainJpeg } from './jpeg'
+import { pdfJpeg } from './jpeg'
 import { checkMemory, MemoryLimitError } from '../engine/memory'
 
 const pdfMime = 'application/pdf'
@@ -83,11 +83,11 @@ async function imagePdf(files: File[], options: Options, report: Report) {
     const { image, mime } = await decodeRaster(file)
     try {
       checkMemory(retained * 3 + file.size * 2 + image.width * image.height * 16)
-      const jpeg = mime === 'image/jpeg' ? new Uint8Array(await file.arrayBuffer()) : undefined
+      const jpeg = mime === 'image/jpeg' ? await pdfJpeg(new Uint8Array(await file.arrayBuffer())) : undefined
       let embedded
-      if (jpeg && (await plainJpeg(jpeg))) {
-        embedded = await document.embedJpg(jpeg)
-        retained += jpeg.length
+      if (jpeg) {
+        embedded = await document.embedJpg(jpeg.data)
+        retained += jpeg.data.length
       } else {
         const { canvas, context } = canvas2d(image.width, image.height)
         context.drawImage(image, 0, 0)
@@ -107,7 +107,17 @@ async function imagePdf(files: File[], options: Options, report: Report) {
       const factor = Math.min((paper[0] - 2 * margin) / image.width, (paper[1] - 2 * margin) / image.height)
       const width = image.width * factor
       const height = image.height * factor
-      page.drawImage(embedded, { x: (paper[0] - width) / 2, y: (paper[1] - height) / 2, width, height })
+      // PDF rotates about the lower-left corner. Translate into the same
+      // centered display box used for the browser's oriented bitmap.
+      const angle = jpeg?.angle ?? 0
+      const quarter = Math.abs(angle) === 90
+      page.drawImage(embedded, {
+        x: (paper[0] - width) / 2 + (angle === 90 || angle === 180 ? width : 0),
+        y: (paper[1] - height) / 2 + (angle === -90 || angle === 180 ? height : 0),
+        width: quarter ? height : width,
+        height: quarter ? width : height,
+        rotate: degrees(angle),
+      })
     } finally {
       image.close()
     }

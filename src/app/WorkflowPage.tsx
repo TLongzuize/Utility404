@@ -6,19 +6,17 @@ import { useEffect, useRef, useState } from 'react'
 import { download } from '../components/download'
 import { FieldControl } from '../components/FieldControl'
 import { PickWorkspaceFiles, SendFiles } from '../components/WorkspaceTransfer'
-import { bundleFiles } from '../engine/export'
+import { useWorkflowJob } from './useWorkflowJob'
 import { initialOptions, safeName } from '../engine/validation'
 import {
   configFields,
   editStepOption,
-  executeWorkflow,
   inspectWorkflow,
   parseWorkflow,
   workflow,
   workflowTools,
   workflowIssueMessage,
   type Workflow,
-  type WorkflowInput,
 } from '../engine/workflow'
 import { normalizeSearch, toolsById } from '../tools/registry'
 import { categories } from '../tools/manifests'
@@ -26,7 +24,7 @@ import { Icon, ToolIcon } from './icons'
 import { useWorkspace } from './WorkspaceProvider'
 
 import { readWorkflowStorage, subscribeToWorkflows, updateSavedWorkflow } from '../engine/workflow-storage'
-import { messageDetail, type UserMessage } from '../engine/messages'
+import { messageDetail } from '../engine/messages'
 import { supportsFile } from '../engine/workspace'
 import { WorkflowPresets } from './WorkflowPresets'
 import { workflowExample } from './workflow-examples'
@@ -51,18 +49,16 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
   const { workspace, state } = useWorkspace()
   const [definition, setDefinition] = useState(() => workflow(t('workflow.untitled')))
   const [saved, setSaved] = useState(loadSaved)
+  // Keep the version opened by the user, independent of library refreshes.
+  const opened = useRef<Workflow | undefined>(undefined)
   const [selection, setSelection] = useState('')
   const [files, setFiles] = useState<File[]>([])
   const [text, setText] = useState('')
-  const [result, setResult] = useState<WorkflowInput>()
-  const [error, setError] = useState<UserMessage>()
-  const [busy, setBusy] = useState(false)
-  const [progress, setProgress] = useState<{ step: number; total: number; units?: [number, number] }>()
+  const { result, setResult, error, setError, busy, progress, run, exportResults, cancel } =
+    useWorkflowJob(toast)
   const [dialog, setDialog] = useState<'pick' | 'send' | null>(null)
-  const controller = useRef<AbortController | null>(null)
   const importPicker = useRef<HTMLInputElement>(null)
   const filePicker = useRef<HTMLInputElement>(null)
-  useEffect(() => () => controller.current?.abort(), [])
   useEffect(() => subscribeToWorkflows(() => setSaved(loadSaved())), [])
 
   const issue = inspectWorkflow(definition, files.length || undefined)
@@ -80,7 +76,8 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
     setResult(undefined)
     setError(undefined)
   }
-  const choose = (next: Workflow) => {
+  const choose = (next: Workflow, original?: Workflow) => {
+    opened.current = original
     update(() => ({ ...next, steps: next.steps.map((step) => ({ ...step, options: { ...step.options } })) }))
   }
   const choosePreset = (preset: Workflow) => choose({ ...preset, name: t(preset.name) })
@@ -93,7 +90,11 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
   const importFile = async (file?: File) => {
     if (!file) return
     try {
-      choose(parseWorkflow(JSON.parse(await file.text())))
+      const imported = parseWorkflow(JSON.parse(await file.text()))
+      choose(
+        imported,
+        saved.find((item) => item.name === imported.name),
+      )
       toast('Workflow imported.')
     } catch (failure) {
       setError(
@@ -117,51 +118,28 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
   const save = async () => {
     try {
       const validated = parseWorkflow(definition)
-      await updateSavedWorkflow(validated.name, validated)
+      const original = opened.current
+      await updateSavedWorkflow(
+        validated.name,
+        validated,
+        original?.name === validated.name ? original : undefined,
+      )
+      if (opened.current === original) opened.current = validated
+      setError(undefined)
       setSaved(loadSaved())
       toast('Workflow definition saved locally.')
     } catch (failure) {
       setError(messageDetail(failure))
     }
   }
-  const remove = async (name: string) => {
-    await updateSavedWorkflow(name)
+  const remove = async (item: Workflow) => {
+    await updateSavedWorkflow(item.name, undefined, item)
+    if (opened.current?.name === item.name) opened.current = undefined
     setSaved(loadSaved())
   }
-  const run = async () => {
-    if (!first || structure || controller.current) return
-    const guard = new AbortController()
-    controller.current = guard
-    setBusy(true)
-    setError(undefined)
-    setResult(undefined)
-    setProgress(undefined)
-    try {
-      const input: WorkflowInput = first.files ? { kind: 'files', files } : { kind: 'text', text }
-      setResult(await executeWorkflow(definition, input, guard.signal, setProgress))
-      toast('Workflow completed.')
-    } catch (failure) {
-      if (guard.signal.aborted) toast('Workflow canceled.')
-      else setError(messageDetail(failure))
-    } finally {
-      controller.current = null
-      setBusy(false)
-    }
-  }
-  const exportResults = async () => {
-    if (result?.kind !== 'files' || controller.current) return
-    const guard = new AbortController()
-    controller.current = guard
-    setBusy(true)
-    setProgress(undefined)
-    try {
-      download(await bundleFiles(result.files, guard.signal), `${safeName(definition.name)}.zip`)
-    } catch (failure) {
-      if (!guard.signal.aborted) setError(messageDetail(failure))
-    } finally {
-      controller.current = null
-      setBusy(false)
-    }
+  const start = () => {
+    if (!first || structure) return
+    return run(definition, first.files ? { kind: 'files', files } : { kind: 'text', text })
   }
   const outputFileCount = result?.kind === 'files' ? result.files.length : 0
   const useSample = async (preset: Workflow, kind: 'image' | 'archive' | 'text') => {
@@ -212,7 +190,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
         </>
       )}
       {busy ? (
-        <button className="button secondary" onClick={() => controller.current?.abort()}>
+        <button className="button secondary" onClick={cancel}>
           {t('Cancel workflow')}
         </button>
       ) : (
@@ -220,7 +198,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
           className="button primary"
           aria-describedby="workflow-validation"
           disabled={!!structure || (!!first?.files && !files.length)}
-          onClick={run}
+          onClick={start}
         >
           {t('Run workflow')} <Icon name="arrow" size={17} />
         </button>
@@ -373,6 +351,11 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
           {result && (
             <div className="workflow-result">
               <h2>{t('Result')}</h2>
+              {result.warning && (
+                <p className="ocr-tip" role="status">
+                  {t(result.warning)}
+                </p>
+              )}
               {result.kind === 'text' ? (
                 <>
                   <textarea
@@ -429,7 +412,11 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                       {t('Send to tool')}
                     </button>
                     {outputFileCount > 1 && (
-                      <button className="button secondary" disabled={busy} onClick={exportResults}>
+                      <button
+                        className="button secondary"
+                        disabled={busy}
+                        onClick={() => exportResults(definition.name)}
+                      >
                         {t('Download all as ZIP')}
                       </button>
                     )}
@@ -651,7 +638,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                     <button
                       className="quiet-button"
                       onClick={() => {
-                        choose(item)
+                        choose(item, item)
                         actionPanel.current?.focus()
                       }}
                       disabled={busy}
@@ -669,7 +656,7 @@ export default function WorkflowPage({ toast }: { toast: (message: string) => vo
                             'Only this saved definition will be deleted. The open draft and your files will stay.',
                           ),
                           focusAfterConfirm: library,
-                          action: () => remove(item.name),
+                          action: () => remove(item),
                         })
                       }
                     >

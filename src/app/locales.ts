@@ -5,11 +5,23 @@ export const copy = {
   'extensions.choose': ['Choose package', 'Chọn gói'],
   'extensions.installed': ['Installed', 'Đã cài'],
   'extensions.disabled': ['Disabled', 'Đã tắt'],
+  'workflow.changed': [
+    'Saved workflows changed in another tab. Reload the saved list and try again.',
+    'Quy trình đã lưu thay đổi ở thẻ khác. Hãy tải lại danh sách rồi thử lại.',
+  ],
+  'workflow.conflict': [
+    'A workflow with this name already exists or has changed. Save the draft under a new name or reopen the saved version.',
+    'Quy trình cùng tên đã tồn tại hoặc đã thay đổi. Hãy lưu bản nháp với tên mới hoặc mở lại bản đã lưu.',
+  ],
   'workflow.writeFailed': [
     'Could not save changes. Export your draft as JSON and free up browser storage before trying again.',
     'Không lưu được thay đổi. Hãy xuất bản nháp thành JSON và giải phóng bộ nhớ trình duyệt rồi thử lại.',
   ],
   'extensions.packageHint': ['Review permissions before installation.', 'Xem quyền truy cập trước khi cài.'],
+  'ocr.lowConfidence': [
+    'Low OCR confidence. Check the text, rotate sideways pages or try a sharper scan.',
+    'Độ tin cậy OCR thấp. Kiểm tra văn bản, xoay trang cho thẳng hoặc thử bản quét rõ hơn.',
+  ],
   'ocr.upright': [
     'For best results, rotate sideways pages first and match the language to the print.',
     'Xoay trang cho thẳng trước khi nhận dạng và chọn đúng ngôn ngữ của tài liệu.',

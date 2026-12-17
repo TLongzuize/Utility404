@@ -10,7 +10,8 @@ import { selectedPageCount } from './pdf-pages'
 export type Step = { tool: string; options: Options }
 export type Workflow = { type: 'utility404-workflow'; version: 1; name: string; steps: Step[] }
 export type WorkflowInput = { kind: 'files'; files: File[] } | { kind: 'text'; text: string }
-type Progress = { step: number; total: number; units?: [number, number] }
+export type WorkflowOutput = WorkflowInput & { warning?: UserMessage }
+export type WorkflowProgress = { step: number; total: number; units?: [number, number] }
 
 const readers = new Set(modules.filter((m) => m.workflow === 'file-text').map((m) => m.id))
 const supported = [
@@ -291,13 +292,14 @@ export async function executeWorkflow(
   work: Workflow,
   input: WorkflowInput,
   signal: AbortSignal,
-  report: (value: Progress) => void = () => {},
+  report: (value: WorkflowProgress) => void = () => {},
   execute = runTool,
-) {
+): Promise<WorkflowOutput> {
   const validated = parseWorkflow(work)
   const incompatible = inspectWorkflow(validated, input.kind === 'files' ? input.files.length : undefined)
   if (incompatible) throw new UserError(workflowIssueMessage(incompatible))
   let current = input
+  let warning: UserMessage | undefined
   for (const [index, entry] of validated.steps.entries()) {
     signal.throwIfAborted()
     const tool = toolsById.get(entry.tool)!
@@ -319,6 +321,7 @@ export async function executeWorkflow(
           (done, total) => progress([done, total]),
         )
         if (typeof result.text !== 'string') throw new Error('The tool returned no text.')
+        warning ??= result.warning
         current = { kind: 'text', text: result.text }
       } else if (current.kind === 'files' && tool.files) {
         if (!current.files.length) throw new Error('Choose at least one input file.')
@@ -334,6 +337,7 @@ export async function executeWorkflow(
           const result = await execute(tool, job, signal, (done, total) => {
             if (batches.length === 1) progress([done, total])
           })
+          warning ??= result.warning
           if (readers.has(tool.id)) {
             if (typeof result.text !== 'string') throw Error('The tool returned no text.')
             texts.push(result.text)
@@ -357,5 +361,5 @@ export async function executeWorkflow(
     }
   }
   signal.throwIfAborted()
-  return current
+  return warning ? { ...current, warning } : current
 }

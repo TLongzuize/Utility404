@@ -50,6 +50,7 @@ export type Job = { options: Options; files: File[]; audio?: (AudioSamples | nul
 export type JsonNode = { value: string } | { type: 'array' | 'object'; children: [string, JsonNode][] }
 export type ResultItem = { input: number; output: number } | { input: number; error: UserMessage }
 export type JobResult = {
+  warning?: UserMessage
   text?: string
   files?: File[]
   items?: ResultItem[]

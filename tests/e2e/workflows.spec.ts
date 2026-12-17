@@ -1,3 +1,4 @@
+import { fillField } from './input'
 import { BlobReader, Uint8ArrayWriter, ZipReader } from '@zip.js/zip.js'
 import { readFile } from 'node:fs/promises'
 import { PDFDocument } from 'pdf-lib'
@@ -36,7 +37,7 @@ test('R2-02 Privacy Center deletion syncs across tabs without changing the activ
   await expect(page.getByLabel('Workflow name')).toHaveValue(deleted.name)
 
   const replacement = textWorkflow('Replacement draft')
-  await page.getByLabel('Workflow name').fill(replacement.name)
+  await fillField(page.getByLabel('Workflow name'), replacement.name)
   await page.getByRole('button', { name: 'Save workflow locally' }).click()
   await expect(other.getByText(/Saved definitions \(1\)/)).toBeVisible()
   await page.reload()
@@ -78,6 +79,86 @@ test('R2-02 different tabs retain both saves even before a storage event is deli
   )
 })
 
+for (const locks of [true, false]) {
+  test(
+    'simultaneous workflow saves retain both v1 definitions ' +
+      (locks ? 'with Web Locks' : 'without Web Locks'),
+    async ({ page, context }) => {
+      if (!locks)
+        await context.addInitScript(() => {
+          Reflect.deleteProperty(Navigator.prototype, 'locks')
+        })
+      const tabs = [page, await context.newPage()]
+      const definitions = [textWorkflow('Đơn hàng'), textWorkflow('Hóa đơn')]
+      await Promise.all(
+        tabs.map(async (tab, i) => {
+          await tab.goto('/#/workflows')
+          await tab.getByLabel('Import workflow file').setInputFiles({
+            name: 'workflow.json',
+            mimeType: 'application/json',
+            buffer: Buffer.from(JSON.stringify(definitions[i])),
+          })
+          await expect(tab.getByLabel('Workflow name')).toHaveValue(definitions[i].name)
+        }),
+      )
+      const when = Date.now() + 350
+      await Promise.all(
+        tabs.map((tab) =>
+          tab.getByRole('button', { name: 'Save workflow locally' }).evaluate(async (button, when) => {
+            await new Promise((resolve) => setTimeout(resolve, Math.max(when - Date.now(), 0)))
+            if (!(button instanceof HTMLButtonElement)) throw Error('Missing save button')
+            button.click()
+          }, when),
+        ),
+      )
+      for (const tab of tabs) {
+        await expect(tab.getByText('Workflow definition saved locally.', { exact: true })).toBeVisible()
+        for (const { name } of definitions)
+          await expect(tab.getByRole('button', { name, exact: true })).toBeVisible()
+      }
+      await page.reload()
+      const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), savedWorkflowKey)
+      expect(saved).toHaveLength(2)
+      expect(saved).toEqual(expect.arrayContaining(definitions))
+    },
+  )
+}
+
+test('workflow revision quota failure rolls back the v1 array and permits retry', async ({ page }) => {
+  const before = textWorkflow('Existing')
+  const next = textWorkflow('New')
+  await page.goto('/#/workflows')
+  await page.evaluate(
+    ({ key, before }) => {
+      localStorage.setItem(key, JSON.stringify([before]))
+      const set = Storage.prototype.setItem
+      Storage.prototype.setItem = function (name, value) {
+        if (this === localStorage && name === 'utility404.revision.' + key) {
+          Storage.prototype.setItem = set
+          throw new DOMException('Test quota', 'QuotaExceededError')
+        }
+        return set.call(this, name, value)
+      }
+    },
+    { key: savedWorkflowKey, before },
+  )
+  await page.getByLabel('Import workflow file').setInputFiles({
+    name: 'workflow.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(next)),
+  })
+  await expect(page.getByLabel('Workflow name')).toHaveValue(next.name)
+  const save = page.getByRole('button', { name: 'Save workflow locally' })
+  const stored = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), savedWorkflowKey)
+  await save.click()
+  await expect(page.getByRole('alert')).toContainText('Could not save changes')
+  expect(await stored()).toEqual([before])
+  await save.click()
+  await expect(page.getByText('Workflow definition saved locally.', { exact: true })).toBeVisible()
+  expect(await stored()).toEqual([before, next])
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
 test('imports a declared workflow, runs its file steps and downloads a valid PDF', async ({ page }) => {
   const json = {
     type: 'utility404-workflow',
@@ -115,7 +196,7 @@ test('workflow order is validated, and text presets run after correction', async
   await expect(page.getByRole('button', { name: 'Run workflow', exact: true })).toBeDisabled()
   await expect(page.getByText(/cannot accept the output/)).toBeVisible()
   await page.getByRole('button', { name: 'Move step 2 up' }).click()
-  await page.getByLabel('Workflow input text').fill('[{"tool":"JSON","local":true}]')
+  await fillField(page.getByLabel('Workflow input text'), '[{"tool":"JSON","local":true}]')
   await page.getByRole('button', { name: 'Run workflow', exact: true }).click()
   await expect(page.getByLabel('Workflow result text')).toHaveValue('tool,local\nJSON,true')
 })
@@ -266,10 +347,10 @@ test('PNG hides lossy quality in a workflow and keeps valid values across saves'
   await expect(format).toHaveValue('png')
   await expect(quality).toHaveCount(0)
   await format.selectOption('webp')
-  await quality.fill('67')
+  await fillField(quality, '67')
   await format.selectOption('png')
   await expect(quality).toHaveCount(0)
-  await page.getByLabel('Workflow name').fill('PNG settings')
+  await fillField(page.getByLabel('Workflow name'), 'PNG settings')
   const save = page.getByRole('button', { name: 'Save workflow locally' })
   await save.click()
   const saved = page.getByRole('button', { name: 'PNG settings', exact: true })
@@ -279,9 +360,138 @@ test('PNG hides lossy quality in a workflow and keeps valid values across saves'
   await expect(quality).toHaveCount(0)
   await format.selectOption('jpeg')
   await expect(quality).toHaveValue('67')
-  await quality.fill('101')
+  await fillField(quality, '101')
   await format.selectOption('png')
-  await page.getByLabel('Workflow name').fill('Valid PNG')
+  await fillField(page.getByLabel('Workflow name'), 'Valid PNG')
   await save.click()
   await expect(page.getByRole('button', { name: 'Valid PNG', exact: true })).toBeVisible()
+})
+
+for (const action of ['save', 'delete']) {
+  test('stale workflow ' + action + ' leaves the newer definition intact', async ({ page, context }) => {
+    const original = textWorkflow('Hồ sơ')
+    const replacement = { ...original, steps: [{ tool: 'json-minifier', options: {} }] }
+    await page.goto('/#/workflows')
+    await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify([value])), {
+      key: savedWorkflowKey,
+      value: original,
+    })
+    await page.reload()
+    await page.getByRole('button', { name: original.name, exact: true }).click()
+    if (action === 'delete')
+      await page.getByRole('button', { name: 'Delete workflow ' + original.name }).click()
+
+    const other = await context.newPage()
+    await other.goto('/#/workflows')
+    await other.getByLabel('Import workflow file').setInputFiles({
+      name: 'workflow.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(replacement)),
+    })
+    await expect(other.getByLabel('Workflow name')).toHaveValue(original.name)
+    await other.getByRole('button', { name: 'Save workflow locally' }).click()
+    await expect(other.getByText('Workflow definition saved locally.', { exact: true })).toBeVisible()
+    const read = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), savedWorkflowKey)
+    await expect.poll(read).toEqual([replacement])
+    await page.bringToFront()
+    if (action === 'delete') await page.getByRole('dialog').getByRole('button', { name: 'Confirm' }).click()
+    else await page.getByRole('button', { name: 'Save workflow locally' }).click()
+    const alert = page.getByRole('alert')
+    if (action === 'delete')
+      await expect
+        .poll(async () => (await alert.isVisible()) || !(await page.getByRole('dialog').isVisible()))
+        .toBe(true)
+    else
+      await expect(
+        alert.or(page.getByText('Workflow definition saved locally.', { exact: true })),
+      ).toBeVisible()
+    expect(await read()).toEqual([replacement])
+    await expect(alert).toContainText('changed')
+    if (action === 'delete') await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
+    await expect(page.getByLabel('Workflow name')).toHaveValue(original.name)
+    await fillField(page.getByLabel('Workflow name'), 'Copy')
+    await page.getByRole('button', { name: 'Save workflow locally' }).click()
+    await expect.poll(read).toEqual([replacement, textWorkflow('Copy')])
+  })
+}
+
+test('an erased revision database does not lock out existing workflows', async ({ page }) => {
+  const initial = textWorkflow('First')
+  await page.goto('/#/extensions')
+  await page.locator('article').filter({ hasText: 'Clean list' }).getByText('Review permissions').click()
+  await page.getByText('Approve and install').click()
+  await expect(page.getByText('Open extension')).toBeVisible()
+  await page.goto('/#/workflows')
+  await page.getByLabel('Import workflow file').setInputFiles({
+    name: 'workflow.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(initial)),
+  })
+  await expect(page.getByLabel('Workflow name')).toHaveValue(initial.name)
+  await page.getByRole('button', { name: 'Save workflow locally' }).click()
+  await expect(page.getByText('Workflow definition saved locally.', { exact: true })).toBeVisible()
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const drop = indexedDB.deleteDatabase('utility404-local-guard')
+        drop.onsuccess = () => resolve()
+        drop.onerror = () => reject(drop.error)
+      }),
+  )
+  await page.reload()
+  await page.getByRole('button', { name: initial.name, exact: true }).click()
+  await fillField(page.getByLabel('Workflow name'), 'Second')
+  await page.getByRole('button', { name: 'Save workflow locally' }).click()
+  await expect(
+    page.getByRole('alert').or(page.getByText('Workflow definition saved locally.', { exact: true })),
+  ).toBeVisible()
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), savedWorkflowKey)).toEqual([
+    initial,
+    textWorkflow('Second'),
+  ])
+
+  const revisions = await page.evaluate(
+    () =>
+      new Promise<string[]>((resolve, reject) => {
+        const open = indexedDB.open('utility404-local-guard')
+        open.onsuccess = () => {
+          const db = open.result
+          const all = db.transaction('revision').objectStore('revision').getAll()
+          all.onsuccess = () => {
+            db.close()
+            resolve(all.result)
+          }
+          all.onerror = () => reject(all.error)
+        }
+        open.onerror = () => reject(open.error)
+      }),
+  )
+  expect(revisions).toHaveLength(2)
+  for (const value of revisions) expect(value).toMatch(/^\d{1,10}(?:-\d{1,10}){3}$/)
+  await page.goto('/#/extensions')
+  await page.getByRole('button', { name: 'Disable', exact: true }).click()
+  await expect(page.getByText('Enable text access')).toBeVisible()
+})
+
+test('cancel and retry OCR workflow, retaining a blank page warning through word counting', async ({
+  page,
+}) => {
+  test.setTimeout(60000)
+  await page.goto('/#/workflows')
+  await page.getByRole('button', { name: 'Read scans and count words', exact: true }).click()
+  const blank = await page.evaluate(() => document.createElement('canvas').toDataURL().split(',')[1])
+  const image = await readFile('tests/fixtures/ocr-eng.png')
+  await page.getByLabel('Choose workflow files').setInputFiles([
+    { name: 'trống.png', mimeType: 'image/png', buffer: Buffer.from(blank, 'base64') },
+    { name: 'one.png', mimeType: 'image/png', buffer: image },
+    { name: 'two.png', mimeType: 'image/png', buffer: image },
+  ])
+  const run = page.getByRole('button', { name: 'Run workflow', exact: true })
+  await run.click()
+  await page.getByRole('button', { name: 'Cancel workflow', exact: true }).click()
+  await expect(page.getByText('Workflow canceled.', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Workflow result text')).toHaveCount(0)
+  await run.click()
+  await expect(page.getByLabel('Workflow result text')).toHaveValue(/^the\t4\nquick\t2/, { timeout: 30000 })
+  await expect(page.getByText(/^Low OCR confidence/)).toBeVisible()
 })

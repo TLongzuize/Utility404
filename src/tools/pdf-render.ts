@@ -1,3 +1,4 @@
+import { pageText } from './pdf-text'
 import { getDocument, PDFWorker, VerbosityLevel } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { checkMemory } from '../engine/memory'
@@ -67,11 +68,7 @@ export async function readPdf(
       try {
         if (id === 'pdf-to-text') {
           const content = await page.getTextContent()
-          const extracted = content.items
-            .map((item) => ('str' in item ? item.str + (item.hasEOL ? '\n' : ' ') : ''))
-            .join('')
-            .trim()
-          text.push(extracted)
+          text.push(pageText(content.items))
         } else {
           const scale = id === 'preview-pdf' ? 1.25 : number(options.dpi, 'resolution', 96, 288) / 72
           const viewport = page.getViewport({ scale })

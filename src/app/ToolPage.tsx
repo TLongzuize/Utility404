@@ -516,6 +516,11 @@ export default function ToolPage({
                   )}
                 </div>
               )}
+              {result.warning && (
+                <p className="ocr-tip" role="status">
+                  {t(result.warning)}
+                </p>
+              )}
               {result.facts && (
                 <dl className="facts">
                   {result.facts.map(([label, value]) => (

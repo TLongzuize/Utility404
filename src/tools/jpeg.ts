@@ -41,3 +41,52 @@ export async function plainJpeg(data: Uint8Array) {
   }
   return false
 }
+
+// Only inspect IFD0 in one bounded Exif segment. Mirroring, malformed tags,
+// other profiles and unsupported streams keep the orientation-aware raster path.
+function rotation(tiff: DataView) {
+  if (tiff.byteLength < 10) return
+  const order = tiff.getUint16(0)
+  if (order !== 0x4949 && order !== 0x4d4d) return
+  const le = order === 0x4949
+  if (tiff.getUint16(2, le) !== 42) return
+  const offset = tiff.getUint32(4, le)
+  if (offset < 8 || offset + 2 > tiff.byteLength) return
+  const count = tiff.getUint16(offset, le)
+  if (offset + 2 + 12 * count + 4 > tiff.byteLength) return
+  let angle: number | undefined
+  for (let i = 0; i < count; i++) {
+    const tag = offset + 2 + 12 * i
+    if (tiff.getUint16(tag, le) !== 274) continue
+    if (angle !== undefined || tiff.getUint16(tag + 2, le) !== 3 || tiff.getUint32(tag + 4, le) !== 1) return
+    const value = tiff.getUint16(tag + 8, le)
+    if (value === 1) angle = 0
+    else if (value === 3) angle = 180
+    else if (value === 6) angle = -90
+    else if (value === 8) angle = 90
+    else return
+  }
+  return angle ?? 0
+}
+
+export async function pdfJpeg(data: Uint8Array) {
+  if (await plainJpeg(data)) return { data, angle: 0 }
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength)
+  if (data.length < 12 || view.getUint16(0) !== 0xffd8) return
+  const start = view.getUint16(2) === 0xffe0 ? 4 + view.getUint16(4) : 2
+  if (
+    start + 10 > data.length ||
+    view.getUint16(start) !== 0xffe1 ||
+    view.getUint32(start + 4) !== 0x45786966 ||
+    view.getUint16(start + 8) !== 0
+  )
+    return
+  const end = start + 2 + view.getUint16(start + 2)
+  if (end <= start + 10 || end > data.length) return
+  const angle = rotation(new DataView(data.buffer, data.byteOffset + start + 10, end - start - 10))
+  if (angle === undefined) return
+  const clean = new Uint8Array(data.length - end + start)
+  clean.set(data.subarray(0, start))
+  clean.set(data.subarray(end), start)
+  if (await plainJpeg(clean)) return { data: clean, angle }
+}

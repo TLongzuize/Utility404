@@ -154,11 +154,13 @@ export class Workspace {
           created,
         })
       }
-      if (localStorage.getItem(persistenceKey) !== 'yes') {
-        this.markTemporary()
-        throw Error('Enable file saving before saving files locally.')
-      }
-      await writeSaved(records)
+      await writeSaved(records, () => {
+        if (!this.snapshot.saving || localStorage.getItem(persistenceKey) !== 'yes') {
+          this.markTemporary()
+          throw Error('Enable file saving before saving files locally.')
+        }
+      })
+      if (!this.snapshot.saving) return
       this.update({
         files: this.snapshot.files.map((item) => (ids.includes(item.id) ? { ...item, saved: true } : item)),
       })
@@ -168,8 +170,7 @@ export class Workspace {
   async deleteSaved(disable = false) {
     await this.store(async () => {
       const { removeSaved } = await import('./workspace-db')
-      await removeSaved()
-      if (disable) localStorage.removeItem(persistenceKey)
+      await removeSaved(undefined, disable ? () => localStorage.removeItem(persistenceKey) : undefined)
       this.update({
         files: disable
           ? this.snapshot.files.map((item) => ({ ...item, saved: false }))
