@@ -782,5 +782,23 @@
         ]
       }
     ]
+  },
+  {
+    "reason": "Quote CSV headers containing alternate delimiters to retain literal spreadsheet directives and column names through automatic import. Other tools do not change their output or contracts.",
+    "reviewedFiles": [
+      "src/tools/developer.ts"
+    ],
+    "decisions": [
+      {
+        "ids": [
+          "json-to-csv"
+        ],
+        "change": "patch",
+        "reason": "Quote CSV headers containing alternate delimiters to retain literal spreadsheet directives and column names through automatic import. Other tools do not change their output or contracts.",
+        "files": [
+          "src/tools/developer.ts"
+        ]
+      }
+    ]
   }
 ]

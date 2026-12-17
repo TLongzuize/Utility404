@@ -81,7 +81,7 @@
     "file-encrypt": "1.0.0",
     "file-decrypt": "1.0.0",
     "json-tree": "1.0.0",
-    "json-to-csv": "1.0.1",
+    "json-to-csv": "1.0.2",
     "csv-to-json": "1.2.0",
     "yaml-convert": "1.0.1",
     "xml-format": "1.0.0",
@@ -157,7 +157,7 @@
     },
     "ocrCore": "6.1.2"
   },
-  "reviewDigest": "6b97c19cfdec62c950337d00b17be83cdae759c2a0e76c18f3021d7296a85c7d",
+  "reviewDigest": "a89dfcd06339188d5e2aeac6fa6632b8106188a78ea957cc458b3be346a03052",
   "sources": {
     "catalog/contracts.json": "3ba6b6de77c340b2b2f665246160031ea13ef38b39b8fc61610b46efdd9908fe",
     "package-lock.json": "08121d545321f51192f23f474ddc04214d2c118f4a93786dd365f64edadae319",
@@ -256,7 +256,7 @@
     "src/tools/audio.ts": "c5a929b74b26cda4bf25001cc4ba9cefca04835279d891f58b9614468350ad55",
     "src/tools/calculators.ts": "7b87433ae6ede9e1407cd3709a987503fdcff445d5e6f0ff2aa9f86f1912685f",
     "src/tools/design.ts": "925797f6166899b84e58c7838843604880e9200ac2a74c60acbfd317b40911d9",
-    "src/tools/developer.ts": "807921ab448de3232af6dd0c098ee08d74062d554f0ddf431e750507e81a98a2",
+    "src/tools/developer.ts": "89eb707a8eff51df0608e0a8649fde0e06ed0896f05b4f5114a0d6edda86348b",
     "src/tools/extra-engine.ts": "b4918af54bbe11ae0e1efc772dfbe7a4dffb78fbb5b1f487d242d25f67e9f7a4",
     "src/tools/extra-manifests.ts": "42c4ae4886785ce009c2b02940e5e7095a219cda85e1594c254588d881283f24",
     "src/tools/extras.ts": "809e188fd50892e519c220d37dce2f2b7664c16243b95d36b577d1d909c54479",

@@ -12,7 +12,7 @@ test('registered tools have unique routes, metadata and loadable engines', async
   expect(toolsById.get('pdf-to-text')?.version).toBe('1.0.3')
   expect(toolsById.get('image-ocr')?.version).toBe('1.2.0')
   expect(toolsById.get('pdf-ocr')?.version).toBe('1.2.0')
-  expect(toolsById.get('json-to-csv')?.version).toBe('1.0.1')
+  expect(toolsById.get('json-to-csv')?.version).toBe('1.0.2')
   expect(toolsById.get('csv-to-json')?.version).toBe('1.2.0')
   expect(toolsById.get('unix-timestamp')?.version).toBe('1.0.1')
   const packs = new Set(tools.map((tool) => tool.engine))

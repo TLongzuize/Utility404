@@ -107,3 +107,17 @@ test('Unix decimal seconds preserve milliseconds in both directions without roun
   expect(await convert('-.00199')).toBe('1969-12-31T23:59:59.999Z')
   expect(await convert('1.00099')).toBe('1970-01-01T00:00:01.000Z')
 })
+
+test('JSON export protects literal Excel directives and competing delimiters in field names', async () => {
+  for (const rows of [
+    [{ 'sep=;': 'Hà Nội' }, { 'sep=;': 'Đà Nẵng' }],
+    [{ 'Mã;Tỉnh': '01;Hà Nội' }],
+    [{ 'Kế hoạch\t2026': 'X\tY' }],
+    [{ Mã: '002', 'Địa; điểm': 'Huế', 'Ghi\tchú': 'A;B', 'đơn "vị"': 'X' }],
+  ]) {
+    const text = JSON.stringify(rows)
+    const csv = await dev('json-to-csv', { files: [], options: { text } }, noop)
+    const out = await dev('csv-to-json', { files: [], options: { text: csv.text!, delimiter: 'auto' } }, noop)
+    expect(JSON.parse(out.text!)).toEqual(rows)
+  }
+})

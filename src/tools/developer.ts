@@ -94,12 +94,15 @@ async function csv(id: string, source: string, escape: boolean, choice = 'auto')
     const columns = new Map(fields.map((name, i) => [name, i]))
     // An empty physical line is skipped on import. A quoted empty cell is data.
     const empty = fields.length === 1 ? '""' : ''
-    const textCell = (value: string) => {
+    const textCell = (value: string, quote = false) => {
       if (!value) return empty
       if (escape && /^[=+\-@\t\r\n]/.test(value)) return papa.unparse([["'" + value]], { quotes: true })
-      return papa.unparse([[value]])
+      return papa.unparse([[value]], { quotes: quote })
     }
-    const lines = [fields.map(textCell).join(',')]
+    // Quote the whole header if another supported separator occurs in a key.
+    // This also keeps a literal "sep=;" from becoming an Excel directive.
+    const quoteHeader = fields.some((key) => /[;\t]/.test(key))
+    const lines = [fields.map((key) => textCell(key, quoteHeader)).join(',')]
     for (const row of rows) {
       const cells = new Array<string>(fields.length).fill(empty)
       for (const [name, node] of Object.entries(row)) {
