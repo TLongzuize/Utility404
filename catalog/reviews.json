@@ -800,5 +800,39 @@
         ]
       }
     ]
+  },
+  {
+    "reason": "Accept exact forward frames with strictly advancing compositor and media timestamps under a reduced clock. Reject visibly corrupted or blocked canvas reads before PNG export. Metadata, end times, retries, other processors and v1 contracts stay unchanged.",
+    "reviewedFiles": [
+      "catalog/contracts.json",
+      "src/app/vi-audit.ts",
+      "src/tools/video.ts"
+    ],
+    "decisions": [
+      {
+        "ids": [
+          "video-frame"
+        ],
+        "change": "patch",
+        "reason": "Accept exact forward frames with strictly advancing compositor and media timestamps under a reduced clock. Reject visibly corrupted or blocked canvas reads before PNG export. Metadata, end times, retries, other processors and v1 contracts stay unchanged.",
+        "files": [
+          "catalog/contracts.json",
+          "src/app/vi-audit.ts",
+          "src/tools/video.ts"
+        ]
+      },
+      {
+        "ids": [
+          "video-thumbnails"
+        ],
+        "change": "patch",
+        "reason": "Accept exact forward frames with strictly advancing compositor and media timestamps under a reduced clock. Reject visibly corrupted or blocked canvas reads before PNG export. Metadata, end times, retries, other processors and v1 contracts stay unchanged.",
+        "files": [
+          "catalog/contracts.json",
+          "src/app/vi-audit.ts",
+          "src/tools/video.ts"
+        ]
+      }
+    ]
   }
 ]

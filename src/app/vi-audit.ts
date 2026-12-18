@@ -69,6 +69,8 @@ export const auditStrings: Record<string, string> = {
   'Thumbnail count': 'Số ảnh thu nhỏ',
   Columns: 'Số cột',
   'Thumbnail width (pixels)': 'Chiều rộng ảnh thu nhỏ (px)',
+  'The browser blocked or altered the image pixels. PNG export stopped to avoid an incorrect file. Try another browser.':
+    'Trình duyệt đã chặn hoặc thay đổi điểm ảnh. Ứng dụng đã dừng xuất PNG để tránh tạo tệp sai. Hãy thử trình duyệt khác.',
   'The browser could not decode or seek this video. Try a supported MP4 or WebM file.':
     'Trình duyệt không thể giải mã hoặc tua video này. Hãy thử tệp MP4 hoặc WebM được hỗ trợ.',
   'The browser could not confirm a frame near {time} seconds. Keep this tab visible and try a nearby time or a different video encoding.':

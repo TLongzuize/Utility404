@@ -58,8 +58,8 @@
     "audio-silence": "1.0.0",
     "audio-channels": "1.0.0",
     "video-metadata": "1.0.0",
-    "video-frame": "1.0.1",
-    "video-thumbnails": "1.0.1",
+    "video-frame": "1.0.2",
+    "video-thumbnails": "1.0.2",
     "zip-create": "1.0.0",
     "zip-view": "1.0.0",
     "zip-extract": "1.1.0",
@@ -153,13 +153,13 @@
       "modules": "1.0.0",
       "ocr": "1.0.1",
       "pdf": "1.1.0",
-      "video": "1.0.1"
+      "video": "1.0.2"
     },
     "ocrCore": "6.1.2"
   },
-  "reviewDigest": "a89dfcd06339188d5e2aeac6fa6632b8106188a78ea957cc458b3be346a03052",
+  "reviewDigest": "0161e8fd52305588d08406dccc4db75f649e65515fbbb40ce927c630db79c825",
   "sources": {
-    "catalog/contracts.json": "3ba6b6de77c340b2b2f665246160031ea13ef38b39b8fc61610b46efdd9908fe",
+    "catalog/contracts.json": "8b0429f8b8eadc4a4a64320fb477670c3b7c628026b990332e33187c929f41c8",
     "package-lock.json": "08121d545321f51192f23f474ddc04214d2c118f4a93786dd365f64edadae319",
     "scripts/service-worker.js": "0c452fc5f1f60b8c0f6a83dcdf8785178e44cc9cc5bcb4599d23bd10f27e3880",
     "sdk/examples/forge404.agenda.json": "58088c372a8d4a8d5befb31a5340f30e5c3c0d2fa6c784a66b72b43c02945413",
@@ -184,7 +184,7 @@
     "src/app/state.ts": "2c21b53788efed1ac0f138699e01b2518bc25e61d2a098a01c4e2387a9a771a3",
     "src/app/useToolOffline.ts": "be1343a3d13c0e767f7d81b929ebf2b3e4ef406b21f8ffc946039358edaa57b2",
     "src/app/useWorkflowJob.ts": "432e7ddfed213708a993cdc7562417196b34a10dc686b78e3cc85c39fec1c3a0",
-    "src/app/vi-audit.ts": "4ce06446c74e6ee936e8f03f97a13b07d311d14b98aa6e7b812b98692af8c3d3",
+    "src/app/vi-audit.ts": "47d794cc2f77f487dd2df4dc2a2e00ecc5b95c7d66d13908821e90787fbb4e1b",
     "src/app/vi-catalog.ts": "4fda0be2a4ca52f187ea56bbc32df2cddbcb6c7a949577ebb1ebf463c4b52ae5",
     "src/app/vi-names.ts": "a32021c1a706778e32f966f7489fc488610d0e24f24d1cd8c0a9186184cc40aa",
     "src/app/vi.ts": "407f45c938519e1e41c8f648e10b14627a11a912eaae83342bf00b84f1730639",
@@ -277,7 +277,7 @@
     "src/tools/pdf.ts": "4de4703062d7f53c0ed9edcbbae7d9b76389083e749d6fbfccf22a2f84d591e1",
     "src/tools/registry.ts": "513a115484fe5c20c14a3ed222686192f6930cf9612e379a0824d6e1f880a57a",
     "src/tools/text-extras.ts": "84676521efc0459bf97785ff8012ed820b8a7a9bb35b47756a2a418e253dbf94",
-    "src/tools/video.ts": "9bf3d7c668228bb30715a1b9e84c8e9a58810c83709013575e17a0e443e1a40d",
+    "src/tools/video.ts": "904bbd0e9867d79268f603ff9c1cb883587aecb17021b8d96a49fa99a58e4453",
     "src/tools/words.ts": "b5cba1133de60b70815ff3664a827b9d4db845a569fa64d3eff28edf530314a5",
     "src/version.ts": "2edb107797d40cccce5a5632712c15668adc807b9d46b17358876aaaea30cccb"
   }

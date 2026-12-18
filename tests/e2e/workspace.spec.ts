@@ -147,7 +147,9 @@ test('without Web Locks revocation wins over a save waiting for IndexedDB', asyn
   await expect(disable).toBeVisible()
   // Delay only the writer's open notification. The database, consent
   // change, File bytes, transaction and reload remain native.
-  await page.evaluate(() => {
+  // Keep the patched IDBFactory reachable across the tab switch. WebKit
+  // can otherwise expose the native open method again before the click.
+  const writer = await page.evaluateHandle(() => {
     const open = indexedDB.open.bind(indexedDB)
     indexedDB.open = (name, version) => {
       const request = open(name, version)
@@ -163,10 +165,12 @@ test('without Web Locks revocation wins over a save waiting for IndexedDB', asyn
       }
       return request
     }
+    return indexedDB
   })
   await page.bringToFront()
   await page.getByRole('button', { name: 'Save selected locally' }).click()
   await expect(page.locator('body')).toHaveAttribute('data-waiting', 'yes')
+  await writer.dispose()
   await other.bringToFront()
   await disable.click()
   await other.getByRole('dialog').getByRole('button', { name: 'Confirm' }).click()

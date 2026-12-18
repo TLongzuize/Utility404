@@ -4,8 +4,8 @@ import { loadProcessor } from '../../src/engine/packs'
 
 test('registered tools have unique routes, metadata and loadable engines', async () => {
   expect(tools.length).toBe(toolsById.size)
-  expect(toolsById.get('video-frame')?.version).toBe('1.0.1')
-  expect(toolsById.get('video-thumbnails')?.version).toBe('1.0.1')
+  expect(toolsById.get('video-frame')?.version).toBe('1.0.2')
+  expect(toolsById.get('video-thumbnails')?.version).toBe('1.0.2')
   expect(toolsById.get('video-metadata')?.version).toBe('1.0.0')
   expect(toolsById.get('merge-pdf')?.version).toBe('1.1.0')
   expect(toolsById.get('pdf-fill-form')?.version).toBe('1.0.1')

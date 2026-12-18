@@ -195,6 +195,32 @@ test.describe('MEDIA-02', () => {
   })
 })
 
+test('MEDIA-02 corrupted or blocked canvas reads cannot offer a video PNG', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = CanvasRenderingContext2D.prototype.getImageData
+    CanvasRenderingContext2D.prototype.getImageData = function (x, y, width, height, settings) {
+      if (document.querySelector('.frame-decoder') && x === 0 && y === 0 && width === 1 && height === 1) {
+        if (location.hash.endsWith('/video-frame')) throw new DOMException('Blocked', 'SecurityError')
+        return new ImageData(new Uint8ClampedArray([24, 132, 119, 69]), 1, 1)
+      }
+      return original.call(this, x, y, width, height, settings)
+    }
+  })
+  for (const tool of ['video-thumbnails', 'video-frame']) {
+    await page.goto('/#/tool/' + tool)
+    await expect(page.locator('.tool-heading use[href$="#tool-' + tool + '"]')).toBeAttached()
+    await page.getByLabel('Choose files', { exact: true }).setInputFiles({
+      name: 'audit-red-blue.webm',
+      mimeType: 'video/webm',
+      buffer: await readFile(new URL('../fixtures/audit-red-blue.webm', import.meta.url)),
+    })
+    await page.getByRole('button', { name: 'Run tool', exact: true }).click()
+    await expect(page.getByRole('alert')).toContainText('PNG export stopped')
+    await expect(page.locator('button[aria-label^="Download "]')).toHaveCount(0)
+    await expect(page.locator('.frame-decoder')).toHaveCount(0)
+  }
+})
+
 test('U404-001 U404-023 WebM: exact PNG pixels across repeated seeks, boundaries and sheet tiles', async ({
   page,
 }) => {

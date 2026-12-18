@@ -31,7 +31,13 @@ export function observeVideo() {
       record(this, 'ask')
       return request.call(this, (now, metadata) => {
         const { mediaTime, presentedFrames, presentationTime, expectedDisplayTime } = metadata
-        record(this, 'frame', { mediaTime, presentedFrames, presentationTime, expectedDisplayTime })
+        record(this, 'frame', {
+          callbackTime: now,
+          mediaTime,
+          presentedFrames,
+          presentationTime,
+          expectedDisplayTime,
+        })
         callback(now, metadata)
       })
     }
@@ -47,6 +53,7 @@ export function observeVideo() {
 
 // Only return fixed categories. Alerts can include file names or input values.
 export function videoAlert(message) {
+  if (message.includes('blocked or altered the image pixels')) return 'canvas-integrity'
   if (message.includes('could not confirm a frame')) return 'unconfirmed-frame'
   if (message.includes('could not decode or seek')) return 'decode-or-seek'
   if (message.includes('Keep this tab visible so the browser can render')) return 'paint-timeout'

@@ -48,7 +48,7 @@ function waitFor(
 async function drawFrame(
   video: HTMLVideoElement,
   time: number,
-  previousFrame: number | undefined,
+  previousFrame: Presentation | undefined,
   signal: AbortSignal,
   context: CanvasRenderingContext2D,
   x: number,
@@ -88,17 +88,35 @@ async function drawFrame(
   return previousFrame
 }
 
+function checkBackground(context: CanvasRenderingContext2D) {
+  try {
+    const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data
+    // Allow minor rounding of the opaque #111827 background.
+    if (a >= 253 && Math.abs(r - 17) <= 2 && Math.abs(g - 24) <= 2 && Math.abs(b - 39) <= 2) return
+  } catch (error) {
+    if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error
+  }
+  throw userError(
+    'The browser blocked or altered the image pixels. PNG export stopped to avoid an incorrect file. Try another browser.',
+  )
+}
+
 const ambiguousFrame = (time: number) =>
   userError(
     'The browser could not confirm a frame near {time} seconds. Keep this tab visible and try a nearby time or a different video encoding.',
     { time: time.toFixed(3) },
   )
 
-async function seekFrame(video: HTMLVideoElement, time: number, previousFrame: number, signal: AbortSignal) {
+async function seekFrame(
+  video: HTMLVideoElement,
+  time: number,
+  previousFrame: Presentation,
+  signal: AbortSignal,
+) {
   const deadline = performance.now() + 4000
   const seek = async (position: number) => {
     const frame = await waitForPresentation(video, { time, deadline, previousFrame, position }, signal)
-    previousFrame = frame.presentedFrames
+    previousFrame = frame
     return frame.mediaTime
   }
   const atOrBefore = (mediaTime: number) => mediaTime <= time + 0.0001
@@ -118,32 +136,45 @@ async function seekFrame(video: HTMLVideoElement, time: number, previousFrame: n
   return previousFrame
 }
 
-// A compositor tick can precede a rounded performance.now() even when the
-// decoder produced a new sample. Only accept a straddling display interval
-// if the media timestamp matches this exact seek. finish() separately
-// requires seeked, current data and the matching playhead.
+type Presentation = Pick<
+  VideoFrameCallbackMetadata,
+  'presentedFrames' | 'mediaTime' | 'presentationTime' | 'expectedDisplayTime'
+>
+
+// Keep the preceding presentation on this paused decoder. Firefox can round
+// performance.now() forward while both compositor stamps stay on a finer clock.
 export function freshPresentation(
-  sample: Pick<
-    VideoFrameCallbackMetadata,
-    'presentedFrames' | 'mediaTime' | 'presentationTime' | 'expectedDisplayTime'
-  >,
-  previousFrame: number,
+  sample: Presentation,
+  previous: Presentation | number,
   started: number,
   position?: number,
+  callbackTime?: number,
 ) {
+  const count = typeof previous === 'number' ? previous : previous.presentedFrames
   if (
     !Number.isFinite(sample.mediaTime) ||
     !Number.isFinite(sample.presentedFrames) ||
-    sample.presentedFrames <= previousFrame
+    sample.presentedFrames <= count
   )
     return false
   if (position === undefined) return true
-  if (!Number.isFinite(sample.presentationTime)) return false
+  if (!Number.isFinite(sample.presentationTime) || !Number.isFinite(position) || !Number.isFinite(started))
+    return false
+  if (sample.presentationTime >= started) return true
+  if (!Number.isFinite(sample.expectedDisplayTime) || Math.abs(sample.mediaTime - position) > 0.0001)
+    return false
+  if (sample.expectedDisplayTime >= started) return true
+
+  // If the callback's own tick predates its registration on the JS clock,
+  // compare within the compositor clock instead. Only a frame presented on
+  // that tick and advancing both timelines can qualify. finish() still checks
+  // seeked, current data and the playhead.
   return (
-    sample.presentationTime >= started ||
-    (Number.isFinite(sample.expectedDisplayTime) &&
-      sample.expectedDisplayTime >= started &&
-      Math.abs(sample.mediaTime - position) <= 0.0001)
+    typeof previous !== 'number' &&
+    sample.presentationTime === callbackTime &&
+    sample.expectedDisplayTime >= sample.presentationTime &&
+    sample.presentationTime > previous.presentationTime &&
+    sample.mediaTime > previous.mediaTime + 0.0001
   )
 }
 
@@ -157,7 +188,7 @@ function waitForPresentation(
   }: {
     time: number
     deadline: number
-    previousFrame: number
+    previousFrame: Presentation | 0
     position?: number
   },
   signal: AbortSignal,
@@ -202,10 +233,10 @@ function waitForPresentation(
       seeked = true
       finish()
     }
-    const observe: VideoFrameRequestCallback = (_, metadata) => {
+    const observe: VideoFrameRequestCallback = (now, metadata) => {
       // An initial or previously presented frame can report a fresh wall-clock
       // time. Count only newer frames, and wait for the matching seek to finish.
-      if (freshPresentation(metadata, previousFrame, started, position)) presentation = metadata
+      if (freshPresentation(metadata, previousFrame, started, position, now)) presentation = metadata
       frame = video.requestVideoFrameCallback(observe)
       finish()
     }
@@ -306,17 +337,15 @@ export const process: Processor = async (id, { files, options }, report, signal)
   let canvas: HTMLCanvasElement | undefined
   const url = URL.createObjectURL(file)
   try {
-    let previousFrame: number | undefined
+    let previousFrame: Presentation | undefined
     if (id !== 'video-metadata' && typeof video.requestVideoFrameCallback === 'function') {
       // Observe the initial frame before any seek can confuse it with a new frame.
       video.src = url
-      previousFrame = (
-        await waitForPresentation(
-          video,
-          { time: 0, deadline: performance.now() + 20_000, previousFrame: 0 },
-          cancellation,
-        )
-      ).presentedFrames
+      previousFrame = await waitForPresentation(
+        video,
+        { time: 0, deadline: performance.now() + 20_000, previousFrame: 0 },
+        cancellation,
+      )
     } else
       await waitFor(video, 'loadedmetadata', cancellation, () => {
         video.src = url
@@ -354,6 +383,9 @@ export const process: Processor = async (id, { files, options }, report, signal)
       throw new Error('The selected dimensions exceed this browser’s canvas capacity.')
     context.fillStyle = '#111827'
     context.fillRect(0, 0, canvas.width, canvas.height)
+    // Some browser privacy modes replace canvas output with noise, even in
+    // a valid PNG. Check only the known background, before drawing user data.
+    checkBackground(context)
     for (let index = 0; index < count; index++) {
       const time = sheet
         ? (duration * (index + 0.5)) / count

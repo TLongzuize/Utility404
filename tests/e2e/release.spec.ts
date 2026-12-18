@@ -34,12 +34,12 @@ test('app and tool versions remain independent on desktop and mobile', async ({ 
   await page.goto('/#/tool/video-frame')
   await expect(page.locator('.sidebar .version')).toHaveText('v2.0.0')
   await page.getByText('About this tool', { exact: true }).click()
-  await expect(page.locator('.tool-details')).toContainText('1.0.1 · stable')
+  await expect(page.locator('.tool-details')).toContainText('1.0.2 · stable')
   for (const [id, version] of [
     ['pdf-fill-form', '1.0.1'],
     ['pdf-to-text', '1.0.3'],
     ['video-metadata', '1.0.0'],
-    ['video-thumbnails', '1.0.1'],
+    ['video-thumbnails', '1.0.2'],
     ['zip-extract', '1.1.0'],
     ['image-ocr', '1.2.0'],
     ['pdf-ocr', '1.2.0'],

@@ -24,6 +24,13 @@ assert(
 )
 assert(mediaOnly || repeats === 1, 'Repeated runs require --media-only')
 const firefoxBin = profile === 'firefox' && process.env.UTILITY404_FIREFOX_BIN
+// Reproduce MEDIA-02 with Firefox's own timer reduction. Do not synthesize
+// frame metadata, change production preferences or increase any deadline.
+const coarseClock = process.argv.includes('--firefox-coarse-clock')
+assert(
+  !coarseClock || (profile === 'firefox' && !firefoxBin),
+  'Use the bundled Firefox for --firefox-coarse-clock',
+)
 const engine = new Map([
   ['chromium', chromium],
   ['mobile', chromium],
@@ -51,7 +58,11 @@ const secret = randomUUID()
 const digest = createHash('sha256').update(data.buffer).digest('hex')
 const saved = new Map()
 const server = await startStatic({ root, prefix: 'utility404' })
-const browser = await launchBrowser(engine)
+const browser = coarseClock
+  ? await firefox.launch({
+      firefoxUserPrefs: { 'privacy.resistFingerprinting.reduceTimerPrecision.microseconds': 50_000 },
+    })
+  : await launchBrowser(engine)
 const catalog = JSON.parse(await readFile('catalog/stable.json', 'utf8'))
 const { versions } = JSON.parse(await readFile('catalog/versions.lock.json', 'utf8'))
 const results = []
@@ -335,6 +346,7 @@ try {
         offline,
         mediaOnly,
         repeats,
+        timerPrecisionMs: coarseClock ? 50 : undefined,
         channel: firefoxBin ? 'moz-firefox' : undefined,
         version: browser.version(),
         passed,
