@@ -2,51 +2,20 @@
 // Fetch paths from the local build, never from a remote manifest.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { extname, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { inventory } from './release-integrity.mjs'
+import { responseIssues } from './host-policy.mjs'
 
-const types = {
-  '.html': ['text/html'],
-  '.js': ['text/javascript', 'application/javascript'],
-  '.mjs': ['text/javascript', 'application/javascript'],
-  '.css': ['text/css'],
-  '.json': ['application/json'],
-  '.webmanifest': ['application/manifest+json', 'application/json'],
-  '.wasm': ['application/wasm'],
-}
-const headers = {
-  'content-security-policy': "frame-ancestors 'none'",
-  'x-frame-options': 'DENY',
-  'x-content-type-options': 'nosniff',
-  'referrer-policy': 'no-referrer',
-  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-}
-
-export function checkHeaders(response) {
-  assert.equal(response.status, 200, response.url)
-  for (const [name, value] of Object.entries(headers)) {
-    assert.equal(response.headers.get(name), value, response.url + ' ' + name)
-  }
+export function checkHeaders(response, path = '') {
+  const issues = responseIssues(response, path)
+  assert(!issues.length, response.url + ' ' + issues.join(', '))
 }
 
 async function compare(url, file) {
   const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(30000) })
   try {
-    checkHeaders(response)
-    const accepted = types[extname(file.path)]
-    const mime = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
-    if (accepted) assert(accepted.includes(mime), url + ' unexpected MIME type ' + mime)
-    if (['index.html', 'sw.js'].includes(file.path)) {
-      const cache = (response.headers.get('cache-control') ?? '')
-        .toLowerCase()
-        .split(',')
-        .map((v) => v.trim())
-      assert(
-        !cache.includes('immutable') && cache.some((v) => ['no-store', 'no-cache', 'max-age=0'].includes(v)),
-        url + ' expected revalidation, got ' + cache.join(', '),
-      )
-    }
+    checkHeaders(response, file.path)
     const hash = createHash('sha256')
     let bytes = 0
     for await (const chunk of response.body) {

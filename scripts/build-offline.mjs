@@ -138,3 +138,21 @@ const config = {
 }
 await writeFile(root('sw.js'), `const UTILITY_BUILD = ${JSON.stringify(config)};\n${serviceWorker}`)
 await writeFile(root('offline-packs.json'), JSON.stringify(config.packs, null, 2))
+
+// Keep the authenticated delivery check outside the app, worker and offline packs.
+if (
+  process.env.VERCEL_ENV === 'preview' &&
+  process.env.VERCEL_GIT_COMMIT_REF === 'preview/utility404-qa-01'
+) {
+  const { fileURLToPath } = await import('node:url')
+  const { inventory } = await import('./release-integrity.mjs')
+  const checks = ['check.html', 'check.css', 'check.js', 'host-policy.mjs']
+  const files = (await inventory(fileURLToPath(new URL('../dist', import.meta.url)))).filter(
+    ({ path }) => path !== 'check.json' && !checks.includes(path),
+  )
+  const manifest = JSON.stringify({ identifier, files })
+  const digest = createHash('sha256').update(manifest).digest('hex')
+  for (const file of checks) await writeFile(root(file), await readFile(new URL(file, import.meta.url)))
+  await writeFile(root('check.json'), manifest)
+  console.log('Preview verification inventory SHA-256', digest)
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kiểm tra Preview · Utility404</title>
+    <link rel="stylesheet" href="./check.css" />
+    <script type="module" src="./check.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Utility404 · QA-01</h1>
+      <p>
+        Dùng Wi-Fi để tải khoảng 20 MB và khởi động chế độ ngoại tuyến của Preview. Trang chỉ kiểm tra tệp của
+        ứng dụng trên máy chủ này. Kết quả chỉ hiển thị tại đây.
+      </p>
+      <button type="button" disabled>Kiểm tra</button>
+      <output>Đang chuẩn bị…</output>
+      <progress aria-label="Tiến độ kiểm tra" hidden></progress>
+      <pre></pre>
+      <p><a href="./">Mở Utility404</a></p>
+    </main>
+  </body>
+</html>
