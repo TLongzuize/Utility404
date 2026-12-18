@@ -237,6 +237,8 @@ test('installs the shell and PDF pack, processes offline, and clears tool caches
   page,
   context,
 }) => {
+  // Cache the whole PDF pack before testing offline reload, render and cleanup.
+  test.setTimeout(70_000)
   await page.goto('/#/privacy')
   await expect(page.getByText(/foundation tools are ready offline/)).toBeVisible({ timeout: 15_000 })
   await page.goto('/#/tool/preview-pdf')
@@ -250,7 +252,7 @@ test('installs the shell and PDF pack, processes offline, and clears tool caches
   await page.keyboard.press('Enter')
   await expect(page.locator('details.advanced-settings')).toHaveAttribute('open', '')
   await page.getByRole('button', { name: 'Install PDF pack' }).click()
-  await expect(page.getByText('Offline pack installed.', { exact: true })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText('Offline pack installed.', { exact: true })).toBeVisible({ timeout: 40_000 })
   // Wait for page control as well as the completed pack. Avoid racing a
   // same-document hash navigation with a top-level offline reload on BiDi.
   await page.waitForFunction(() => !!navigator.serviceWorker.controller)

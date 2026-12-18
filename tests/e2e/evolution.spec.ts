@@ -35,6 +35,8 @@ test('official extension, explicit review, offline execution, update, rollback a
   await button('Run extension').click()
   await expect(page.getByLabel('Result text')).toHaveValue('a\nprivate-value')
   await button('Disable').click()
+  // Closing the input is immediate. Wait for the committed state before approving another write.
+  await expect(button('Enable text access')).toBeVisible({ timeout: 10_000 })
   await expect(page.getByLabel('Input text')).toHaveCount(0)
   const file = page.locator('.extensions input[type=file]')
   const load = (data: string) =>

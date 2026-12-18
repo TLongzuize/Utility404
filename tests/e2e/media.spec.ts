@@ -77,7 +77,13 @@ test('browser video decoder generates frame and contact sheet PNGs', async ({ pa
     mimeType: `video/${extension}`,
     buffer: await readFile(new URL(`../fixtures/color-bars.${extension}`, import.meta.url)),
   }
-  const choose = () => page.getByLabel('Choose files', { exact: true }).setInputFiles(video)
+  const choose = async () => {
+    await page.getByLabel('Choose files', { exact: true }).setInputFiles(video)
+    // Intrinsic dimensions move the Run button when the default video placeholder shrinks.
+    const preview = page.getByLabel('Preview of ' + video.name)
+    await expect(preview).toHaveJSProperty('videoWidth', 64, { timeout: 10_000 })
+    await expect(preview).toHaveJSProperty('videoHeight', 48)
+  }
   const run = () => page.getByRole('button', { name: 'Run tool' }).click()
   await choose()
   await run()
@@ -470,7 +476,8 @@ test('R3-01 a late duplicate presentation cannot confirm a seek, and cancel remo
   await expect(page.locator('html')).toHaveAttribute('data-audit-revoked', 'yes')
   await expect(page.locator('.frame-decoder')).toHaveCount(0)
   await page.getByRole('button', { name: 'Run tool' }).click()
-  await expect(page.getByRole('alert')).toContainText('could not confirm a frame')
+  // The four-second presentation deadline starts after decoding the initial frame.
+  await expect(page.getByRole('alert')).toContainText('could not confirm a frame', { timeout: 12_000 })
   await expect(page.getByRole('button', { name: 'Download audit-red-blue-frame.png' })).toHaveCount(0)
 })
 
