@@ -12,6 +12,32 @@ async function download(page: Page, button: Locator) {
   return readFile((await file.path())!)
 }
 
+test('navigation during startup opens the requested tool without a second reload', async ({ page }) => {
+  await page.addInitScript(() => {
+    // Replay a hash change between the initial render and the first subscription.
+    // Deliver it immediately so a later browser event cannot hide a stale route.
+    const listen = window.addEventListener
+    window.addEventListener = new Proxy(listen, {
+      apply(target, receiver, args) {
+        if (args[0] === 'hashchange') {
+          window.addEventListener = listen
+          const oldURL = location.href
+          history.replaceState(history.state, '', '#/tool/image-ocr')
+          window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: location.href }))
+        }
+        return Reflect.apply(target, receiver, args)
+      },
+    })
+  })
+  await page.goto('/#/settings?section=offline')
+  await expect(page).toHaveURL(/#\/tool\/image-ocr$/)
+  await expect(page.getByLabel('Recognition language')).toBeVisible()
+  await page.goto('/#/tool/json-formatter')
+  await expect(page.getByLabel('JSON input', { exact: true })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByLabel('Recognition language')).toBeVisible()
+})
+
 test('U404-013, U404-014 search and common jobs start in the first viewport and rank by task', async ({
   page,
 }) => {

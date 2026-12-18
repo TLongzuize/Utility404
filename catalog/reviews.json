@@ -834,5 +834,12 @@
         ]
       }
     ]
+  },
+  {
+    "reason": "Resynchronize the startup route when a hash change happens before subscription. Only shell navigation changes. All tool inputs, outputs, validation, engines and extension APIs stay the same.",
+    "reviewedFiles": [
+      "src/app/state.ts"
+    ],
+    "decisions": []
   }
 ]

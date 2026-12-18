@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 export type Theme = 'light' | 'dark' | 'system'
 export type Settings = {
@@ -66,13 +66,16 @@ export function useSettings() {
   return [settings, setSettings] as const
 }
 
+function subscribeToRoute(listener: () => void) {
+  window.addEventListener('hashchange', listener)
+  return () => window.removeEventListener('hashchange', listener)
+}
+
+function readRoute() {
+  return window.location.hash.replace(/^#\/?/, '') || 'home'
+}
+
 export function useRoute() {
-  const read = () => window.location.hash.replace(/^#\/?/, '') || 'home'
-  const [route, setRoute] = useState(read)
-  useEffect(() => {
-    const listener = () => setRoute(read())
-    addEventListener('hashchange', listener)
-    return () => removeEventListener('hashchange', listener)
-  }, [])
-  return route
+  // Navigation can happen between the first render and subscription after a reload.
+  return useSyncExternalStore(subscribeToRoute, readRoute)
 }

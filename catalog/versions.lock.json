@@ -157,7 +157,7 @@
     },
     "ocrCore": "6.1.2"
   },
-  "reviewDigest": "0161e8fd52305588d08406dccc4db75f649e65515fbbb40ce927c630db79c825",
+  "reviewDigest": "d93aa2cc6033f0449ba659c4a0d49ea6a19e383cf7c5be13f3df6d00fa473602",
   "sources": {
     "catalog/contracts.json": "8b0429f8b8eadc4a4a64320fb477670c3b7c628026b990332e33187c929f41c8",
     "package-lock.json": "08121d545321f51192f23f474ddc04214d2c118f4a93786dd365f64edadae319",
@@ -181,7 +181,7 @@
     "src/app/icons.tsx": "ac12ce72878d39d6313d60183c3c06811091d6847b146b7219b19e88f4905f51",
     "src/app/locales.ts": "97cc67424440f6d9f9195c211cbda2777e92077e040b6a72d8a2269dba9185bb",
     "src/app/offline-cache.ts": "43d17b96353d9f6a5acf121fc30b8da46d1e0c7c14005e501cb9c466a0517476",
-    "src/app/state.ts": "2c21b53788efed1ac0f138699e01b2518bc25e61d2a098a01c4e2387a9a771a3",
+    "src/app/state.ts": "6db605365b4c91596e72b2ab5ad4f111c944534aa72f77ec149e8dc8039bb69e",
     "src/app/useToolOffline.ts": "be1343a3d13c0e767f7d81b929ebf2b3e4ef406b21f8ffc946039358edaa57b2",
     "src/app/useWorkflowJob.ts": "432e7ddfed213708a993cdc7562417196b34a10dc686b78e3cc85c39fec1c3a0",
     "src/app/vi-audit.ts": "47d794cc2f77f487dd2df4dc2a2e00ecc5b95c7d66d13908821e90787fbb4e1b",
