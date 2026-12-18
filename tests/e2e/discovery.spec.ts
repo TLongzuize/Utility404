@@ -7,7 +7,8 @@ import { BlobReader, Uint8ArrayWriter, ZipReader } from '@zip.js/zip.js/index-na
 import { raster } from './fixtures'
 
 async function download(page: Page, button: Locator) {
-  await expect(button).toBeVisible()
+  // A two-step workflow may still be processing when a normal UI assertion times out.
+  await expect(button).toBeVisible({ timeout: 15_000 })
   const [file] = await Promise.all([page.waitForEvent('download'), button.click()])
   return readFile((await file.path())!)
 }

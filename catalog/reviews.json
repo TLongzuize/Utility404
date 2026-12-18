@@ -841,5 +841,36 @@
       "src/app/state.ts"
     ],
     "decisions": []
+  },
+  {
+    "reason": "QA-01: wait briefly for delayed duration or dimensions on PNG export. Keep the metadata-only path, frame validation and all other tool contracts unchanged.",
+    "reviewedFiles": [
+      "catalog/contracts.json",
+      "src/tools/video.ts"
+    ],
+    "decisions": [
+      {
+        "ids": [
+          "video-frame"
+        ],
+        "change": "patch",
+        "reason": "QA-01: wait briefly for delayed duration or dimensions on PNG export. Keep the metadata-only path, frame validation and all other tool contracts unchanged.",
+        "files": [
+          "catalog/contracts.json",
+          "src/tools/video.ts"
+        ]
+      },
+      {
+        "ids": [
+          "video-thumbnails"
+        ],
+        "change": "patch",
+        "reason": "QA-01: wait briefly for delayed duration or dimensions on PNG export. Keep the metadata-only path, frame validation and all other tool contracts unchanged.",
+        "files": [
+          "catalog/contracts.json",
+          "src/tools/video.ts"
+        ]
+      }
+    ]
   }
 ]

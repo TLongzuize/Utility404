@@ -45,6 +45,46 @@ function waitFor(
   })
 }
 
+function usableMetadata(video: HTMLVideoElement) {
+  return (
+    Number.isFinite(video.duration) && video.duration > 0 && video.videoWidth > 0 && video.videoHeight > 0
+  )
+}
+
+// The decoder may present a frame before duration and size have settled.
+// Only wait on the exceptional path. Never infer a duration from the requested time.
+function settleFrameMetadata(video: HTMLVideoElement, signal: AbortSignal) {
+  signal.throwIfAborted()
+  return new Promise<void>((resolve, reject) => {
+    const events = ['durationchange', 'resize', 'loadeddata', 'canplay']
+    const clean = () => {
+      clearTimeout(timer)
+      for (const event of events) video.removeEventListener(event, check)
+      video.removeEventListener('error', fail)
+      signal.removeEventListener('abort', abort)
+    }
+    const finish = () => {
+      clean()
+      resolve()
+    }
+    const check = () => {
+      if (usableMetadata(video)) finish()
+    }
+    const fail = () => {
+      clean()
+      reject(decodeError())
+    }
+    const abort = () => {
+      clean()
+      reject(signal.reason)
+    }
+    const timer = window.setTimeout(finish, 2000)
+    for (const event of events) video.addEventListener(event, check)
+    video.addEventListener('error', fail)
+    signal.addEventListener('abort', abort)
+  })
+}
+
 async function drawFrame(
   video: HTMLVideoElement,
   time: number,
@@ -350,7 +390,8 @@ export const process: Processor = async (id, { files, options }, report, signal)
       await waitFor(video, 'loadedmetadata', cancellation, () => {
         video.src = url
       })
-    if (!Number.isFinite(video.duration) || video.duration <= 0 || !video.videoWidth || !video.videoHeight)
+    if (id !== 'video-metadata' && !usableMetadata(video)) await settleFrameMetadata(video, cancellation)
+    if (!usableMetadata(video))
       throw new Error('Use a video with a finite duration and a decodable picture track.')
     const { duration, videoWidth, videoHeight } = video
     if (id === 'video-metadata') {

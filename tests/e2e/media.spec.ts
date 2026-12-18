@@ -221,6 +221,56 @@ test('MEDIA-02 corrupted or blocked canvas reads cannot offer a video PNG', asyn
   }
 })
 
+for (const mode of ['late duration', 'late size', 'missing duration'] as const) {
+  test(`QA-01 WebM decoder with ${mode}`, async ({ page }) => {
+    // Keep the real decoder and pixels. Defer only the exposed media property.
+    await page.addInitScript((mode) => {
+      const size = mode === 'late size'
+      const key = size ? 'videoWidth' : 'duration'
+      const original = Object.getOwnPropertyDescriptor(
+        size ? HTMLVideoElement.prototype : HTMLMediaElement.prototype,
+        key,
+      )!.get!
+      const waiting = new WeakSet<HTMLVideoElement>()
+      const released = new WeakSet<HTMLVideoElement>()
+      Object.defineProperty(HTMLVideoElement.prototype, key, {
+        configurable: true,
+        get(this: HTMLVideoElement) {
+          if (!this.classList.contains('frame-decoder') || released.has(this)) return original.call(this)
+          if (!waiting.has(this)) {
+            waiting.add(this)
+            document.documentElement.dataset.delayed = key
+            if (mode !== 'missing duration')
+              window.setTimeout(() => {
+                released.add(this)
+                this.dispatchEvent(new Event(size ? 'resize' : 'durationchange'))
+              }, 150)
+          }
+          return size ? 0 : Infinity
+        },
+      })
+    }, mode)
+    await page.goto('/#/tool/video-frame')
+    await page.getByLabel('Choose files', { exact: true }).setInputFiles({
+      name: 'audit-red-blue.webm',
+      mimeType: 'video/webm',
+      buffer: await readFile(new URL('../fixtures/audit-red-blue.webm', import.meta.url)),
+    })
+    await setNumber(page.getByLabel('Frame time (seconds)'), '0.5')
+    await page.getByRole('button', { name: 'Run tool' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-delayed', /duration|videoWidth/)
+    if (mode === 'missing duration') {
+      await expect(page.getByRole('alert')).toContainText('finite duration')
+      await expect(page.getByRole('button', { name: /Download .*png/ })).toHaveCount(0)
+    } else {
+      const output = await readVideoPng(page, 'audit-red-blue-frame.png', [[32, 24]])
+      expect([output.width, output.height]).toEqual([64, 48])
+      expectVideoColor(output.pixels[0], 'red')
+    }
+    await expect(page.locator('.frame-decoder')).toHaveCount(0)
+  })
+}
+
 test('U404-001 U404-023 WebM: exact PNG pixels across repeated seeks, boundaries and sheet tiles', async ({
   page,
 }) => {
@@ -273,20 +323,19 @@ test('U404-001 U404-023 WebM: exact PNG pixels across repeated seeks, boundaries
 for (const [finding, stem, extension] of [
   ['R2-01', 'red-blue-1fps', 'webm'],
   ['R3-01', 'red-blue-vfr', 'mp4'],
-])
-  test(`${finding} ${stem} downloads respect long frames, the boundary and repeated sheet seeks`, async ({
-    page,
-  }, info) => {
+]) {
+  async function fixture() {
     const name = `${stem}.${extension}`
-    const file = {
+    return {
       name,
       mimeType: `video/${extension}`,
       buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url)),
     }
+  }
+  test(`${finding} ${stem} downloads respect long frames and the boundary`, async ({ page }, info) => {
     const frames: Record<string, number[]> = {}
-    const sheets: Record<number, number[][]> = {}
     await page.goto('/#/tool/video-frame')
-    await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
+    await page.getByLabel('Choose files', { exact: true }).setInputFiles(await fixture())
     for (const [time, color] of [
       ['0.10', 'red'],
       ['0.75', 'red'],
@@ -303,9 +352,17 @@ for (const [finding, stem, extension] of [
       expectVideoColor(output.pixels[0], color)
     }
 
+    await info.attach('downloaded-png-pixels', {
+      body: JSON.stringify({ frames }),
+      contentType: 'application/json',
+    })
+  })
+
+  test(`${finding} ${stem} sheets respect repeated seeks`, async ({ page }, info) => {
+    const sheets: Record<number, number[][]> = {}
     await page.goto('/#/tool/video-thumbnails')
     await expect(page.locator('.tool-heading use[href$="#tool-video-thumbnails"]')).toBeAttached()
-    await page.getByLabel('Choose files', { exact: true }).setInputFiles(file)
+    await page.getByLabel('Choose files', { exact: true }).setInputFiles(await fixture())
     await setNumber(page.getByLabel('Thumbnail width (pixels)', { exact: true }), '64')
     for (const count of [2, 6]) {
       await setNumber(page.getByLabel('Thumbnail count', { exact: true }), String(count))
@@ -322,10 +379,11 @@ for (const [finding, stem, extension] of [
       await expect(page.locator('.frame-decoder')).toHaveCount(0)
     }
     await info.attach('downloaded-png-pixels', {
-      body: JSON.stringify({ frames, sheets }),
+      body: JSON.stringify({ sheets }),
       contentType: 'application/json',
     })
   })
+}
 
 test('U404-001 H.264 pixels when available and bounded fallback without frame callbacks', async ({
   page,
