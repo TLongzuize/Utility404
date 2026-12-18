@@ -872,5 +872,13 @@
         ]
       }
     ]
+  },
+  {
+    "reason": "Add a Vietnamese discovery keyword for both OCR entries. All tool inputs, processing, outputs, SDK and extension contracts are unchanged.",
+    "reviewedFiles": [
+      "src/builtins/image-ocr/manifest.json",
+      "src/builtins/pdf-ocr/manifest.json"
+    ],
+    "decisions": []
   }
 ]

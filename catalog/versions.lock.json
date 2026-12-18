@@ -157,7 +157,7 @@
     },
     "ocrCore": "6.1.2"
   },
-  "reviewDigest": "8fcfe1c02f6ce668fc4190d7aa428d2e5857262dc7b3aad0f3603d1cc5ea394f",
+  "reviewDigest": "62a80365a47868b13dcf2b7fa536df29026724f50e498b2ea5ac429af69b36ed",
   "sources": {
     "catalog/contracts.json": "941ebfa61f19e5899e3126399b0c0d85462d7bbe7edfde0ff54a7904dbef543e",
     "package-lock.json": "08121d545321f51192f23f474ddc04214d2c118f4a93786dd365f64edadae319",
@@ -195,7 +195,7 @@
     "src/builtins/descriptive-stats/processor.ts": "5fa26a09c0619082b62155a523b77d2aee926235c0c296baecd158ea2b7407ce",
     "src/builtins/docx-text/manifest.json": "16dc48ebe9b2384721d7d48cbd12f7205aa6138abad617efb6c043dc6869c72f",
     "src/builtins/docx-text/processor.ts": "13599a6e583b595b16c3bc7972062f6f6258d9b8583dcd068fa7394b31d2e78b",
-    "src/builtins/image-ocr/manifest.json": "de1a4df93dd20ba1a759caaa36549ddbc22d1f806c8684f641e0e9f43e715f39",
+    "src/builtins/image-ocr/manifest.json": "576e5293e57d0804b60a47abfdc0e4a643cc8b23ea0f3f8f403a42e83a666977",
     "src/builtins/image-ocr/processor.ts": "acc6341eb966a1b4b2148c37cb58fc0ba8ecdabe45e71961770d1f762639d860",
     "src/builtins/index.ts": "ff356ed5f9f79eda06932d586a8640c9ed4bc5e48f18dbfcbe8263a05048fe5b",
     "src/builtins/json-paths/manifest.json": "8e9d807769681ce907374da1ef3ca9861f91bcbe17d0c6db7388b31650a59396",
@@ -205,7 +205,7 @@
     "src/builtins/modules.ts": "295125750eeb1989a04910cbc469ef86a915531e19e78701cc3026397ca64fc7",
     "src/builtins/pdf-inspect/manifest.json": "bdc6a1696ece800f38b3a853789b16d46ce932c815ed7403b7ebf2e9ba941457",
     "src/builtins/pdf-inspect/processor.ts": "31ff6132e2aaff50ed26ab6706dc8d3c8fe9397fa4d2cb1d9b6ae56aa9ab3cf1",
-    "src/builtins/pdf-ocr/manifest.json": "24d80bb49da63717b536a52b063d55b3e1bf2c9252905201452220ec0ecbf143",
+    "src/builtins/pdf-ocr/manifest.json": "953af185f96049b48deecfdf5a54d6e77529befe25a97b1aa75e56fe88f77e6b",
     "src/builtins/pdf-ocr/processor.ts": "acc6341eb966a1b4b2148c37cb58fc0ba8ecdabe45e71961770d1f762639d860",
     "src/builtins/slug-maker/manifest.json": "e6bad0fd89f3d61f9d19766bb985255535d639015a28ed8a088b4eddf6b1fb89",
     "src/builtins/slug-maker/processor.ts": "aa225b24dab2701fb6e3a5aba4b757d2ec3bde4ea6c48819886268dfc6f14ea3",

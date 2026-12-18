@@ -14,7 +14,7 @@
     "Downloads local OCR resources on first use. Check accents and numbers carefully.",
     "Tải tài nguyên OCR khi dùng lần đầu. Kiểm tra kỹ dấu và số."
   ],
-  "keywords": ["ocr", "scan", "tesseract"],
+  "keywords": ["ocr", "scan", "tesseract", "tiếng Việt"],
   "input": ["PDF"],
   "output": "Text",
   "files": {
