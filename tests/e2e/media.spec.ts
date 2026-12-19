@@ -134,9 +134,12 @@ test('cancel releases an active worker and allows the same job to retry', async 
   await expect(page.locator('html')).toHaveAttribute('data-test-worker', 'paused')
   await page.getByRole('button', { name: 'Cancel processing' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-test-worker', 'terminated')
-  await expect(page.getByText('Processing canceled.')).toBeVisible()
+  const canceled = page.getByText('Processing canceled.', { exact: true })
+  await expect(canceled).toBeVisible()
   await expect(page.getByRole('button', { name: 'Download tone-convert.wav' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Run tool' }).click()
+  // Check immediately. Waiting for the toast to expire would hide a stale cancellation on retry.
+  expect(await canceled.count()).toBe(0)
   await expect(page.getByRole('button', { name: 'Download tone-convert.wav' })).toBeVisible()
 })
 

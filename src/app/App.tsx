@@ -347,7 +347,7 @@ export function App() {
   }, [])
 
   const toast = (text: string) => {
-    setNotice(t(text))
+    setNotice(text)
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setNotice(''), 3600)
   }
@@ -529,6 +529,7 @@ export function App() {
                 tool={tool}
                 {...favorite}
                 toast={toast}
+                dismissToast={(message) => setNotice((current) => (current === message ? '' : current))}
                 preset={settings.presets[tool.id]}
                 savePreset={(options) =>
                   setSettings((state) => ({ ...state, presets: { ...state.presets, [tool.id]: options } }))
@@ -566,7 +567,7 @@ export function App() {
         {notice && (
           <div className="toast">
             <Icon name="check" size={18} />
-            {notice}
+            {t(notice)}
             <button
               className="icon-button"
               aria-label={t('Dismiss notification')}

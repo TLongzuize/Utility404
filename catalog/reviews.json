@@ -880,5 +880,13 @@
       "src/builtins/pdf-ocr/manifest.json"
     ],
     "decisions": []
+  },
+  {
+    "reason": "Dismiss the prior cancellation notice on a new tool run using its untranslated message key. Tool inputs, processing, validation and outputs are unchanged.",
+    "reviewedFiles": [
+      "src/app/App.tsx",
+      "src/app/ToolPage.tsx"
+    ],
+    "decisions": []
   }
 ]

@@ -20,16 +20,20 @@ import { Icon, ToolIcon } from './icons'
 
 const StructuredOutput = lazy(() => import('../components/StructuredOutput'))
 
+const canceledMessage = 'Processing canceled.'
+
 export default function ToolPage({
   tool,
   favorites,
   toggleFavorite,
   toast,
+  dismissToast,
   preset,
   savePreset,
 }: {
   tool: Tool
   toast: (message: string) => void
+  dismissToast: (message: string) => void
   preset?: Options
   savePreset: (options: Options) => void
 } & FavoriteProps) {
@@ -77,6 +81,7 @@ export default function ToolPage({
   const start = async (event: React.FormEvent) => {
     event.preventDefault()
     if (controller.current || needsFiles || resourceIssue) return
+    dismissToast(canceledMessage)
     followAction.current = document.activeElement === nextAction.current
     setResult(undefined)
     setPreviewIndex(0)
@@ -98,7 +103,7 @@ export default function ToolPage({
         : 'Completed'
       workspace.record(tool, status, files.length)
     } catch (failure) {
-      if (guard.signal.aborted) toast('Processing canceled.')
+      if (guard.signal.aborted) toast(canceledMessage)
       else setError(messageDetail(failure))
       workspace.record(tool, guard.signal.aborted ? 'Canceled' : 'Failed', files.length)
     } finally {
