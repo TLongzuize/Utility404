@@ -850,8 +850,10 @@ progress {
 
 .file-preview video {
   display: block;
-  max-width: 100%;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   max-height: 240px;
+  object-fit: contain;
   margin: auto;
 }
 .file-preview audio {

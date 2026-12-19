@@ -79,10 +79,22 @@ test('browser video decoder generates frame and contact sheet PNGs', async ({ pa
   }
   const choose = async () => {
     await page.getByLabel('Choose files', { exact: true }).setInputFiles(video)
-    // Intrinsic dimensions move the Run button when the default video placeholder shrinks.
     const preview = page.getByLabel('Preview of ' + video.name)
     await expect(preview).toHaveJSProperty('videoWidth', 64, { timeout: 10_000 })
     await expect(preview).toHaveJSProperty('videoHeight', 48)
+    // A change in preview height can move Run between pointerdown and pointerup.
+    const heights = await preview.evaluate((loaded: HTMLVideoElement) => {
+      const pending = loaded.cloneNode(false) as HTMLVideoElement
+      pending.removeAttribute('src')
+      loaded.after(pending)
+      try {
+        return [pending.getBoundingClientRect().height, loaded.getBoundingClientRect().height]
+      } finally {
+        pending.remove()
+      }
+    })
+    expect(heights[1]).toBeGreaterThan(0)
+    expect(heights[1]).toBeCloseTo(heights[0], 0)
   }
   const run = () => page.getByRole('button', { name: 'Run tool' }).click()
   await choose()
